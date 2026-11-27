@@ -279,13 +279,15 @@ Estado VC01: **PASS**.
 
 ## Checks
 
-`uv run python -m quality.check` sobre `447b9ac` (sin esta evidencia), con `.env` exportado:
+`uv run python -m quality.check` sobre la ronda 2 (`412ea6f` + evidencia), con `.env` exportado:
 
 - format, lint, types (mypy strict) y hygiene: PASS;
 - migrations: PASS, con `0028` aplicada, revertida hasta la base, reaplicada e igual a los modelos;
-- tests: PASS, 746 passed, con Postgres real aislado;
+- tests: PASS, 753 passed, con Postgres real aislado;
 - api: PASS, 15 contratos sin diferencias;
-- evidence: B01–B37 y B41–B42 APPROVED (el manifiesto de B38 todavía no existía).
+- evidence: B01–B37 y B41–B42 APPROVED. B38 al 100 % y bloqueado solo porque la review está `PENDING`.
+
+En la ronda 1 (`447b9ac`, sin evidencia), los 8 pasos dieron PASS con 746 tests.
 
 ## Umbral
 
