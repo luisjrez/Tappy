@@ -233,7 +233,6 @@ def test_a_link_that_does_not_match_the_sale_is_never_exposed(
 @pytest.mark.parametrize(
     "answer",
     [
-        (200, {key: value for key, value in READ_EXAMPLE.items() if key != "isMultiplePayments"}),
         (500, FIXTURE["read"]["responses"]["500"]["retrieveError"]),
         (404, FIXTURE["read"]["responses"]["404"]["default"]),
         (200, "not json"),
@@ -254,6 +253,23 @@ def test_a_link_that_cannot_be_read_back_is_kept_by_its_id_without_a_url(
     assert created.json()["payment_url"] is None
     assert created.json()["provider_request_id"] == CREATED["id"]
     assert [request.method for request in fake.requests] == ["POST", "GET"]
+
+
+def test_a_read_back_without_the_single_payment_flag_is_not_trusted(
+    migrated_database_url: str,
+) -> None:
+    fake = FakePey(status=200, body=CREATED)
+    settings = link_settings(migrated_database_url)
+    with start_client(settings, migrated_database_url, fake.provider()) as client:
+        sale, operator = open_sale(client, migrated_database_url)
+        read_back = link_read(sale)
+        del read_back["isMultiplePayments"]
+        fake.pages = [(200, read_back)]
+        created = request_link(client, operator, sale)
+
+    assert created.status_code == HTTPStatus.ACCEPTED
+    assert created.json()["payment_url"] is None
+    assert created.json()["provider_request_id"] == CREATED["id"]
 
 
 def test_a_rejected_link_fails_with_pey_error_type(migrated_database_url: str) -> None:
