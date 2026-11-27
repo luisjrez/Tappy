@@ -57,6 +57,8 @@ class NextAction(StrEnum):
     SHOW_QR = "show_qr"
     WAIT_FOR_REQUEST = "wait_for_request"
     WAIT_FOR_PAYMENT = "wait_for_payment"
+    WAIT_FOR_LINK = "wait_for_link"
+    SHARE_LINK = "share_link"
     WAIT_FOR_VERIFICATION = "wait_for_verification"
     VERIFY_BEFORE_RETRY = "verify_before_retry"
     HIDE_QR = "hide_qr"
@@ -72,9 +74,15 @@ NEXT_ACTIONS = {
     AttemptStatus.FAILED: NextAction.NEW_ATTEMPT,
     AttemptStatus.PAID: NextAction.NONE,
 }
-PHONE_NEXT_ACTIONS = {
-    AttemptStatus.CREATING: NextAction.WAIT_FOR_REQUEST,
-    AttemptStatus.PENDING: NextAction.WAIT_FOR_PAYMENT,
+CHANNEL_NEXT_ACTIONS = {
+    AttemptMethod.PHONE: {
+        AttemptStatus.CREATING: NextAction.WAIT_FOR_REQUEST,
+        AttemptStatus.PENDING: NextAction.WAIT_FOR_PAYMENT,
+    },
+    AttemptMethod.LINK: {
+        AttemptStatus.CREATING: NextAction.WAIT_FOR_LINK,
+        AttemptStatus.PENDING: NextAction.SHARE_LINK,
+    },
 }
 
 
@@ -90,6 +98,7 @@ class AttemptView:
     qr_payload: str | None
     provider_folio: str | None
     payer_phone: str | None
+    payment_url: str | None
     failure_code: str | None
     created_at: datetime
     expires_at: datetime | None
@@ -208,6 +217,7 @@ def describe_attempt(attempt: PaymentAttempt) -> AttemptView:
         payer_phone=(
             None if attempt.payer_phone_suffix is None else masked_phone(attempt.payer_phone_suffix)
         ),
+        payment_url=attempt.payment_url,
         failure_code=attempt.failure_code,
         created_at=attempt.created_at,
         expires_at=attempt.expires_at,
@@ -228,9 +238,8 @@ def next_action(attempt: PaymentAttempt) -> NextAction:
         return NextAction.NONE
     if attempt.status is AttemptStatus.EXPIRED and attempt.verified_at is not None:
         return NextAction.NEW_ATTEMPT
-    if attempt.method is AttemptMethod.PHONE and attempt.status in PHONE_NEXT_ACTIONS:
-        return PHONE_NEXT_ACTIONS[attempt.status]
-    return NEXT_ACTIONS[attempt.status]
+    channel = CHANNEL_NEXT_ACTIONS.get(attempt.method, {})
+    return channel.get(attempt.status, NEXT_ACTIONS[attempt.status])
 
 
 def late_payment_possible(attempt: PaymentAttempt) -> bool:

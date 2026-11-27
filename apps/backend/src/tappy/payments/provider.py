@@ -70,6 +70,22 @@ class PhoneOrder:
 
 
 @dataclass(frozen=True)
+class LinkOrder:
+    attempt_id: uuid.UUID
+    reference: str
+    amount_cents: int
+    success_url: str
+    back_url: str
+
+
+@dataclass(frozen=True)
+class IssuedLink:
+    provider_request_id: str
+    url: str
+    valid_for: timedelta | None = None
+
+
+@dataclass(frozen=True)
 class IssuedPhoneRequest:
     provider_request_id: str
     folio: str
@@ -101,6 +117,8 @@ class QrProvider(Protocol):
     def create_qr(self, order: QrOrder) -> IssuedQr: ...
 
     def request_phone_payment(self, order: PhoneOrder) -> IssuedPhoneRequest: ...
+
+    def create_link(self, order: LinkOrder) -> IssuedLink: ...
 
     def qr_payments(self, provider_request_id: str) -> list[QrPayment]: ...
 

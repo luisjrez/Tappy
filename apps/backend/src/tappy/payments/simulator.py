@@ -3,8 +3,10 @@ from collections.abc import Callable
 from datetime import timedelta
 
 from tappy.payments.provider import (
+    IssuedLink,
     IssuedPhoneRequest,
     IssuedQr,
+    LinkOrder,
     PhoneOrder,
     ProviderName,
     QrOrder,
@@ -12,6 +14,7 @@ from tappy.payments.provider import (
 )
 
 FOLIO_DIGITS = 17
+SIMULATED_LINK_BASE = "https://payment-link.simulated.invalid"
 
 
 def simulated_identifier() -> str:
@@ -48,6 +51,10 @@ class SimulatedQrProvider:
 
     def request_phone_payment(self, order: PhoneOrder) -> IssuedPhoneRequest:
         return IssuedPhoneRequest(self.id_factory(), simulated_folio(), self.valid_for)
+
+    def create_link(self, order: LinkOrder) -> IssuedLink:
+        identifier = self.id_factory()
+        return IssuedLink(identifier, f"{SIMULATED_LINK_BASE}/{identifier}")
 
     def qr_payments(self, provider_request_id: str) -> list[QrPayment]:
         return []

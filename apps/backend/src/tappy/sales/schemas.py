@@ -46,6 +46,7 @@ class AttemptResponse(BaseModel):
     qr_payload: str | None
     provider_folio: str | None
     payer_phone: str | None
+    payment_url: str | None
     failure_code: str | None
     created_at: datetime
     expires_at: datetime | None

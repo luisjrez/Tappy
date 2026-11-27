@@ -27,6 +27,11 @@ class ActiveAttemptError(SaleError):
         super().__init__("The sale already has an active payment attempt")
 
 
+class LinkReceiverError(SaleError):
+    def __init__(self) -> None:
+        super().__init__("Payment links are not enabled for this receiver")
+
+
 class ReceiverChangedError(SaleError):
     def __init__(self) -> None:
         super().__init__(

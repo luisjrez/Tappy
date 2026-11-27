@@ -20,7 +20,7 @@ from tappy.platform.diagnostics import RequestReference
 from tappy.platform.quota_responses import quota_exceeded_response
 from tappy.platform.quotas import QuotaExceededError
 from tappy.platform.validation import validation_error_response
-from tappy.sales import exceptions_router, reports_router
+from tappy.sales import exceptions_router, link_return, reports_router
 from tappy.sales import router as sales_router
 
 API_ROUTERS = (
@@ -59,5 +59,6 @@ def create_app(
         app.include_router(router, max_body_size=settings.api_max_body_bytes)
     app.include_router(webhooks_router.router)
     app.include_router(reset_page.router, max_body_size=settings.api_max_body_bytes)
+    app.include_router(link_return.router)
     mount_admin(app, settings, database, app.state.clock, app.state.recovery)
     return app

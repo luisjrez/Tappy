@@ -5,15 +5,17 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import timedelta
 from decimal import Decimal
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 import httpx2
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationError
 
 from tappy.payments.pey_events import cents, invalid_bank_time, paid_at
 from tappy.payments.provider import (
+    IssuedLink,
     IssuedPhoneRequest,
     IssuedQr,
+    LinkOrder,
     PaymentsQueryError,
     PhoneOrder,
     ProviderName,
@@ -31,6 +33,9 @@ CENTS_PER_PESO = Decimal(100)
 REJECTED_STATUSES = frozenset({400, 429})
 MAX_RETRY_AFTER_SECONDS = 24 * 3600
 PAID = "PAID"
+OFFICIAL_LINK_HOST = "app.pey.mx"
+CODI_ONLY = ["CODI"]
+UNVERIFIED_METHODS = "UNVERIFIED_PAYMENT_METHODS"
 NETWORK_PROBLEMS = {
     UncertainReason.TIMEOUT: QueryProblem.TIMEOUT,
     UncertainReason.CONNECTION: QueryProblem.CONNECTION,
@@ -62,6 +67,22 @@ class CreatedPush(BaseModel):
 
     transaction_id: str = Field(alias="transactionId", min_length=1, max_length=64)
     codi_id: str = Field(alias="codiId", min_length=1, max_length=32)
+
+
+class CreatedLink(BaseModel):
+    model_config = ConfigDict(strict=True)
+
+    id: str = Field(min_length=1, max_length=64)
+    url: str = Field(min_length=1, max_length=2048)
+
+
+class ReadLink(BaseModel):
+    id: str
+    amount: Decimal
+    has_tip: bool = Field(alias="hasTip")
+    payment_methods: list[str] = Field(alias="paymentMethods")
+    client_reference_id: str | None = Field(default=None, alias="clientReferenceId")
+    multiple_payments: bool = Field(default=False, alias="isMultiplePayments")
 
 
 class ErrorDetail(BaseModel):
@@ -106,6 +127,58 @@ def creation_body(order: QrOrder | PhoneOrder, window: timedelta) -> dict[str, o
 
 def push_request(order: PhoneOrder, window: timedelta) -> dict[str, object]:
     return {**creation_body(order, window), "phoneNumber": order.phone_number}
+
+
+def link_request(order: LinkOrder) -> dict[str, object]:
+    return {
+        "amount": pesos(order.amount_cents),
+        "successUrl": order.success_url,
+        "backUrl": order.back_url,
+        "hasTip": False,
+        "isMultiplePayments": False,
+        "clientReferenceId": order.reference,
+        "metadata": {"tappy_attempt_id": str(order.attempt_id), "tappy_reference": order.reference},
+    }
+
+
+def official_link(created: CreatedLink) -> bool:
+    parts = urlsplit(created.url)
+    return (
+        parts.scheme == "https"
+        and parts.netloc == OFFICIAL_LINK_HOST
+        and parts.path == f"/payment-link/{created.id}"
+        and not parts.query
+        and not parts.fragment
+    )
+
+
+def created_link(response: httpx2.Response) -> CreatedLink:
+    try:
+        created = CreatedLink.model_validate_json(response.content)
+    except ValidationError:
+        raise ProviderUnavailableError(UncertainReason.INVALID_RESPONSE) from None
+    if not official_link(created):
+        raise ProviderUnavailableError(UncertainReason.INVALID_RESPONSE)
+    return created
+
+
+def read_link(response: httpx2.Response) -> ReadLink:
+    if response.status_code != httpx2.codes.OK:
+        raise ProviderUnavailableError(UncertainReason.SERVER_ERROR)
+    try:
+        return ReadLink.model_validate(json.loads(response.content, parse_float=Decimal))
+    except ValueError, ValidationError:
+        raise ProviderUnavailableError(UncertainReason.INVALID_RESPONSE) from None
+
+
+def matches_order(link: ReadLink, created: CreatedLink, order: LinkOrder) -> bool:
+    return (
+        link.id == created.id
+        and link.amount == Decimal(order.amount_cents) / CENTS_PER_PESO
+        and not link.has_tip
+        and not link.multiple_payments
+        and link.client_reference_id == order.reference
+    )
 
 
 def rejection_code(response: httpx2.Response) -> str:
@@ -231,6 +304,24 @@ class PeyQrProvider:
         if response.status_code in REJECTED_STATUSES:
             raise ProviderRejectedError(rejection_code(response))
         raise ProviderUnavailableError(UncertainReason.SERVER_ERROR)
+
+    def create_link(self, order: LinkOrder) -> IssuedLink:
+        response = self.post("/payment-link/create", link_request(order))
+        logger.info(
+            "pey payment link for attempt %s answered %s", order.attempt_id, response.status_code
+        )
+        if response.status_code in REJECTED_STATUSES:
+            raise ProviderRejectedError(rejection_code(response))
+        if response.status_code != httpx2.codes.OK:
+            raise ProviderUnavailableError(UncertainReason.SERVER_ERROR)
+        created = created_link(response)
+        with self.client() as client:
+            link = read_link(client.get(f"/payment-link/{quote(created.id, safe='')}"))
+        if not matches_order(link, created, order):
+            raise ProviderUnavailableError(UncertainReason.INVALID_RESPONSE)
+        if link.payment_methods != CODI_ONLY:
+            raise ProviderRejectedError(UNVERIFIED_METHODS)
+        return IssuedLink(created.id, created.url)
 
     def create_qr(self, order: QrOrder) -> IssuedQr:
         response = self.post("/codi/qr", creation_body(order, self.settings.qr_window))

@@ -12,8 +12,10 @@ from tappy.identity.provisioning import IdentitySummary
 from tappy.merchants.models import ReceivingAccount
 from tappy.merchants.receivers import held_issuing_receiver
 from tappy.payments.provider import (
+    IssuedLink,
     IssuedPhoneRequest,
     IssuedQr,
+    LinkOrder,
     PhoneOrder,
     ProviderName,
     ProviderRejectedError,
@@ -28,6 +30,7 @@ from tappy.platform.persistence import is_unique_violation
 from tappy.platform.quotas import QuotaOperation, QuotaPolicy, merchant_scope, reserve_quota
 from tappy.sales.errors import (
     ActiveAttemptError,
+    LinkReceiverError,
     ReceiverChangedError,
     SaleNotOpenError,
     UnverifiedAttemptError,
@@ -57,7 +60,9 @@ from tappy.sales.service import AttemptView, accessible_sale, describe_attempt, 
 from tappy.sales.transitions import move
 
 logger = logging.getLogger(__name__)
-Issued = IssuedQr | IssuedPhoneRequest
+Issued = IssuedQr | IssuedPhoneRequest | IssuedLink
+Order = QrOrder | PhoneOrder | LinkOrder
+LINK_RETURN_PATHS = ("/payment-links/success", "/payment-links/back")
 
 
 @dataclass(frozen=True)
@@ -69,6 +74,8 @@ class AttemptRequest:
     quota: QuotaPolicy
     phone_number: str | None = None
     phone_fingerprint: str | None = None
+    link_account: str | None = None
+    link_return_base: str | None = None
 
 
 class AttemptOutcome(StrEnum):
@@ -154,6 +161,11 @@ def reserve_attempt(
     held = held_open_sale(db, sale.id)
     receiver = held_issuing_receiver(db, held.merchant_id)
     ensure_same_receiver(held, receiver)
+    if (
+        request.method is AttemptMethod.LINK
+        and receiver.provider_account_id != request.link_account
+    ):
+        raise LinkReceiverError
     previous = attempt_to_retry(db, held.id)
     reserve_quota(
         db, QuotaOperation.ATTEMPT_CREATION, merchant_scope(held.merchant_id), request.quota, now
@@ -177,15 +189,13 @@ def reserve_attempt(
     return AttemptReservation(describe_attempt(attempt), AttemptOutcome.CREATED)
 
 
-def pending_order(
-    db: Session, attempt_id: uuid.UUID, phone_number: str | None
-) -> QrOrder | PhoneOrder | None:
+def pending_order(db: Session, attempt_id: uuid.UUID, request: AttemptRequest) -> Order | None:
     attempt = db.get_one(PaymentAttempt, attempt_id)
     if attempt.status is not AttemptStatus.CREATING:
         return None
     sale = db.get_one(Sale, attempt.sale_id)
     if attempt.method is AttemptMethod.PHONE:
-        if phone_number is None:
+        if request.phone_number is None:
             raise ValueError("A phone request needs the payer's phone number")
         return PhoneOrder(
             attempt.id,
@@ -193,10 +203,13 @@ def pending_order(
             sale.amount_cents,
             sale.concept,
             attempt.receiver_account,
-            phone_number,
+            request.phone_number,
         )
-    if attempt.method is not AttemptMethod.QR:
-        return None
+    if attempt.method is AttemptMethod.LINK:
+        if request.link_return_base is None:
+            raise ValueError("A payment link needs the return pages' base URL")
+        success, back = (f"{request.link_return_base}{path}" for path in LINK_RETURN_PATHS)
+        return LinkOrder(attempt.id, sale.reference, sale.amount_cents, success, back)
     return QrOrder(
         attempt.id, sale.reference, sale.amount_cents, sale.concept, attempt.receiver_account
     )
@@ -243,6 +256,8 @@ def attach_issued(
             attempt.provider_request_id = issued.provider_request_id
             if isinstance(issued, IssuedQr):
                 attempt.qr_payload = issued.payload
+            elif isinstance(issued, IssuedLink):
+                attempt.payment_url = issued.url
             else:
                 attempt.provider_folio = issued.folio
             attempt.expires_at = expires_at
@@ -273,7 +288,10 @@ def record_issued(
     attempt = held_attempt(db, attempt_id)
     if attempt.provider_request_id not in (None, issued.provider_request_id):
         raise conflicting_request(issued, attempt)
-    if attempt.qr_payload is not None or attempt.provider_folio is not None:
+    if any(
+        value is not None
+        for value in (attempt.qr_payload, attempt.provider_folio, attempt.payment_url)
+    ):
         return describe_attempt(attempt)
     attach_issued(db, attempt, issued, now, expires_at)
     apply_waiting_events(db, attempt, now)
@@ -281,15 +299,17 @@ def record_issued(
     return describe_attempt(attempt)
 
 
-def issue(
-    database: Database, provider: QrProvider, order: QrOrder | PhoneOrder, clock: Clock
-) -> AttemptView:
+def issued_by(provider: QrProvider, order: Order) -> Issued:
+    if isinstance(order, PhoneOrder):
+        return provider.request_phone_payment(order)
+    if isinstance(order, LinkOrder):
+        return provider.create_link(order)
+    return provider.create_qr(order)
+
+
+def issue(database: Database, provider: QrProvider, order: Order, clock: Clock) -> AttemptView:
     requested_at = clock.now()
-    issued: Issued = (
-        provider.request_phone_payment(order)
-        if isinstance(order, PhoneOrder)
-        else provider.create_qr(order)
-    )
+    issued = issued_by(provider, order)
     expires_at = None if issued.valid_for is None else requested_at + issued.valid_for
     with database.transaction() as db:
         return record_issued(db, order.attempt_id, issued, clock.now(), expires_at)
@@ -318,7 +338,7 @@ def request_attempt(
         order = (
             None
             if reservation.outcome is AttemptOutcome.REPLAYED
-            else pending_order(db, uuid.UUID(reservation.attempt.id), request.phone_number)
+            else pending_order(db, uuid.UUID(reservation.attempt.id), request)
         )
     if order is None:
         return reservation

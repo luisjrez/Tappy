@@ -23,6 +23,7 @@ from tappy.sales.errors import (
     ActiveAttemptError,
     InvalidAmountError,
     InvalidConceptError,
+    LinkReceiverError,
     NoReceptionError,
     ReceiverChangedError,
     SaleNotFoundError,
@@ -204,9 +205,23 @@ def attempt_request(
         if phone_number is None
         else phone_fingerprint(phone_number, settings.secret_key.get_secret_value())
     )
+    link_enabled(payload, settings)
     return AttemptRequest(
-        actor, sale_id, payload.method, idempotency_key, quota, phone_number, fingerprint
+        actor,
+        sale_id,
+        payload.method,
+        idempotency_key,
+        quota,
+        phone_number,
+        fingerprint,
+        settings.payment_link_account or None,
+        settings.public_base_url,
     )
+
+
+def link_enabled(payload: AttemptCreateRequest, settings: Settings) -> None:
+    if payload.method is AttemptMethod.LINK and not settings.payment_link_account:
+        raise HTTPException(HTTPStatus.CONFLICT, detail="Payment links are not enabled")
 
 
 def permitted_phone(payload: AttemptCreateRequest, settings: Settings) -> str | None:
@@ -247,8 +262,8 @@ def permitted_phone(payload: AttemptCreateRequest, settings: Settings) -> str | 
         HTTPStatus.NOT_FOUND: {"description": "Sale not found"},
         HTTPStatus.CONFLICT: {
             "description": (
-                "Active attempt, unverified expired attempt, sale not open, charges blocked "
-                "or key reused"
+                "Active attempt, unverified expired attempt, sale not open, charges blocked, "
+                "key reused, or payment links not enabled for the receiver"
             )
         },
         HTTPStatus.BAD_GATEWAY: {"description": "Provider rejected the request; attempt failed"},
@@ -282,6 +297,7 @@ def reserve(
         ) from None
     except (
         ActiveAttemptError,
+        LinkReceiverError,
         UnverifiedAttemptError,
         SaleNotOpenError,
         ReceiverChangedError,
