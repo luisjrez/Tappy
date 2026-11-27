@@ -108,6 +108,7 @@ def test_creating_a_qr_returns_the_simulated_payload_pending(
         "qr_payload": expected_payload(reference, attempt["id"]),
         "provider_folio": None,
         "payer_phone": None,
+        "payment_url": None,
         "failure_code": None,
         "created_at": attempt["created_at"],
         "expires_at": attempt["expires_at"],
@@ -201,24 +202,6 @@ def test_default_simulator_issues_distinct_labelled_identifiers(
     assert first["simulated"] is True
     assert first["provider_request_id"].startswith("SIM-")
     assert first["provider_request_id"] != second["provider_request_id"]
-
-
-@pytest.mark.parametrize("method", ["link"])
-def test_other_channels_stay_reserved_without_calling_the_qr_provider(
-    client: TestClient, migrated_database_url: str, simulator: RecordingSimulator, method: str
-) -> None:
-    sale_id, operator_a = open_sale(client, migrated_database_url)
-
-    reserved = client.post(
-        f"/sales/{sale_id}/attempts",
-        json={"method": method},
-        headers={**operator_a, IDEMPOTENCY_HEADER: str(uuid.uuid4())},
-    )
-
-    assert reserved.status_code == HTTPStatus.CREATED
-    assert reserved.json()["status"] == "creating"
-    assert reserved.json()["qr_payload"] is None
-    assert simulator.orders == []
 
 
 class DatabaseObservingSimulator(SimulatedQrProvider):

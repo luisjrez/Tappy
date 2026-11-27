@@ -13,8 +13,10 @@ from httpx2 import Response
 
 from tappy.payments.events import ReceivedEvent, store_event
 from tappy.payments.provider import (
+    IssuedLink,
     IssuedPhoneRequest,
     IssuedQr,
+    LinkOrder,
     PhoneOrder,
     ProviderName,
     ProviderUnavailableError,
@@ -112,6 +114,9 @@ class EarlyPaymentProvider:
         return IssuedQr(self.scenario.issued_id, PAYLOAD)
 
     def request_phone_payment(self, order: PhoneOrder) -> IssuedPhoneRequest:
+        raise NotImplementedError
+
+    def create_link(self, order: LinkOrder) -> IssuedLink:
         raise NotImplementedError
 
     def qr_payments(self, provider_request_id: str) -> list[QrPayment]:

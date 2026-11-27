@@ -358,14 +358,18 @@ def test_a_payment_event_before_the_phone_request_answer_ends_confirmed(
 
 
 def test_a_link_attempt_is_never_queried_as_another_channel(
-    client: TestClient, migrated_database_url: str, fake: FakePey
+    migrated_database_url: str, fake: FakePey
 ) -> None:
-    sale, operator = open_sale(client, migrated_database_url)
-    link = client.post(
-        f"/sales/{sale['id']}/attempts",
-        json={"method": "link"},
-        headers={**operator, IDEMPOTENCY_HEADER: str(uuid.uuid4())},
-    ).json()
+    settings = confirmation_settings(
+        migrated_database_url, payment_link_account=RECEIVER_A["provider_account_id"]
+    )
+    with start_client(settings, migrated_database_url) as client:
+        sale, operator = open_sale(client, migrated_database_url)
+        link = client.post(
+            f"/sales/{sale['id']}/attempts",
+            json={"method": "link"},
+            headers={**operator, IDEMPOTENCY_HEADER: str(uuid.uuid4())},
+        ).json()
     execute(
         migrated_database_url,
         "UPDATE payment_attempts SET provider = 'pey', provider_request_id = :id",

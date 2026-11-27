@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from httpx2 import Response
 from sqlalchemy import create_engine, text
 
+from tappy.payments.provider import IssuedQr, QrOrder
 from tappy.payments.simulator import SimulatedQrProvider
 from tappy.platform.database import Database
 from tappy.sales.attempts import AttemptRequest, reserve_attempt
@@ -35,6 +36,11 @@ NOT_OPEN = "The sale is not open"
 RESERVED_AT = datetime(2026, 11, 24, 12, 0, tzinfo=UTC)
 
 
+class InterruptedProvider(SimulatedQrProvider):
+    def create_qr(self, order: QrOrder) -> IssuedQr:
+        raise RuntimeError("the process stopped before the provider answered")
+
+
 def reserve(
     client: TestClient,
     headers: dict[str, str],
@@ -60,27 +66,28 @@ def attempt_count(database_url: str) -> object:
     return scalar(database_url, "SELECT count(*) FROM payment_attempts")
 
 
-def test_reserving_an_attempt_leaves_it_creating_on_the_sale(
-    client: TestClient, migrated_database_url: str
-) -> None:
-    sale_id, operator_a = open_sale(client, migrated_database_url)
+def test_reserving_an_attempt_leaves_it_creating_on_the_sale(migrated_database_url: str) -> None:
+    settings = build_settings(database_url=migrated_database_url)
+    with start_client(settings, migrated_database_url, InterruptedProvider()) as client:
+        sale_id, operator_a = open_sale(client, migrated_database_url)
 
-    reserved = reserve(client, operator_a, sale_id, method="link")
-    sale = client.get(f"/sales/{sale_id}", headers=operator_a).json()
+        interrupted = reserve(client, operator_a, sale_id)
+        sale = client.get(f"/sales/{sale_id}", headers=operator_a).json()
 
-    assert reserved.status_code == HTTPStatus.CREATED
-    attempt = reserved.json()
+    assert interrupted.status_code == HTTPStatus.INTERNAL_SERVER_ERROR
+    attempt = sale["attempts"][0]
     assert attempt == {
         "id": attempt["id"],
         "sale_id": sale_id,
         "sale_reference": sale["reference"],
-        "method": "link",
+        "method": "qr",
         "status": "creating",
         "simulated": True,
         "provider_request_id": None,
         "qr_payload": None,
         "provider_folio": None,
         "payer_phone": None,
+        "payment_url": None,
         "failure_code": None,
         "created_at": attempt["created_at"],
         "expires_at": None,
@@ -91,7 +98,6 @@ def test_reserving_an_attempt_leaves_it_creating_on_the_sale(
         "late_payment_possible": False,
     }
     assert sale["status"] == "open"
-    assert sale["attempts"] == [attempt]
     assert attempt_count(migrated_database_url) == 1
 
 
@@ -274,14 +280,15 @@ def test_interrupted_reservation_stays_recoverable_after_a_restart(
     migrated_database_url: str,
 ) -> None:
     settings = build_settings(database_url=migrated_database_url)
-    with start_client(settings, migrated_database_url) as first:
+    with start_client(settings, migrated_database_url, InterruptedProvider()) as first:
         sale_id, operator_a = open_sale(first, migrated_database_url)
 
         key = str(uuid.uuid4())
-        reserved = reserve(first, operator_a, sale_id, method="link", key=key).json()
+        reserve(first, operator_a, sale_id, key=key)
+        reserved = first.get(f"/sales/{sale_id}", headers=operator_a).json()["attempts"][0]
 
     with app_client(settings) as restarted:
-        retried = reserve(restarted, operator_a, sale_id, method="link", key=key)
+        retried = reserve(restarted, operator_a, sale_id, key=key)
         sale = restarted.get(f"/sales/{sale_id}", headers=operator_a).json()
 
     assert retried.status_code == HTTPStatus.OK
