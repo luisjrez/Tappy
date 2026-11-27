@@ -1,0 +1,56 @@
+ticket = "B38"
+revision = "447b9ac"
+
+[vc01]
+status = "PASS"
+modality = "initial"
+evidence = "docs/evidence/B38-payment-link.md#b38-vc01--api-y-retorno-web"
+
+[review]
+standards = "PENDING"
+spec = "PENDING"
+pending_findings = 0
+
+[[criteria]]
+id = "B38-AC01"
+use_cases = ["B38-UC01"]
+mandatory = true
+
+[[criteria.cases]]
+id = "B38-TC01"
+mode = "automated"
+tests = [
+    "tests/sales/test_payment_links.py::test_a_validated_receiver_gets_the_official_link_with_amount_and_reference_still_pending",
+    "tests/sales/test_payment_links.py::test_the_simulated_provider_creates_a_marked_link_that_cannot_be_paid",
+]
+
+[[criteria]]
+id = "B38-AC02"
+use_cases = ["B38-UC02"]
+mandatory = true
+
+[[criteria.cases]]
+id = "B38-TC02"
+mode = "automated"
+tests = [
+    "tests/sales/test_payment_links.py::test_links_stay_disabled_until_a_validated_receiver_is_configured",
+    "tests/sales/test_payment_links.py::test_a_receiver_other_than_the_validated_one_never_gets_a_link",
+    "tests/sales/test_payment_links.py::test_an_unofficial_url_is_never_exposed",
+    "tests/sales/test_payment_links.py::test_a_link_whose_methods_are_not_only_codi_fails_without_exposing_its_url",
+    "tests/sales/test_payment_links.py::test_a_link_that_does_not_match_the_sale_is_never_exposed",
+    "tests/sales/test_payment_links.py::test_a_rejected_link_fails_with_pey_error_type",
+    "tests/sales/test_payment_links.py::test_links_cannot_be_enabled_until_their_payments_can_be_verified",
+]
+
+[[criteria]]
+id = "B38-AC03"
+use_cases = ["B38-UC03"]
+mandatory = true
+
+[[criteria.cases]]
+id = "B38-TC03"
+mode = "automated"
+tests = [
+    "tests/sales/test_payment_links.py::test_opening_a_return_page_without_paying_never_marks_the_sale_received",
+    "tests/sales/test_payment_links.py::test_a_link_never_expires_on_a_window_tappy_made_up",
+]
