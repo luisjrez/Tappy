@@ -10,7 +10,8 @@ Ticket: [#46](https://github.com/luisjrez/Tappy/issues/46) · Historia: [H8 #8](
 - **Modalidad:** resultado inicial. Antes de B38, `link` era un canal inerte: se reservaba en `creating` y nunca llamaba a un proveedor.
 - **Base y revisiones:**
   - Base: rama B37 `50824c7` ([PR #117](https://github.com/luisjrez/Tappy/pull/117)), stack #68.
-  - Candidato de la ronda 1: `63f2d76` (función) + `447b9ac` (ajuste de tests anteriores) + este documento.
+  - Candidato de la ronda 1: `63f2d76` (función) + `447b9ac` (ajuste de tests anteriores) + `ed8b10f` (evidencia).
+  - Candidato de la ronda 2: `c5dbbf9` (correcciones de la ronda 1) + `412ea6f` (caso aislado del indicador de pago único).
 - **Entorno:** macOS, Postgres 18.6 aislado (Colima + Compose) y Python 3.14.8. Fecha: 2026-11-27 (UTC). Ejecutor: sesión local de desarrollo del autor del PR.
 
 ## Contrato de pey usado
@@ -35,10 +36,11 @@ Ticket: [#46](https://github.com/luisjrez/Tappy/issues/46) · Historia: [H8 #8](
   - Tappy lee el enlace (`GET /payment-link/{id}`) y exige mismo `id`, importe y referencia, sin propina y de un solo pago;
   - `paymentMethods` debe ser exactamente `["CODI"]`.
   - Métodos distintos → rechazo definitivo `UNVERIFIED_PAYMENT_METHODS` (intento `failed`, API `502`).
-  - URL no oficial, enlace que no coincide, lectura fallida o respuesta inválida → `reconciling` (`202`) sin URL.
+  - URL no oficial, enlace que no coincide (incluido un `isMultiplePayments` ausente), lectura fallida o respuesta inválida → `reconciling` (`202`) sin URL.
+  - **En todos esos casos el id que pey devolvió se guarda como `provider_request_id`** (nunca la URL), para que B39 pueda consultar un enlace que existe en pey. Si el id ya pertenece a otro intento, se registra un aviso y el intento queda sin él.
   - Un rechazo de pey (`400`/`429`) → `failed` con su tipo (`502`).
 - **Estado:** `pending` con `next_action: share_link` (`wait_for_link` al crear) y `payment_url`; `expires_at` siempre `null`. El enlace se guarda en `payment_attempts.payment_url` (migración `0028`).
-- **Retorno web separado del motor** (`tappy.sales.link_return`): `/payment-links/success` y `/payment-links/back` son públicas, no leen ni escriben nada, ignoran cualquier parámetro y dicen que el pago no está confirmado. `no-store`, `no-referrer`, `nosniff` y CSP sin scripts.
+- **Retorno web separado del motor** (`tappy.sales.link_return`, rutas definidas una sola vez en `LINK_SUCCESS_PATH`/`LINK_BACK_PATH` y cabeceras compartidas con la página de restablecimiento vía `tappy.platform.pages.secured_page`): `/payment-links/success` y `/payment-links/back` son públicas, no leen ni escriben nada, ignoran cualquier parámetro y dicen que el pago no está confirmado. `no-store`, `no-referrer`, `nosniff` y CSP sin scripts.
 - **Simulador:** URLs `https://payment-link.simulated.invalid/SIM-…`, que no se pueden pagar.
 - **Fuera de alcance (B39):** consultar el enlace y confirmar el pago, y levantar la restricción de ambiente.
 
@@ -47,7 +49,7 @@ Ticket: [#46](https://github.com/luisjrez/Tappy/issues/46) · Historia: [H8 #8](
 | UC | AC | TC | Tests | Resultado |
 | --- | --- | --- | --- | --- |
 | B38-UC01 | B38-AC01 | B38-TC01 | `test_a_validated_receiver_gets_the_official_link_with_amount_and_reference_still_pending`: `201`, `pending`, `share_link`, URL e id oficiales, referencia de la venta, `expires_at: null`, venta `open`; el cuerpo enviado lleva importe exacto, referencia, sin propina ni pagos múltiples y solo campos del esquema; Tappy lee el enlace antes de exponerlo. Además `test_the_simulated_provider_creates_a_marked_link_that_cannot_be_paid` | PASS |
-| B38-UC02 | B38-AC02 | B38-TC02 | `test_links_stay_disabled_until_a_validated_receiver_is_configured` y `test_a_receiver_other_than_the_validated_one_never_gets_a_link` (`409`, 0 intentos, 0 llamadas); `test_an_unofficial_url_is_never_exposed` (http, host parecido, otro host, texto → `202` sin URL); `test_a_link_whose_methods_are_not_only_codi_fails_without_exposing_its_url` (`CODI+CARD`, `CARD`, vacío → `502 UNVERIFIED_PAYMENT_METHODS`, la URL no aparece en ninguna respuesta); `test_a_link_that_does_not_match_the_sale_is_never_exposed` (importe, id, propina); `test_a_rejected_link_fails_with_pey_error_type`; `test_links_cannot_be_enabled_until_their_payments_can_be_verified` | PASS |
+| B38-UC02 | B38-AC02 | B38-TC02 | `test_links_stay_disabled_until_a_validated_receiver_is_configured` y `test_a_receiver_other_than_the_validated_one_never_gets_a_link` (`409`, 0 intentos, 0 llamadas); `test_an_unofficial_url_is_never_exposed` (http, host parecido, otro host, texto → `202` sin URL); `test_a_link_whose_methods_are_not_only_codi_fails_without_exposing_its_url` (`CODI+CARD`, `CARD`, vacío → `502 UNVERIFIED_PAYMENT_METHODS`, la URL no aparece en ninguna respuesta); `test_a_link_that_does_not_match_the_sale_is_never_exposed` (importe, id, propina, referencia, pago múltiple); `test_a_read_back_without_the_single_payment_flag_is_not_trusted`; `test_a_link_that_cannot_be_read_back_is_kept_by_its_id_without_a_url` (`500`, `404`, no JSON, timeout → `202` con el id y sin URL); `test_a_rejected_link_fails_with_pey_error_type`; `test_links_cannot_be_enabled_until_their_payments_can_be_verified` | PASS |
 | B38-UC03 | B38-AC03 | B38-TC03 | `test_opening_a_return_page_without_paying_never_marks_the_sale_received` (éxito, éxito con `status=PAID&transactionId=…` y regreso → `200` HTML «has not been confirmed»; venta `open`, sin cubrir, sin transferencias, intento `pending`) y `test_a_link_never_expires_on_a_window_tappy_made_up` (30 días + `run-jobs` → sigue `pending`, `expires_at: null`) | PASS |
 
 ## TDD
@@ -122,6 +124,58 @@ M14 sin leer el enlace: 3 failed, 19 passed in 9.87s
     test_a_link_that_does_not_match_the_sale_is_never_exposed[changes1]
 ```
 
+**Ronda 2 (`412ea6f`):** el Red se demuestra revirtiendo cada corrección sobre el candidato (R1–R5), y las M1–M14 se repiten (29 tests):
+
+```
+R1 id del enlace descartado: 14 failed, 15 passed in 13.62s
+    test_an_unofficial_url_is_never_exposed[http://app.pey.mx/payment-link/01HXYZ1234567890ABCDEFGH]
+    test_an_unofficial_url_is_never_exposed[https://app.pey.mx.evil.example/payment-link/01HXYZ1234567890ABCDEFGH]
+R2 id descartado en el rechazo: 3 failed, 26 passed in 13.56s
+    test_a_link_whose_methods_are_not_only_codi_fails_without_exposing_its_url[methods0]
+    test_a_link_whose_methods_are_not_only_codi_fails_without_exposing_its_url[methods1]
+R3 pago unico supuesto si falta: 1 failed, 28 passed in 13.71s
+    test_a_read_back_without_the_single_payment_flag_is_not_trusted
+R4 referencia sin comparar: 1 failed, 28 passed in 14.07s
+    test_a_link_that_does_not_match_the_sale_is_never_exposed[changes3]
+R5 pago multiple sin comparar: 1 failed, 28 passed in 13.85s
+    test_a_link_that_does_not_match_the_sale_is_never_exposed[changes4]
+M1 canal sin cuenta habilitado: 1 failed, 28 passed in 14.36s
+    test_links_stay_disabled_until_a_validated_receiver_is_configured
+M2 receptor distinto aceptado: 1 failed, 28 passed in 13.87s
+    test_a_receiver_other_than_the_validated_one_never_gets_a_link
+M3 URL no oficial aceptada: 4 failed, 25 passed in 13.73s
+    test_an_unofficial_url_is_never_exposed[http://app.pey.mx/payment-link/01HXYZ1234567890ABCDEFGH]
+    test_an_unofficial_url_is_never_exposed[https://app.pey.mx.evil.example/payment-link/01HXYZ1234567890ABCDEFGH]
+M4 host sin comparar exacto: 1 failed, 28 passed in 13.83s
+    test_an_unofficial_url_is_never_exposed[https://app.pey.mx.evil.example/payment-link/01HXYZ1234567890ABCDEFGH]
+M5 metodos sin verificar: 3 failed, 26 passed in 13.76s
+    test_a_link_whose_methods_are_not_only_codi_fails_without_exposing_its_url[methods0]
+    test_a_link_whose_methods_are_not_only_codi_fails_without_exposing_its_url[methods1]
+M6 importe sin comparar: 1 failed, 28 passed in 13.88s
+    test_a_link_that_does_not_match_the_sale_is_never_exposed[changes0]
+M7 propina aceptada: 1 failed, 28 passed in 13.43s
+    test_a_link_that_does_not_match_the_sale_is_never_exposed[changes2]
+M8 propina pedida: 1 failed, 28 passed in 13.54s
+    test_a_validated_receiver_gets_the_official_link_with_amount_and_reference_still_pending
+M9 referencia no enviada: 1 failed, 28 passed in 13.55s
+    test_a_validated_receiver_gets_the_official_link_with_amount_and_reference_still_pending
+M10 expiracion inventada: 2 failed, 27 passed in 13.83s
+    test_a_validated_receiver_gets_the_official_link_with_amount_and_reference_still_pending
+    test_a_link_never_expires_on_a_window_tappy_made_up
+M11 restriccion de ambiente quitada: 3 failed, 26 passed in 13.70s
+    test_links_cannot_be_enabled_until_their_payments_can_be_verified[local-simulated]
+    test_links_cannot_be_enabled_until_their_payments_can_be_verified[production-pey]
+M12 enlace sin guardar URL: 2 failed, 27 passed in 13.77s
+    test_a_validated_receiver_gets_the_official_link_with_amount_and_reference_still_pending
+    test_the_simulated_provider_creates_a_marked_link_that_cannot_be_paid
+M13 accion de QR para enlace: 4 failed, 25 passed in 13.55s
+    test_a_validated_receiver_gets_the_official_link_with_amount_and_reference_still_pending
+    test_opening_a_return_page_without_paying_never_marks_the_sale_received[/payment-links/success-params0]
+M14 sin leer el enlace: 5 failed, 24 passed in 13.76s
+    test_a_link_that_does_not_match_the_sale_is_never_exposed[changes0]
+    test_a_link_that_does_not_match_the_sale_is_never_exposed[changes1]
+```
+
 ## Cambios esperados en tests anteriores (`447b9ac`)
 
 B13, B14 y B36 usaban `link` como el último canal «inerte», y B38 es justo lo que lo activa:
@@ -132,6 +186,7 @@ B13, B14 y B36 usaban `link` como el último canal «inerte», y B38 es justo lo
 - El JSON esperado del intento añade `payment_url: null`.
 - `EarlyPaymentProvider` (`test_out_of_order.py`) implementa `create_link`.
 - `test_a_link_attempt_is_never_queried_as_another_channel` (B37) habilita el canal en su propia configuración.
+- Ronda 2 (`c5dbbf9`): `open_sale` pasa a `tests/sales/support.py` (antes copiado en `phone_support.py`), los ajustes de prueba sin base usan `standalone_settings` de `tests/support.py`, y `FakePey` acepta una excepción como respuesta de un `GET`.
 
 ## Aplicabilidad por superficie
 
@@ -145,14 +200,14 @@ B13, B14 y B36 usaban `link` como el último canal «inerte», y B38 es justo lo
 
 ## B38-VC01 — API y retorno web
 
-Script local de la sesión, con pey falso y bases aisladas desechables, sobre `447b9ac`. Los cuerpos son extractos de los campos relevantes. Los tests son la forma reproducible del mismo recorrido.
+Script local de la sesión, con pey falso y bases aisladas desechables, sobre `412ea6f`. Los cuerpos son extractos de los campos relevantes. Los tests son la forma reproducible del mismo recorrido.
 
 **TC01 receptor validado y respuesta oficial con URL**
 
 - `POST /sales/{id}/attempts` `{"method": "link"}` → **201** · `{"method": "link", "status": "pending", "next_action": "share_link", "provider_request_id": "01HXYZ1234567890ABCDEFGH", "payment_url": "https://app.pey.mx/payment-link/01HXYZ1234567890ABCDEFGH", "failure_code": null, "expires_at": null}`
 - llamadas a pey: `['POST /payment-link/create', 'GET /payment-link/01HXYZ1234567890ABCDEFGH']` · intentos en la base: 1
-- cuerpo enviado a `POST /payment-link/create`: `{"amount": 300.0, "successUrl": "https://tappy.example/payment-links/success", "backUrl": "https://tappy.example/payment-links/back", "hasTip": false, "isMultiplePayments": false, "clientReferenceId": "VXGCV8H535", "metadata": "<id de intento y referencia>"}` · `clientReferenceId` = referencia de la venta: True
-- `GET /sales/{id}` → `{"status": "open", "covered": false, "transfers": []}` · intentos `[('pending', 'share_link', 'https://app.pey.mx/payment-link/01HXYZ1234567890ABCDEFGH', None)]`
+- cuerpo enviado a `POST /payment-link/create`: `{"amount": 300.0, "successUrl": "https://tappy.example/payment-links/success", "backUrl": "https://tappy.example/payment-links/back", "hasTip": false, "isMultiplePayments": false, "clientReferenceId": "PPJQMC02M4", "metadata": "<id de intento y referencia>"}` · `clientReferenceId` = referencia de la venta: True
+- `GET /sales/{id}` → `{"status": "open", "covered": false, "transfers": []}` · intentos `[('pending', 'share_link', '01HXYZ1234567890ABCDEFGH', 'https://app.pey.mx/payment-link/01HXYZ1234567890ABCDEFGH', None)]`
 
 **TC02 canal sin cuenta validada**
 
@@ -168,21 +223,27 @@ Script local de la sesión, con pey falso y bases aisladas desechables, sobre `4
 
 **TC02 URL no oficial (`https://evil.example/…`)**
 
-- `POST /sales/{id}/attempts` `{"method": "link"}` → **202** · `{"method": "link", "status": "reconciling", "next_action": "wait_for_verification", "provider_request_id": null, "payment_url": null, "failure_code": null, "expires_at": null}`
+- `POST /sales/{id}/attempts` `{"method": "link"}` → **202** · `{"method": "link", "status": "reconciling", "next_action": "wait_for_verification", "provider_request_id": "01HXYZ1234567890ABCDEFGH", "payment_url": null, "failure_code": null, "expires_at": null}`
 - llamadas a pey: `['POST /payment-link/create']` · intentos en la base: 1
-- `GET /sales/{id}` → `{"status": "open", "covered": false, "transfers": []}` · intentos `[('reconciling', 'wait_for_verification', None, None)]`
+- `GET /sales/{id}` → `{"status": "open", "covered": false, "transfers": []}` · intentos `[('reconciling', 'wait_for_verification', '01HXYZ1234567890ABCDEFGH', None, None)]`
 
 **TC02 checkout con tarjeta además de CoDi (`paymentMethods: ["CODI", "CARD"]`)**
 
 - `POST /sales/{id}/attempts` `{"method": "link"}` → **502** · `{"detail": "The payment link provider rejected the request (UNVERIFIED_PAYMENT_METHODS)"}`
 - llamadas a pey: `['POST /payment-link/create', 'GET /payment-link/01HXYZ1234567890ABCDEFGH']` · intentos en la base: 1
-- `GET /sales/{id}` → `{"status": "open", "covered": false, "transfers": []}` · intentos `[('failed', 'new_attempt', None, None)]`
+- `GET /sales/{id}` → `{"status": "open", "covered": false, "transfers": []}` · intentos `[('failed', 'new_attempt', '01HXYZ1234567890ABCDEFGH', None, None)]`
+
+**TC02 la relectura del enlace falla (`GET /payment-link/{id}` → 500)**
+
+- `POST /sales/{id}/attempts` `{"method": "link"}` → **202** · `{"method": "link", "status": "reconciling", "next_action": "wait_for_verification", "provider_request_id": "01HXYZ1234567890ABCDEFGH", "payment_url": null, "failure_code": null, "expires_at": null}`
+- llamadas a pey: `['POST /payment-link/create', 'GET /payment-link/01HXYZ1234567890ABCDEFGH']` · intentos en la base: 1
+- `GET /sales/{id}` → `{"status": "open", "covered": false, "transfers": []}` · intentos `[('reconciling', 'wait_for_verification', '01HXYZ1234567890ABCDEFGH', None, None)]`
 
 **TC02 pey rechaza la creación (`400 INVALID_URL`)**
 
 - `POST /sales/{id}/attempts` `{"method": "link"}` → **502** · `{"detail": "The payment link provider rejected the request (INVALID_URL)"}`
 - llamadas a pey: `['POST /payment-link/create']` · intentos en la base: 1
-- `GET /sales/{id}` → `{"status": "open", "covered": false, "transfers": []}` · intentos `[('failed', 'new_attempt', None, None)]`
+- `GET /sales/{id}` → `{"status": "open", "covered": false, "transfers": []}` · intentos `[('failed', 'new_attempt', None, None, None)]`
 
 **TC02 configuración fuera de `test` con el simulador**
 
@@ -192,13 +253,13 @@ Script local de la sesión, con pey falso y bases aisladas desechables, sobre `4
 
 - `POST /sales/{id}/attempts` `{"method": "link"}` → **201** · `{"method": "link", "status": "pending", "next_action": "share_link", "provider_request_id": "01HXYZ1234567890ABCDEFGH", "payment_url": "https://app.pey.mx/payment-link/01HXYZ1234567890ABCDEFGH", "failure_code": null, "expires_at": null}`
 - llamadas a pey: `['POST /payment-link/create', 'GET /payment-link/01HXYZ1234567890ABCDEFGH']` · intentos en la base: 1
-- `GET /sales/{id}` → `{"status": "open", "covered": false, "transfers": []}` · intentos `[('pending', 'share_link', 'https://app.pey.mx/payment-link/01HXYZ1234567890ABCDEFGH', None)]`
+- `GET /sales/{id}` → `{"status": "open", "covered": false, "transfers": []}` · intentos `[('pending', 'share_link', '01HXYZ1234567890ABCDEFGH', 'https://app.pey.mx/payment-link/01HXYZ1234567890ABCDEFGH', None)]`
 - `GET /payment-links/success` (sin sesión) → **200** `text/html; charset=utf-8` · «We are checking your payment» · «This payment has not been confirmed. Tappy only confirms a payment after it verifies the bank transfer, and the merchant will see the result in their app.»
 - `GET /payment-links/success?status=PAID&transactionId=01KRFJKXPJ543PN80P9BJQKGFX` (sin sesión) → **200** `text/html; charset=utf-8` · «We are checking your payment» · «This payment has not been confirmed. Tappy only confirms a payment after it verifies the bank transfer, and the merchant will see the result in their app.»
 - `GET /payment-links/back` (sin sesión) → **200** `text/html; charset=utf-8` · «You left the payment page» · «This payment has not been confirmed. Tappy only confirms a payment after it verifies the bank transfer, and the merchant will see the result in their app.»
-- `GET /sales/{id}` → `{"status": "open", "covered": false, "transfers": []}` · intentos `[('pending', 'share_link', 'https://app.pey.mx/payment-link/01HXYZ1234567890ABCDEFGH', None)]`
+- `GET /sales/{id}` → `{"status": "open", "covered": false, "transfers": []}` · intentos `[('pending', 'share_link', '01HXYZ1234567890ABCDEFGH', 'https://app.pey.mx/payment-link/01HXYZ1234567890ABCDEFGH', None)]`
 - intento 30 días atrás + `run-jobs` → código 0
-- `GET /sales/{id}` → `{"status": "open", "covered": false, "transfers": []}` · intentos `[('pending', 'share_link', 'https://app.pey.mx/payment-link/01HXYZ1234567890ABCDEFGH', None)]`
+- `GET /sales/{id}` → `{"status": "open", "covered": false, "transfers": []}` · intentos `[('pending', 'share_link', '01HXYZ1234567890ABCDEFGH', 'https://app.pey.mx/payment-link/01HXYZ1234567890ABCDEFGH', None)]`
 
 **Retorno web servido por la aplicación** (`python -m tappy` local en `127.0.0.1:8391`, `TAPPY_ENVIRONMENT=test`, ancho de 390 px, Chrome DevTools):
 
@@ -211,7 +272,7 @@ Cabeceras: `cache-control: no-store`, `referrer-policy: no-referrer`, `x-content
 **Validación:**
 
 - **TC01:** con el receptor validado, la URL oficial y el id de pey se conservan con la referencia de la venta y el importe exacto; el intento queda `pending` (`share_link`) sin expiración y la venta sigue `open`.
-- **TC02:** sin cuenta validada o con otro receptor no hay intento ni llamada a pey; una URL no oficial queda sin exponer (`reconciling`); un checkout con tarjeta falla con `UNVERIFIED_PAYMENT_METHODS` sin mostrar la URL; un rechazo de pey falla con su tipo; la configuración fuera de `test` no arranca.
+- **TC02:** sin cuenta validada o con otro receptor no hay intento ni llamada a pey; una URL no oficial o una relectura fallida quedan sin exponer (`reconciling`) pero con el id de pey guardado; un checkout con tarjeta falla con `UNVERIFIED_PAYMENT_METHODS` sin mostrar la URL; un rechazo de pey falla con su tipo; la configuración fuera de `test` no arranca.
 - **TC03:** abrir el retorno de éxito (incluso con `status=PAID` en la URL) o el de regreso no cambia nada: venta `open`, sin transferencias; 30 días después el enlace sigue `pending` sin expiración inventada.
 
 Estado VC01: **PASS**.
@@ -233,11 +294,25 @@ AC PASS / AC aplicables = 3/3 = **100 %**.
 ## Puntos abiertos para B39
 
 - **Venta bloqueada por un enlace pendiente:** un enlace no vence, así que mientras siga `pending` la venta no admite otro intento. B39 debe definir cómo se verifica o se retira antes de levantar la restricción de ambiente.
-- **Enlace creado sin URL expuesta:** si la URL no es oficial o el enlace no coincide, el enlace existe en pey pero el intento queda `reconciling` sin id guardado (URL no oficial) o con la lectura fallida. B39 decide cómo consultarlo.
+- **Enlaces creados sin URL expuesta:** cuando la URL no es oficial, el enlace no coincide o la relectura falla, el intento queda `reconciling` con el id de pey guardado (sin URL). Hoy la conciliación no consulta enlaces (`not_queryable`); B39 debe consultarlos por ese id.
+- **Un enlace con tarjeta por cada reintento:** los métodos dependen de la cuenta de pey. Si la cuenta ofrece tarjeta, cada intento crea en pey otro enlace pagable con tarjeta (nunca expuesto), falla con `UNVERIFIED_PAYMENT_METHODS` y permite el siguiente; la cuota de B33 lo acota. B39 puede deshabilitar el canal tras ese rechazo.
+- **El retorno no inicia la consulta:** `PRODUCT_BASE.md` pide que volver de la página de éxito active una consulta de estado. Aquí las páginas son inertes, lo que cumple AC03; iniciar la consulta corresponde a B39.
 - **Tarjeta en el checkout:** si pey no permite enlaces solo CoDi para esta cuenta, el canal no se podrá usar; se confirma con la prueba real (#112).
 
 ## Review Standards/Spec
 
 | Ronda | Revisión | Standards | Spec | Hallazgos |
 | --- | --- | --- | --- | --- |
-| 1 | pendiente | PENDING | PENDING | — |
+| 1 | `ed8b10f` | REQUEST_CHANGES | REQUEST_CHANGES | Standards 2 (should-fix) + 5 notas; Spec 2 (should-fix) + 3 notas |
+| 2 | `412ea6f` | pendiente | pendiente | — |
+
+### Hallazgos de la ronda 1 y su corrección (`c5dbbf9`, `412ea6f`)
+
+1. **El id de un enlace creado se perdía si no se exponía** (Standards 2 y Spec 1) → `ProviderUnavailableError` y `ProviderRejectedError` llevan el `provider_request_id`; `create_link` lo adjunta en cuanto pey respondió `200` con id, y `record_uncertain`/`record_rejected` lo guardan (con el mismo bloqueo de referencia y el mismo conflicto de unicidad que `record_issued`). R1/R2.
+2. **Pago único supuesto si falta el campo y comparaciones sin test** (Standards 1 y Spec 2) → `isMultiplePayments` es obligatorio en la relectura (R3), y hay casos para otra referencia (R4), pago múltiple (R5) y relectura fallida (`500`, `404`, no JSON, timeout).
+3. **Rutas de retorno repetidas** (Standards 3) → `LINK_SUCCESS_PATH`/`LINK_BACK_PATH` en un solo lugar.
+4. **Cabeceras de seguridad copiadas** (Standards 4) → `tappy.platform.pages.secured_page`, usado también por la página de restablecimiento (sus tests siguen pasando).
+5. **`except ValueError, ValidationError` redundante** (Standards 5) → `except ValueError`.
+6. **`AttemptRequest` con nueve posicionales** (Standards 6) → argumentos con nombre para los opcionales.
+7. **Duplicación en tests** (Standards 7) → `open_sale` compartido, preparación explícita de la relectura en cada test y `standalone_settings`.
+8. **Notas de Spec** (tarjeta por reintento, retorno que no consulta, checkout no capturado) → registradas en «Puntos abiertos para B39».

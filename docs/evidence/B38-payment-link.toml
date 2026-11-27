@@ -1,5 +1,5 @@
 ticket = "B38"
-revision = "447b9ac"
+revision = "412ea6f"
 
 [vc01]
 status = "PASS"
@@ -38,6 +38,8 @@ tests = [
     "tests/sales/test_payment_links.py::test_an_unofficial_url_is_never_exposed",
     "tests/sales/test_payment_links.py::test_a_link_whose_methods_are_not_only_codi_fails_without_exposing_its_url",
     "tests/sales/test_payment_links.py::test_a_link_that_does_not_match_the_sale_is_never_exposed",
+    "tests/sales/test_payment_links.py::test_a_read_back_without_the_single_payment_flag_is_not_trusted",
+    "tests/sales/test_payment_links.py::test_a_link_that_cannot_be_read_back_is_kept_by_its_id_without_a_url",
     "tests/sales/test_payment_links.py::test_a_rejected_link_fails_with_pey_error_type",
     "tests/sales/test_payment_links.py::test_links_cannot_be_enabled_until_their_payments_can_be_verified",
 ]
