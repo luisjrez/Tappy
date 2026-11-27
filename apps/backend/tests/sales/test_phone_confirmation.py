@@ -25,11 +25,17 @@ from tests.sales.phone_support import (
     ALLOWED,
     CONSENTED,
     demo_list_settings,
-    open_sale,
     posted,
     request_phone,
 )
-from tests.sales.support import AMOUNT, IDEMPOTENCY_HEADER, RECEIVER_A, create_sale, start_client
+from tests.sales.support import (
+    AMOUNT,
+    IDEMPOTENCY_HEADER,
+    RECEIVER_A,
+    create_sale,
+    open_sale,
+    start_client,
+)
 from tests.support import build_settings, execute, run_sales, scalar
 
 FIXTURES = Path(__file__).parents[1] / "fixtures" / "pey"

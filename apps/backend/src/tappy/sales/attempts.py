@@ -62,7 +62,8 @@ from tappy.sales.transitions import move
 logger = logging.getLogger(__name__)
 Issued = IssuedQr | IssuedPhoneRequest | IssuedLink
 Order = QrOrder | PhoneOrder | LinkOrder
-LINK_RETURN_PATHS = ("/payment-links/success", "/payment-links/back")
+LINK_SUCCESS_PATH = "/payment-links/success"
+LINK_BACK_PATH = "/payment-links/back"
 
 
 @dataclass(frozen=True)
@@ -208,8 +209,13 @@ def pending_order(db: Session, attempt_id: uuid.UUID, request: AttemptRequest) -
     if attempt.method is AttemptMethod.LINK:
         if request.link_return_base is None:
             raise ValueError("A payment link needs the return pages' base URL")
-        success, back = (f"{request.link_return_base}{path}" for path in LINK_RETURN_PATHS)
-        return LinkOrder(attempt.id, sale.reference, sale.amount_cents, success, back)
+        return LinkOrder(
+            attempt.id,
+            sale.reference,
+            sale.amount_cents,
+            f"{request.link_return_base}{LINK_SUCCESS_PATH}",
+            f"{request.link_return_base}{LINK_BACK_PATH}",
+        )
     return QrOrder(
         attempt.id, sale.reference, sale.amount_cents, sale.concept, attempt.receiver_account
     )
@@ -228,10 +234,37 @@ def held_attempt(db: Session, attempt_id: uuid.UUID) -> PaymentAttempt:
     ).one()
 
 
-def record_rejected(db: Session, attempt_id: uuid.UUID, code: str, now: datetime) -> None:
+def held_with_provider_id(
+    db: Session, attempt_id: uuid.UUID, provider_request_id: str | None
+) -> PaymentAttempt:
+    if provider_request_id is not None:
+        hold_reference(db, attempt_provider(db, attempt_id), provider_request_id)
     attempt = held_attempt(db, attempt_id)
+    if provider_request_id is None or attempt.provider_request_id is not None:
+        return attempt
+    try:
+        with db.begin_nested():
+            attempt.provider_request_id = provider_request_id
+    except IntegrityError as error:
+        if not is_unique_violation(error, PROVIDER_REQUEST_CONSTRAINT):
+            raise
+        logger.warning(
+            "Provider id %s conflicts with another attempt; attempt %s kept without it",
+            provider_request_id,
+            attempt.id,
+        )
+    return attempt
+
+
+def record_rejected(
+    db: Session,
+    attempt_id: uuid.UUID,
+    rejection: ProviderRejectedError,
+    now: datetime,
+) -> None:
+    attempt = held_with_provider_id(db, attempt_id, rejection.provider_request_id)
     if move(attempt, AttemptStatus.FAILED, now):
-        attempt.failure_code = code
+        attempt.failure_code = rejection.code
         db.flush()
 
 
@@ -323,10 +356,10 @@ def keep_for_reconciliation(
 
 
 def record_uncertain(
-    db: Session, attempt_id: uuid.UUID, reason: UncertainReason, now: datetime
+    db: Session, attempt_id: uuid.UUID, uncertainty: ProviderUnavailableError, now: datetime
 ) -> AttemptView:
-    attempt = held_attempt(db, attempt_id)
-    keep_for_reconciliation(db, attempt, JobReason(reason.value), now)
+    attempt = held_with_provider_id(db, attempt_id, uncertainty.provider_request_id)
+    keep_for_reconciliation(db, attempt, JobReason(uncertainty.reason.value), now)
     return describe_attempt(attempt)
 
 
@@ -346,11 +379,11 @@ def request_attempt(
         recorded = issue(database, provider, order, clock)
     except ProviderRejectedError as rejection:
         with database.transaction() as db:
-            record_rejected(db, order.attempt_id, rejection.code, clock.now())
+            record_rejected(db, order.attempt_id, rejection, clock.now())
         raise
     except ProviderUnavailableError as uncertainty:
         with database.transaction() as db:
-            recorded = record_uncertain(db, order.attempt_id, uncertainty.reason, clock.now())
+            recorded = record_uncertain(db, order.attempt_id, uncertainty, clock.now())
     return settled_reservation(recorded)
 
 

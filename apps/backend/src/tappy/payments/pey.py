@@ -82,7 +82,7 @@ class ReadLink(BaseModel):
     has_tip: bool = Field(alias="hasTip")
     payment_methods: list[str] = Field(alias="paymentMethods")
     client_reference_id: str | None = Field(default=None, alias="clientReferenceId")
-    multiple_payments: bool = Field(default=False, alias="isMultiplePayments")
+    multiple_payments: bool = Field(alias="isMultiplePayments")
 
 
 class ErrorDetail(BaseModel):
@@ -154,12 +154,9 @@ def official_link(created: CreatedLink) -> bool:
 
 def created_link(response: httpx2.Response) -> CreatedLink:
     try:
-        created = CreatedLink.model_validate_json(response.content)
+        return CreatedLink.model_validate_json(response.content)
     except ValidationError:
         raise ProviderUnavailableError(UncertainReason.INVALID_RESPONSE) from None
-    if not official_link(created):
-        raise ProviderUnavailableError(UncertainReason.INVALID_RESPONSE)
-    return created
 
 
 def read_link(response: httpx2.Response) -> ReadLink:
@@ -167,7 +164,7 @@ def read_link(response: httpx2.Response) -> ReadLink:
         raise ProviderUnavailableError(UncertainReason.SERVER_ERROR)
     try:
         return ReadLink.model_validate(json.loads(response.content, parse_float=Decimal))
-    except ValueError, ValidationError:
+    except ValueError:
         raise ProviderUnavailableError(UncertainReason.INVALID_RESPONSE) from None
 
 
@@ -315,6 +312,16 @@ class PeyQrProvider:
         if response.status_code != httpx2.codes.OK:
             raise ProviderUnavailableError(UncertainReason.SERVER_ERROR)
         created = created_link(response)
+        try:
+            return self.verified_link(created, order)
+        except ProviderUnavailableError as error:
+            raise ProviderUnavailableError(error.reason, created.id) from None
+        except ProviderRejectedError as error:
+            raise ProviderRejectedError(error.code, created.id) from None
+
+    def verified_link(self, created: CreatedLink, order: LinkOrder) -> IssuedLink:
+        if not official_link(created):
+            raise ProviderUnavailableError(UncertainReason.INVALID_RESPONSE)
         with self.client() as client:
             link = read_link(client.get(f"/payment-link/{quote(created.id, safe='')}"))
         if not matches_order(link, created, order):

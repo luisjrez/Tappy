@@ -212,10 +212,10 @@ def attempt_request(
         payload.method,
         idempotency_key,
         quota,
-        phone_number,
-        fingerprint,
-        settings.payment_link_account or None,
-        settings.public_base_url,
+        phone_number=phone_number,
+        phone_fingerprint=fingerprint,
+        link_account=settings.payment_link_account or None,
+        link_return_base=settings.public_base_url,
     )
 
 

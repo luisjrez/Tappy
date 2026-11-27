@@ -26,7 +26,6 @@ from tests.sales.phone_support import (
     NOT_CONSENTED,
     OTHER_CONSENTED,
     demo_list_settings,
-    open_sale,
     phone_settings,
     posted,
     request_phone,
@@ -34,6 +33,7 @@ from tests.sales.phone_support import (
 from tests.sales.support import (
     AMOUNT,
     RECEIVER_A,
+    open_sale,
     start_client,
 )
 from tests.support import VALID_SECRET, build_settings, execute, scalar

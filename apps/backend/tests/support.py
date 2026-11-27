@@ -42,6 +42,21 @@ def build_settings(
     )
 
 
+def standalone_settings(
+    environment: str, provider: str = "simulated", **values: object
+) -> Settings:
+    return Settings.model_validate(
+        {
+            "environment": environment,
+            "secret_key": VALID_SECRET,
+            "database_url": "postgresql+psycopg://user:password@127.0.0.1/db",
+            "payment_provider": provider,
+            "pey_api_key": "test-pey-secret-0123456789abcdef",
+            **values,
+        }
+    )
+
+
 def isolated_environment(environment: dict[str, str]) -> dict[str, str]:
     inherited = {key: value for key, value in os.environ.items() if not key.startswith("TAPPY_")}
     return {**inherited, **environment}

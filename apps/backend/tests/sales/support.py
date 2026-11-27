@@ -1,6 +1,7 @@
 import re
 import uuid
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 from fastapi.testclient import TestClient
 from httpx2 import Response
@@ -113,3 +114,9 @@ def create_sale_with_key(
 
 def sale_count(database_url: str) -> object:
     return scalar(database_url, "SELECT count(*) FROM sales")
+
+
+def open_sale(client: TestClient, database_url: str) -> tuple[dict[str, Any], dict[str, str]]:
+    merchant = ready_merchant(client, database_url, "Tienda Demo A", OPERATOR_A)
+    operator = bearer(client, OPERATOR_A)
+    return create_sale(client, operator, merchant, amount_cents=AMOUNT).json(), operator

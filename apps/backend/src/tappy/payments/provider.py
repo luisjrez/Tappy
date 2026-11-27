@@ -21,9 +21,10 @@ class UncertainReason(StrEnum):
 
 
 class ProviderUnavailableError(Exception):
-    def __init__(self, reason: UncertainReason) -> None:
+    def __init__(self, reason: UncertainReason, provider_request_id: str | None = None) -> None:
         super().__init__(f"QR provider unavailable: {reason}")
         self.reason = reason
+        self.provider_request_id = provider_request_id
 
 
 class QueryProblem(StrEnum):
@@ -45,9 +46,10 @@ class PaymentsQueryError(Exception):
 
 
 class ProviderRejectedError(Exception):
-    def __init__(self, code: str) -> None:
+    def __init__(self, code: str, provider_request_id: str | None = None) -> None:
         super().__init__(f"QR provider rejected the request: {code}")
         self.code = code
+        self.provider_request_id = provider_request_id
 
 
 @dataclass(frozen=True)

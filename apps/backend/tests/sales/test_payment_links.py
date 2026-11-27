@@ -15,14 +15,11 @@ from tests.payments.pey_support import FakePey
 from tests.sales.support import (
     AMOUNT,
     IDEMPOTENCY_HEADER,
-    OPERATOR_A,
     RECEIVER_A,
-    bearer,
-    create_sale,
-    ready_merchant,
+    open_sale,
     start_client,
 )
-from tests.support import VALID_SECRET, build_settings, execute, run_sales, scalar
+from tests.support import build_settings, execute, run_sales, scalar, standalone_settings
 
 FIXTURE: dict[str, Any] = json.loads(
     (Path(__file__).parents[1] / "fixtures" / "pey" / "payment-link.json").read_text()
@@ -39,8 +36,8 @@ def link_settings(database_url: str, account: str = LINK_ACCOUNT) -> Settings:
     )
 
 
-def read_page(sale: dict[str, Any], **changes: object) -> tuple[int, object]:
-    return 200, {
+def link_read(sale: dict[str, Any], **changes: object) -> dict[str, Any]:
+    return {
         **READ_EXAMPLE,
         "id": CREATED["id"],
         "clientReferenceId": sale["reference"],
@@ -67,21 +64,9 @@ def client(migrated_database_url: str, fake: FakePey) -> Iterator[TestClient]:
         yield started
 
 
-def open_sale(client: TestClient, database_url: str) -> tuple[dict[str, Any], dict[str, str]]:
-    merchant = ready_merchant(client, database_url, "Tienda Demo A", OPERATOR_A)
-    operator = bearer(client, OPERATOR_A)
-    return create_sale(client, operator, merchant, amount_cents=AMOUNT).json(), operator
-
-
 def request_link(
-    client: TestClient,
-    operator: dict[str, str],
-    sale: dict[str, Any],
-    fake: FakePey | None = None,
-    **read_changes: object,
+    client: TestClient, operator: dict[str, str], sale: dict[str, Any]
 ) -> httpx2.Response:
-    if fake is not None:
-        fake.pages = [read_page(sale, **read_changes)]
     return client.post(
         f"/sales/{sale['id']}/attempts",
         json={"method": "link"},
@@ -98,7 +83,8 @@ def test_a_validated_receiver_gets_the_official_link_with_amount_and_reference_s
 ) -> None:
     sale, operator = open_sale(client, migrated_database_url)
 
-    created = request_link(client, operator, sale, fake)
+    fake.pages = [(200, link_read(sale))]
+    created = request_link(client, operator, sale)
     detail = client.get(f"/sales/{sale['id']}", headers=operator).json()
 
     attempt = created.json()
@@ -150,7 +136,7 @@ def test_links_stay_disabled_until_a_validated_receiver_is_configured(
     settings = link_settings(migrated_database_url, account="")
     with start_client(settings, migrated_database_url, fake.provider()) as client:
         sale, operator = open_sale(client, migrated_database_url)
-        refused = request_link(client, operator, sale, fake)
+        refused = request_link(client, operator, sale)
 
     assert refused.status_code == HTTPStatus.CONFLICT
     assert refused.json() == {"detail": "Payment links are not enabled"}
@@ -164,7 +150,7 @@ def test_a_receiver_other_than_the_validated_one_never_gets_a_link(
     settings = link_settings(migrated_database_url, account="bank-account-not-validated")
     with start_client(settings, migrated_database_url, fake.provider()) as client:
         sale, operator = open_sale(client, migrated_database_url)
-        refused = request_link(client, operator, sale, fake)
+        refused = request_link(client, operator, sale)
 
     assert refused.status_code == HTTPStatus.CONFLICT
     assert refused.json() == {"detail": "Payment links are not enabled for this receiver"}
@@ -186,12 +172,14 @@ def test_an_unofficial_url_is_never_exposed(migrated_database_url: str, url: str
     settings = link_settings(migrated_database_url)
     with start_client(settings, migrated_database_url, fake.provider()) as client:
         sale, operator = open_sale(client, migrated_database_url)
-        created = request_link(client, operator, sale, fake)
+        created = request_link(client, operator, sale)
 
     assert created.status_code == HTTPStatus.ACCEPTED
     assert created.json()["status"] == "reconciling"
     assert created.json()["payment_url"] is None
+    assert created.json()["provider_request_id"] == CREATED["id"]
     assert url not in created.text
+    assert [request.method for request in fake.requests] == ["POST"]
 
 
 @pytest.mark.parametrize("methods", [["CODI", "CARD"], ["CARD"], []])
@@ -202,7 +190,8 @@ def test_a_link_whose_methods_are_not_only_codi_fails_without_exposing_its_url(
     settings = link_settings(migrated_database_url)
     with start_client(settings, migrated_database_url, fake.provider()) as client:
         sale, operator = open_sale(client, migrated_database_url)
-        refused = request_link(client, operator, sale, fake, paymentMethods=methods)
+        fake.pages = [(200, link_read(sale, paymentMethods=methods))]
+        refused = request_link(client, operator, sale)
         detail = client.get(f"/sales/{sale['id']}", headers=operator).json()
 
     assert refused.status_code == HTTPStatus.BAD_GATEWAY
@@ -212,12 +201,19 @@ def test_a_link_whose_methods_are_not_only_codi_fails_without_exposing_its_url(
     assert [
         (item["status"], item["failure_code"], item["payment_url"]) for item in detail["attempts"]
     ] == [("failed", "UNVERIFIED_PAYMENT_METHODS", None)]
+    assert detail["attempts"][0]["provider_request_id"] == CREATED["id"]
     assert CREATED["url"] not in json.dumps(detail)
 
 
 @pytest.mark.parametrize(
     "changes",
-    [{"amount": AMOUNT / 100 + 1}, {"id": "01HXYZ1234567890OTHERLINK"}, {"hasTip": True}],
+    [
+        {"amount": AMOUNT / 100 + 1},
+        {"id": "01HXYZ1234567890OTHERLINK"},
+        {"hasTip": True},
+        {"clientReferenceId": "other-reference"},
+        {"isMultiplePayments": True},
+    ],
 )
 def test_a_link_that_does_not_match_the_sale_is_never_exposed(
     migrated_database_url: str, changes: dict[str, object]
@@ -226,10 +222,38 @@ def test_a_link_that_does_not_match_the_sale_is_never_exposed(
     settings = link_settings(migrated_database_url)
     with start_client(settings, migrated_database_url, fake.provider()) as client:
         sale, operator = open_sale(client, migrated_database_url)
-        created = request_link(client, operator, sale, fake, **changes)
+        fake.pages = [(200, link_read(sale, **changes))]
+        created = request_link(client, operator, sale)
 
     assert created.status_code == HTTPStatus.ACCEPTED
     assert created.json()["payment_url"] is None
+    assert created.json()["provider_request_id"] == CREATED["id"]
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        (200, {key: value for key, value in READ_EXAMPLE.items() if key != "isMultiplePayments"}),
+        (500, FIXTURE["read"]["responses"]["500"]["retrieveError"]),
+        (404, FIXTURE["read"]["responses"]["404"]["default"]),
+        (200, "not json"),
+        httpx2.ReadTimeout("read-back lost"),
+    ],
+)
+def test_a_link_that_cannot_be_read_back_is_kept_by_its_id_without_a_url(
+    migrated_database_url: str, answer: tuple[int, object] | Exception
+) -> None:
+    fake = FakePey(status=200, body=CREATED, pages=[answer])
+    settings = link_settings(migrated_database_url)
+    with start_client(settings, migrated_database_url, fake.provider()) as client:
+        sale, operator = open_sale(client, migrated_database_url)
+        created = request_link(client, operator, sale)
+
+    assert created.status_code == HTTPStatus.ACCEPTED
+    assert created.json()["status"] == "reconciling"
+    assert created.json()["payment_url"] is None
+    assert created.json()["provider_request_id"] == CREATED["id"]
+    assert [request.method for request in fake.requests] == ["POST", "GET"]
 
 
 def test_a_rejected_link_fails_with_pey_error_type(migrated_database_url: str) -> None:
@@ -238,7 +262,7 @@ def test_a_rejected_link_fails_with_pey_error_type(migrated_database_url: str) -
     settings = link_settings(migrated_database_url)
     with start_client(settings, migrated_database_url, fake.provider()) as client:
         sale, operator = open_sale(client, migrated_database_url)
-        refused = request_link(client, operator, sale, fake)
+        refused = request_link(client, operator, sale)
 
     assert refused.status_code == HTTPStatus.BAD_GATEWAY
     assert refused.json() == {
@@ -256,16 +280,7 @@ def test_links_cannot_be_enabled_until_their_payments_can_be_verified(
     environment: str, provider: str
 ) -> None:
     with pytest.raises(ValidationError, match="until link payments can be verified"):
-        Settings.model_validate(
-            {
-                "environment": environment,
-                "secret_key": VALID_SECRET,
-                "database_url": "postgresql+psycopg://user:password@127.0.0.1/db",
-                "payment_provider": provider,
-                "pey_api_key": "test-pey-secret-0123456789abcdef",
-                "payment_link_account": LINK_ACCOUNT,
-            }
-        )
+        standalone_settings(environment, provider, payment_link_account=LINK_ACCOUNT)
 
 
 @pytest.mark.parametrize(
@@ -287,7 +302,8 @@ def test_opening_a_return_page_without_paying_never_marks_the_sale_received(
     params: dict[str, str],
 ) -> None:
     sale, operator = open_sale(client, migrated_database_url)
-    request_link(client, operator, sale, fake)
+    fake.pages = [(200, link_read(sale))]
+    request_link(client, operator, sale)
 
     page = client.get(path, params=params)
     detail = client.get(f"/sales/{sale['id']}", headers=operator).json()
@@ -308,7 +324,8 @@ def test_a_link_never_expires_on_a_window_tappy_made_up(
     client: TestClient, migrated_database_url: str, fake: FakePey
 ) -> None:
     sale, operator = open_sale(client, migrated_database_url)
-    request_link(client, operator, sale, fake)
+    fake.pages = [(200, link_read(sale))]
+    request_link(client, operator, sale)
     execute(
         migrated_database_url,
         "UPDATE payment_attempts SET created_at = now() - interval '30 days', "

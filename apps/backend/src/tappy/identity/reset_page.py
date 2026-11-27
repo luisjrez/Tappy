@@ -11,6 +11,7 @@ from tappy.identity.dependencies import RecoveryDependency
 from tappy.identity.errors import InvalidResetLinkError, PasswordPolicyError
 from tappy.identity.recovery import RESET_PATH
 from tappy.platform.dependencies import ClockDependency, SessionDependency, SettingsDependency
+from tappy.platform.pages import secured_page
 
 router = APIRouter(include_in_schema=False)
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
@@ -49,14 +50,14 @@ def page(request: Request, recovery: RecoveryDependency, state: PageState) -> HT
         },
         status_code=state.status_code,
     )
-    response.headers["Referrer-Policy"] = "same-origin"
-    response.headers["Cache-Control"] = "no-store"
-    response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["Content-Security-Policy"] = (
-        f"default-src 'none'; script-src 'nonce-{nonce}'; style-src 'nonce-{nonce}'; "
-        "form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+    return secured_page(
+        response,
+        csp=(
+            f"default-src 'none'; script-src 'nonce-{nonce}'; style-src 'nonce-{nonce}'; "
+            "form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+        ),
+        referrer="same-origin",
     )
-    return response
 
 
 def foreign_origin(request: Request, allowed: str) -> bool:
