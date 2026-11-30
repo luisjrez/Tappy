@@ -5,6 +5,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException
 
 from tappy.identity.dependencies import CurrentAdmin
+from tappy.platform.contract import ADMINISTRATOR, failure
 from tappy.platform.dependencies import ClockDependency, SessionDependency
 from tappy.sales.errors import (
     AttemptAlreadyPaidError,
@@ -20,10 +21,8 @@ from tappy.sales.schemas import (
     RequestedReconciliationResponse,
 )
 
-router = APIRouter(prefix="/exceptions", tags=["incidents"])
-NOT_FOUND: dict[int | str, dict[str, Any]] = {
-    HTTPStatus.NOT_FOUND: {"description": "Incident not found"}
-}
+router = APIRouter(prefix="/exceptions", tags=["incidents"], responses=ADMINISTRATOR)
+NOT_FOUND: dict[int | str, dict[str, Any]] = {HTTPStatus.NOT_FOUND: failure("Incident not found")}
 
 
 @router.get("/{exception_id}", responses=NOT_FOUND)
@@ -59,7 +58,7 @@ def create_note(
     status_code=HTTPStatus.ACCEPTED,
     responses={
         **NOT_FOUND,
-        HTTPStatus.CONFLICT: {"description": "The incident has no QR attempt"},
+        HTTPStatus.CONFLICT: failure("The incident has no QR attempt"),
     },
 )
 def request_review(

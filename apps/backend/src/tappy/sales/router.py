@@ -9,6 +9,7 @@ from tappy.merchants.errors import IssuanceBlockedError, MerchantNotFoundError
 from tappy.payments.dependencies import QrProviderDependency
 from tappy.payments.provider import ProviderRejectedError
 from tappy.platform.config import Settings
+from tappy.platform.contract import AUTHENTICATED, OPERATOR, failure
 from tappy.platform.dependencies import (
     ClockDependency,
     DatabaseDependency,
@@ -44,7 +45,7 @@ from tappy.sales.schemas import (
 )
 from tappy.sales.service import SaleRequest, create_sale, read_receipt, read_sale
 
-router = APIRouter(prefix="/sales", tags=["sales"])
+router = APIRouter(prefix="/sales", tags=["sales"], responses=AUTHENTICATED)
 QUOTA_EXCEEDED: dict[int | str, dict[str, object]] = {
     HTTPStatus.TOO_MANY_REQUESTS: {
         "model": QuotaExceededResponse,
@@ -109,15 +110,16 @@ def sale_request(
     "",
     status_code=HTTPStatus.CREATED,
     responses={
+        **OPERATOR,
         **QUOTA_EXCEEDED,
-        HTTPStatus.NOT_FOUND: {"description": "Merchant not found or not accessible"},
+        HTTPStatus.NOT_FOUND: failure("Merchant not found or not accessible"),
         HTTPStatus.OK: {
             "model": SaleResponse,
             "description": "Repeated request: the sale created with this key",
         },
-        HTTPStatus.CONFLICT: {
-            "description": "New charges are blocked or the key was used with other content"
-        },
+        HTTPStatus.CONFLICT: failure(
+            "New charges are blocked or the key was used with other content"
+        ),
     },
 )
 def create(
@@ -145,7 +147,7 @@ def create(
     dependencies=[SaleReadQuota],
     responses={
         **QUOTA_EXCEEDED,
-        HTTPStatus.NOT_FOUND: {"description": "Merchant not found or not accessible"},
+        HTTPStatus.NOT_FOUND: failure("Merchant not found or not accessible"),
         HTTPStatus.UNPROCESSABLE_CONTENT: {"description": "Invalid filter, limit or cursor"},
     },
 )
@@ -163,7 +165,7 @@ def read_history(
 @router.get(
     "/{sale_id}",
     dependencies=[SaleReadQuota],
-    responses={**QUOTA_EXCEEDED, HTTPStatus.NOT_FOUND: {"description": "Sale not found"}},
+    responses={**QUOTA_EXCEEDED, HTTPStatus.NOT_FOUND: failure("Sale not found")},
 )
 def read_one(
     sale_id: uuid.UUID, actor: CurrentIdentity, db: SessionDependency, clock: ClockDependency
@@ -179,7 +181,7 @@ def read_one(
     dependencies=[SaleReadQuota],
     responses={
         **QUOTA_EXCEEDED,
-        HTTPStatus.NOT_FOUND: {"description": "Sale not found or no confirmed reception"},
+        HTTPStatus.NOT_FOUND: failure("Sale not found or no confirmed reception"),
     },
 )
 def read_receipt_data(
@@ -254,19 +256,18 @@ def permitted_phone(payload: AttemptCreateRequest, settings: Settings) -> str | 
     "/{sale_id}/attempts",
     status_code=HTTPStatus.CREATED,
     responses={
+        **OPERATOR,
         **QUOTA_EXCEEDED,
         HTTPStatus.OK: {
             "model": AttemptResponse,
             "description": "Repeated request: the attempt reserved with this key",
         },
-        HTTPStatus.NOT_FOUND: {"description": "Sale not found"},
-        HTTPStatus.CONFLICT: {
-            "description": (
-                "Active attempt, unverified expired attempt, sale not open, charges blocked, "
-                "key reused, or payment links not enabled for the receiver"
-            )
-        },
-        HTTPStatus.BAD_GATEWAY: {"description": "Provider rejected the request; attempt failed"},
+        HTTPStatus.NOT_FOUND: failure("Sale not found"),
+        HTTPStatus.CONFLICT: failure(
+            "Active attempt, unverified expired attempt, sale not open, charges blocked, "
+            "key reused, or payment links not enabled for the receiver"
+        ),
+        HTTPStatus.BAD_GATEWAY: failure("Provider rejected the request; attempt failed"),
         HTTPStatus.UNPROCESSABLE_CONTENT: {
             "description": "Invalid request, or a phone number missing, malformed or not permitted"
         },

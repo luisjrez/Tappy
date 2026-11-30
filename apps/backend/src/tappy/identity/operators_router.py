@@ -18,19 +18,17 @@ from tappy.identity.operators import (
 )
 from tappy.identity.passwords import PasswordPolicy
 from tappy.identity.schemas import IdentityResponse, OperatorCreateRequest
+from tappy.platform.contract import ADMINISTRATOR, failure
 from tappy.platform.dependencies import ClockDependency, SessionDependency, SettingsDependency
 
 router = APIRouter(
     prefix="/operators",
     tags=["operators"],
     dependencies=[Depends(current_admin)],
-    responses={
-        HTTPStatus.UNAUTHORIZED: {"description": "Not authenticated"},
-        HTTPStatus.FORBIDDEN: {"description": "Administrator role required"},
-    },
+    responses=ADMINISTRATOR,
 )
 NOT_FOUND: dict[int | str, dict[str, object]] = {
-    HTTPStatus.NOT_FOUND: {"description": "Operator not found"}
+    HTTPStatus.NOT_FOUND: failure("Operator not found")
 }
 
 
@@ -42,7 +40,7 @@ def not_found(error: IdentityNotFoundError) -> HTTPException:
     "",
     status_code=HTTPStatus.CREATED,
     responses={
-        HTTPStatus.CONFLICT: {"description": "Email already registered"},
+        HTTPStatus.CONFLICT: failure("Email already registered"),
         HTTPStatus.UNPROCESSABLE_CONTENT: {"description": "Invalid email or password policy"},
     },
 )

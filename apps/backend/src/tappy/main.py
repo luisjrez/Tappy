@@ -15,6 +15,7 @@ from tappy.payments.provider import QrProvider
 from tappy.platform import health
 from tappy.platform.clock import Clock, SystemClock
 from tappy.platform.config import Settings
+from tappy.platform.contract import TappyApi
 from tappy.platform.database import Database
 from tappy.platform.diagnostics import RequestReference
 from tappy.platform.quota_responses import quota_exceeded_response
@@ -46,7 +47,7 @@ def create_app(
         finally:
             database.dispose()
 
-    app = FastAPI(title="Tappy", lifespan=lifespan)
+    app = TappyApi(title="Tappy", lifespan=lifespan)
     app.state.settings = settings
     app.state.database = database
     app.state.clock = clock or SystemClock()

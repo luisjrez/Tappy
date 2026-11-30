@@ -1,0 +1,53 @@
+{
+  "operation": "GET /sales/{sale_id}",
+  "status": 200,
+  "body": {
+    "id": "0d3c5e1a-7b2f-4c8e-9a1d-000000000001",
+    "merchant_id": "0d3c5e1a-7b2f-4c8e-9a1d-000000000002",
+    "reference": "K7Q2M9X4TB",
+    "amount_cents": 30000,
+    "currency": "MXN",
+    "concept": "Pedido 45",
+    "status": "paid",
+    "beneficiary_name": "Tienda Demo A SA de CV",
+    "masked_account": "**************6782",
+    "created_at": "2026-11-30T18:00:00Z",
+    "attempts": [
+      {
+        "id": "0d3c5e1a-7b2f-4c8e-9a1d-000000000003",
+        "sale_id": "0d3c5e1a-7b2f-4c8e-9a1d-000000000001",
+        "sale_reference": "K7Q2M9X4TB",
+        "method": "qr",
+        "status": "paid",
+        "simulated": false,
+        "provider_request_id": "AB12CD34EF",
+        "qr_payload": "{\"TYP\":1,\"v\":\"01\",\"ic\":0,\"IDC\":\"AB12CD34EF\"}",
+        "provider_folio": null,
+        "payer_phone": null,
+        "payment_url": null,
+        "failure_code": null,
+        "created_at": "2026-11-30T18:00:00Z",
+        "expires_at": "2026-11-30T18:06:00Z",
+        "next_action": "none",
+        "verified_at": null,
+        "withdrawn_at": null,
+        "previous_attempt_id": null,
+        "late_payment_possible": false
+      }
+    ],
+    "confirmed_amount_cents": 30000,
+    "covered": true,
+    "transfers": [
+      {
+        "provider_transaction_id": "01M3QR8H0RH0XBCKYYD242YXNV",
+        "amount_cents": 30000,
+        "occurred_at": "2026-11-18T11:06:40Z",
+        "dated_by": "bank",
+        "received_at": "2026-11-30T18:00:00Z",
+        "beneficiary_name": "Tienda Demo A SA de CV",
+        "masked_account": "**************6782"
+      }
+    ],
+    "exceptions": []
+  }
+}

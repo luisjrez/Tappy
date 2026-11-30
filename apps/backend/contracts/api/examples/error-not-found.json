@@ -1,0 +1,7 @@
+{
+  "operation": "GET /sales/{sale_id}",
+  "status": 404,
+  "body": {
+    "detail": "Sale not found"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "operation": "GET /sales/{sale_id}/receipt",
+  "status": 200,
+  "body": {
+    "sale_id": "0d3c5e1a-7b2f-4c8e-9a1d-000000000001",
+    "sale_reference": "K7Q2M9X4TB",
+    "merchant_name": "Tienda Demo A",
+    "beneficiary_name": "Tienda Demo A SA de CV",
+    "masked_account": "**************6782",
+    "amount_cents": 30000,
+    "currency": "MXN",
+    "concept": "Pedido 45",
+    "provider_transaction_id": "01M3QR8H0RH0XBCKYYD242YXNV",
+    "paid_at": "2026-11-18T11:06:40Z",
+    "dated_by": "bank",
+    "received_at": "2026-11-30T18:00:00Z",
+    "simulated": false,
+    "under_review": false
+  }
+}

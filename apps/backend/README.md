@@ -35,6 +35,8 @@ curl http://127.0.0.1:8000/ready
 
 Missing or invalid configuration stops startup with the list of invalid variables; values are never printed.
 
+Mobile clients build against the published contract in [`contracts/api`](contracts/api/README.md): `openapi.json`, canonical examples, and the conventions for money, times, states, errors and idempotency. After changing a route or a DTO, regenerate it with `uv run python -m quality.openapi`; `tests/contract` fails while it is out of date.
+
 ## First administrator
 
 There is no public sign-up and no default password. Provision the first administrator from a trusted shell; the password is read only from standard input (hidden and confirmed when typed in a terminal), never from arguments or environment variables:

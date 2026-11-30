@@ -1,0 +1,7 @@
+{
+  "operation": "POST /sales",
+  "status": 409,
+  "body": {
+    "detail": "Idempotency key already used with different content"
+  }
+}

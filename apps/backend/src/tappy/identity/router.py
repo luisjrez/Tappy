@@ -27,6 +27,7 @@ from tappy.identity.sessions import (
     log_out,
     renew_session,
 )
+from tappy.platform.contract import AUTHENTICATED, failure
 from tappy.platform.dependencies import (
     ClockDependency,
     DatabaseDependency,
@@ -49,7 +50,7 @@ def session_response(issued: IssuedSession) -> SessionResponse:
 
 @router.post(
     "/login",
-    responses={HTTPStatus.UNAUTHORIZED: {"description": "Invalid email or password"}},
+    responses={HTTPStatus.UNAUTHORIZED: failure("Invalid email or password")},
 )
 def login(
     payload: LoginRequest,
@@ -68,7 +69,7 @@ def login(
 
 @router.post(
     "/refresh",
-    responses={HTTPStatus.UNAUTHORIZED: {"description": "Invalid refresh token"}},
+    responses={HTTPStatus.UNAUTHORIZED: failure("Invalid refresh token")},
 )
 def refresh(
     payload: RefreshRequest,
@@ -84,7 +85,7 @@ def refresh(
     return session_response(issued)
 
 
-@router.post("/logout", status_code=HTTPStatus.NO_CONTENT)
+@router.post("/logout", status_code=HTTPStatus.NO_CONTENT, responses=AUTHENTICATED)
 def logout(
     db: SessionDependency,
     clock: ClockDependency,
@@ -115,7 +116,7 @@ def request_reset(
     "/password-reset/confirm",
     status_code=HTTPStatus.NO_CONTENT,
     responses={
-        HTTPStatus.BAD_REQUEST: {"description": "Invalid or expired link"},
+        HTTPStatus.BAD_REQUEST: failure("Invalid or expired link"),
         HTTPStatus.UNPROCESSABLE_CONTENT: {"description": "Password policy not met"},
     },
 )
@@ -136,6 +137,6 @@ def confirm_reset(
     return Response(status_code=HTTPStatus.NO_CONTENT)
 
 
-@router.get("/me", responses={HTTPStatus.UNAUTHORIZED: {"description": "Not authenticated"}})
+@router.get("/me", responses=AUTHENTICATED)
 def read_me(identity: CurrentIdentity) -> IdentityResponse:
     return IdentityResponse.model_validate(identity)

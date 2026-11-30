@@ -1,0 +1,15 @@
+{
+  "operation": "GET /merchants/{merchant_id}/summary/daily",
+  "status": 200,
+  "body": {
+    "merchant_id": "0d3c5e1a-7b2f-4c8e-9a1d-000000000002",
+    "date": "2026-11-18",
+    "timezone": "America/Mexico_City",
+    "received_amount_cents": 30000,
+    "currency": "MXN",
+    "transfer_count": 1,
+    "covered_sale_count": 1,
+    "review_sale_count": 0,
+    "open_exception_count": 0
+  }
+}
