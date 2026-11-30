@@ -66,16 +66,17 @@ def invalid_request_schemas() -> dict[str, Any]:
     }
 
 
-UNEXPECTED_ERROR = {
-    "description": "Unexpected error; the reference identifies the request in the server logs",
-    "headers": {
-        REQUEST_ID: {
-            "description": "Reference of the request, also sent on every other answer",
-            "schema": {"type": "string"},
-        }
-    },
-    "content": {JSON: {"schema": {"$ref": SCHEMAS + "InternalErrorResponse"}}},
-}
+def unexpected_error() -> dict[str, Any]:
+    return {
+        "description": "Unexpected error; the reference identifies the request in the server logs",
+        "headers": {
+            REQUEST_ID: {
+                "description": "Reference of the request, also sent on every other answer",
+                "schema": {"type": "string"},
+            }
+        },
+        "content": {JSON: {"schema": {"$ref": SCHEMAS + "InternalErrorResponse"}}},
+    }
 
 
 def documented(contract: dict[str, Any]) -> dict[str, Any]:
@@ -90,12 +91,16 @@ def documented(contract: dict[str, Any]) -> dict[str, Any]:
                 responses[UNPROCESSABLE]["content"] = {
                     JSON: {"schema": {"$ref": SCHEMAS + INVALID_REQUEST}}
                 }
-            responses[INTERNAL] = UNEXPECTED_ERROR
+            responses[INTERNAL] = unexpected_error()
     return contract
 
 
 class TappyApi(FastAPI):
     def openapi(self) -> dict[str, Any]:
         if self.openapi_schema is None:
-            self.openapi_schema = documented(super().openapi())
+            try:
+                self.openapi_schema = documented(super().openapi())
+            except Exception:
+                self.openapi_schema = None
+                raise
         return self.openapi_schema
