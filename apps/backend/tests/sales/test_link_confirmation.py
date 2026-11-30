@@ -1,22 +1,19 @@
 import json
 from collections.abc import Iterator
-from datetime import UTC, datetime
+from dataclasses import dataclass
+from datetime import datetime
 from http import HTTPStatus
-from typing import Any
+from typing import Any, Literal
 
 import httpx2
 import pytest
 from fastapi.testclient import TestClient
 
-from tappy.payments.events import ReceivedEvent, store_event
 from tappy.payments.pey import PeyQrProvider
-from tappy.payments.provider import IssuedLink, LinkOrder, ProviderName
-from tappy.platform.clock import SystemClock
-from tappy.platform.database import Database
-from tappy.sales.receptions import process_stored
+from tappy.payments.provider import IssuedLink, LinkOrder
 from tappy.sales.reconciliation import ReconciliationResult
 from tests.payments.pey_support import FakePey
-from tests.payments.webhook_support import Delivery, deliver
+from tests.payments.webhook_support import Delivery, deliver, store_and_process
 from tests.sales.link_support import (
     CREATED,
     FIXTURE,
@@ -26,13 +23,15 @@ from tests.sales.link_support import (
     link_settings,
     request_link,
 )
-from tests.sales.support import AMOUNT, open_sale, reconcile, start_client
-from tests.support import build_settings, scalar
+from tests.sales.support import AMOUNT, open_sale, read, reconcile, start_client
+from tests.support import scalar
 
 LINK_EVENT: dict[str, Any] = json.loads((FIXTURES / "webhook-payment-link.json").read_text())
 LINK_ID = CREATED["id"]
 PAYMENT: dict[str, Any] = READ_EXAMPLE["transactions"][0]
 TRANSACTION_ID = PAYMENT["transactionId"]
+CHANNELS = ["webhook", "query"]
+type Channel = Literal["webhook", "query"]
 SECOND_TRANSACTION_ID = "01KRFJKXPJ543PN80P9BJQKGFY"
 
 
@@ -91,29 +90,22 @@ def pending_link(
     return sale, attempt, operator
 
 
-def read(client: TestClient, operator: dict[str, str], sale: dict[str, Any]) -> dict[str, Any]:
-    body: dict[str, Any] = client.get(f"/sales/{sale['id']}", headers=operator).json()
-    return body
+@dataclass(frozen=True)
+class LinkCase:
+    client: TestClient
+    database_url: str
+    fake: FakePey
+    sale: dict[str, Any]
+    attempt: dict[str, Any]
 
 
-def receive(
-    by: str,
-    client: TestClient,
-    database_url: str,
-    fake: FakePey,
-    case: tuple[dict[str, Any], dict[str, Any], str],
-    *payments: dict[str, Any],
-) -> None:
-    sale, attempt, status = case
+def receive(by: Channel, case: LinkCase, status: str, *payments: dict[str, Any]) -> None:
     if by == "webhook":
-        deliver(
-            client,
-            link_event(sale["reference"], status, *payments),
-            Delivery(message_id=f"msg_{by}"),
-        )
+        body = link_event(case.sale["reference"], status, *payments)
+        deliver(case.client, body, Delivery(message_id="msg_link_case"))
         return
-    fake.pages = [link_page(sale, status, *payments)]
-    reconcile(database_url, attempt, fake.provider())
+    case.fake.pages = [link_page(case.sale, status, *payments)]
+    reconcile(case.database_url, case.attempt, case.fake.provider())
 
 
 def event_statuses(database_url: str) -> object:
@@ -130,21 +122,8 @@ class EarlyLinkPey(PeyQrProvider):
         self.database_url = database_url
 
     def create_link(self, order: LinkOrder) -> IssuedLink:
-        received = ReceivedEvent(
-            provider=ProviderName.PEY,
-            environment="test",
-            message_id="msg_link_early",
-            event_type=LINK_EVENT["event"],
-            body=link_event(order.reference, "PAID", codi_payment()),
-            signed_at=datetime.now(UTC),
-        )
-        database = Database.from_settings(build_settings(database_url=self.database_url))
-        try:
-            with database.transaction() as session:
-                store_event(session, received, datetime.now(UTC))
-            process_stored(database, received, SystemClock())
-        finally:
-            database.dispose()
+        body = link_event(order.reference, "PAID", codi_payment())
+        store_and_process(self.database_url, "msg_link_early", LINK_EVENT["event"], body)
         return super().create_link(order)
 
 
@@ -220,13 +199,13 @@ def test_a_link_kept_only_by_its_id_is_confirmed_by_querying_that_id(
     assert detail["attempts"][0]["status"] == "paid"
 
 
-@pytest.mark.parametrize("by", ["webhook", "query"])
+@pytest.mark.parametrize("by", CHANNELS)
 def test_a_paid_label_without_transactions_never_covers_the_sale(
-    client: TestClient, migrated_database_url: str, fake: FakePey, by: str
+    client: TestClient, migrated_database_url: str, fake: FakePey, by: Channel
 ) -> None:
     sale, attempt, operator = pending_link(client, migrated_database_url, fake)
 
-    receive(by, client, migrated_database_url, fake, (sale, attempt, "PAID"))
+    receive(by, LinkCase(client, migrated_database_url, fake, sale, attempt), "PAID")
     detail = read(client, operator, sale)
 
     assert detail["status"] == "open"
@@ -238,14 +217,15 @@ def test_a_paid_label_without_transactions_never_covers_the_sale(
     ]
 
 
-@pytest.mark.parametrize("by", ["webhook", "query"])
+@pytest.mark.parametrize("by", CHANNELS)
 def test_a_partial_link_payment_goes_to_review(
-    client: TestClient, migrated_database_url: str, fake: FakePey, by: str
+    client: TestClient, migrated_database_url: str, fake: FakePey, by: Channel
 ) -> None:
     sale, attempt, operator = pending_link(client, migrated_database_url, fake)
     half = codi_payment(amount=AMOUNT / 200, amountBreakdown={"base": AMOUNT / 200})
 
-    receive(by, client, migrated_database_url, fake, (sale, attempt, "PARTIAL"), half)
+    case = LinkCase(client, migrated_database_url, fake, sale, attempt)
+    receive(by, case, "PARTIAL", half)
     detail = read(client, operator, sale)
 
     assert detail["status"] == "review"
@@ -255,7 +235,7 @@ def test_a_partial_link_payment_goes_to_review(
     assert detail["attempts"][0]["status"] == "pending"
 
 
-@pytest.mark.parametrize("by", ["webhook", "query"])
+@pytest.mark.parametrize("by", CHANNELS)
 @pytest.mark.parametrize(
     "case",
     [
@@ -269,14 +249,14 @@ def test_a_payment_without_verified_method_or_amount_goes_to_review_uncovered(
     client: TestClient,
     migrated_database_url: str,
     fake: FakePey,
-    by: str,
+    by: Channel,
     case: tuple[dict[str, object], str],
 ) -> None:
     changes, reason = case
     sale, attempt, operator = pending_link(client, migrated_database_url, fake)
     payment = codi_payment(**changes)
 
-    receive(by, client, migrated_database_url, fake, (sale, attempt, "PAID"), payment)
+    receive(by, LinkCase(client, migrated_database_url, fake, sale, attempt), "PAID", payment)
     detail = read(client, operator, sale)
 
     assert detail["status"] == "open"

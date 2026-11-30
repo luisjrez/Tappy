@@ -1,7 +1,6 @@
 import json
 import uuid
 from collections.abc import Iterator
-from datetime import UTC, datetime
 from http import HTTPStatus
 from pathlib import Path
 from typing import Any
@@ -10,17 +9,13 @@ import httpx2
 import pytest
 from fastapi.testclient import TestClient
 
-from tappy.payments.events import ReceivedEvent, store_event
 from tappy.payments.pey import PeyQrProvider
-from tappy.payments.provider import IssuedPhoneRequest, PhoneOrder, ProviderName
-from tappy.platform.clock import SystemClock
+from tappy.payments.provider import IssuedPhoneRequest, PhoneOrder
 from tappy.platform.config import Settings
-from tappy.platform.database import Database
 from tappy.platform.phones import phone_list
-from tappy.sales.receptions import process_stored
 from tappy.sales.reconciliation import ReconciliationResult
 from tests.payments.pey_support import PUSH_CREATED, FakePey
-from tests.payments.webhook_support import Delivery, deliver, settings_for
+from tests.payments.webhook_support import Delivery, deliver, settings_for, store_and_process
 from tests.sales.phone_support import (
     ALLOWED,
     CONSENTED,
@@ -34,10 +29,11 @@ from tests.sales.support import (
     RECEIVER_A,
     create_sale,
     open_sale,
+    read,
     reconcile,
     start_client,
 )
-from tests.support import build_settings, execute, run_sales, scalar
+from tests.support import execute, run_sales, scalar
 
 FIXTURES = Path(__file__).parents[1] / "fixtures" / "pey"
 WEBHOOK_FIXTURE: dict[str, Any] = json.loads((FIXTURES / "webhook-codi-pn.json").read_text())
@@ -104,27 +100,10 @@ class EarlyPaymentPey(PeyQrProvider):
             "bankAccountId": order.receiver_account,
             "transactionId": TRANSACTION_ID,
         }
-        received = ReceivedEvent(
-            provider=ProviderName.PEY,
-            environment="test",
-            message_id="msg_push_early",
-            event_type=PHONE_EVENT,
-            body=json.dumps(event).encode(),
-            signed_at=datetime.now(UTC),
+        store_and_process(
+            self.database_url, "msg_push_early", PHONE_EVENT, json.dumps(event).encode()
         )
-        database = Database.from_settings(build_settings(database_url=self.database_url))
-        try:
-            with database.transaction() as session:
-                store_event(session, received, datetime.now(UTC))
-            process_stored(database, received, SystemClock())
-        finally:
-            database.dispose()
         return super().request_phone_payment(order)
-
-
-def read(client: TestClient, operator: dict[str, str], sale: dict[str, Any]) -> dict[str, Any]:
-    body: dict[str, Any] = client.get(f"/sales/{sale['id']}", headers=operator).json()
-    return body
 
 
 def test_an_exact_phone_payment_event_confirms_the_sale_once(

@@ -92,6 +92,7 @@ def evidence_for(sale: dict[str, Any]) -> PaymentEvidence:
         amount_cents=AMOUNT,
         receiver_account=str(RECEIVER_A["provider_account_id"]),
         occurred_at=datetime.fromtimestamp(PAID_AT, UTC),
+        method_verified=True,
     )
 
 

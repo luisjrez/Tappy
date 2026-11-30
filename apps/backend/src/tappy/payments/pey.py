@@ -241,7 +241,11 @@ def answered[M: BaseModel](response: httpx2.Response, model: type[M]) -> M:
 
 def paid_payment(item: QueryItem) -> QrPayment:
     return QrPayment(
-        item.id, cents(item.amount), paid_at(item.date_paid), invalid_bank_time(item.date_paid)
+        item.id,
+        cents(item.amount),
+        paid_at(item.date_paid),
+        invalid_bank_time(item.date_paid),
+        method_verified=True,
     )
 
 

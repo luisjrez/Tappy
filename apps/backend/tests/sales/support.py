@@ -134,3 +134,8 @@ def reconcile(
         )
     finally:
         database.dispose()
+
+
+def read(client: TestClient, operator: dict[str, str], sale: dict[str, Any]) -> dict[str, Any]:
+    body: dict[str, Any] = client.get(f"/sales/{sale['id']}", headers=operator).json()
+    return body

@@ -65,6 +65,7 @@ def transfer_evidence(event: dict[str, object], environment: str) -> PaymentEvid
         receiver_account=text(event.get("bankAccountId")),
         occurred_at=paid_at(event.get("datePaid")),
         bank_time_invalid=invalid_bank_time(event.get("datePaid")),
+        method_verified=True,
     )
 
 

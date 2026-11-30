@@ -44,7 +44,9 @@ def test_follows_next_tokens_and_returns_only_paid_transactions() -> None:
     assert "nextToken" not in first.url.params
     assert second.url.params["nextToken"] == "token-2"
     assert first.headers["Authorization"] == f"Bearer {API_KEY}"
-    assert payments == [QrPayment("TX-PAID", 30000, datetime.fromtimestamp(PAID_AT, UTC))]
+    assert payments == [
+        QrPayment("TX-PAID", 30000, datetime.fromtimestamp(PAID_AT, UTC), method_verified=True)
+    ]
 
 
 def test_the_official_example_page_is_understood() -> None:
@@ -53,7 +55,12 @@ def test_the_official_example_page_is_understood() -> None:
     payments = fake.provider().qr_payments(QR_ID)
 
     assert payments == [
-        QrPayment("01HXYZTXN1234567890ABCDE00", 10000, datetime.fromtimestamp(1704067200, UTC))
+        QrPayment(
+            "01HXYZTXN1234567890ABCDE00",
+            10000,
+            datetime.fromtimestamp(1704067200, UTC),
+            method_verified=True,
+        )
     ]
 
 
@@ -66,7 +73,7 @@ def test_unusable_amounts_or_dates_are_kept_as_incomplete_payments() -> None:
 
     payments = FakePey(pages=[page(broken)]).provider().qr_payments(QR_ID)
 
-    assert payments == [QrPayment("TX-BROKEN", None, None)]
+    assert payments == [QrPayment("TX-BROKEN", None, None, method_verified=True)]
 
 
 @pytest.mark.parametrize(

@@ -1,5 +1,5 @@
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from enum import StrEnum
 from typing import Protocol
@@ -107,7 +107,7 @@ class QrPayment:
     amount_cents: int | None
     occurred_at: datetime | None
     bank_time_invalid: bool = False
-    method_verified: bool = True
+    method_verified: bool = field(kw_only=True)
 
 
 class QrProvider(Protocol):
@@ -141,5 +141,5 @@ class PaymentEvidence:
     receiver_account: str | None
     occurred_at: datetime | None
     bank_time_invalid: bool = False
-    method_verified: bool = True
+    method_verified: bool = field(kw_only=True)
     receiver_by_request: bool = False
