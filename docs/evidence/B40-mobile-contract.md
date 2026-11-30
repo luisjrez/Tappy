@@ -224,15 +224,15 @@ operaciones: 30; con cambios: 30
 
 ## Checks
 
-`uv run python -m quality.check` sobre el candidato (`804f474` + esta evidencia), con `.env` exportado:
+`uv run python -m quality.check` sobre el candidato de la ronda 2 (`cb8e21f` + evidencia `29f49ad`), con `.env` exportado:
 
 - format, lint, types (mypy strict) y hygiene: PASS;
 - migrations: PASS (sin migraciones nuevas);
-- tests: PASS, 808 passed, con Postgres real aislado;
+- tests: 816 passed y 1 error con Postgres real aislado. El error es `test_local_data_survives_database_recreation_and_stays_out_of_test_server`: Docker Compose dejó un contenedor en estado `created` y no lo levantó (el fallo intermitente ya registrado en B37 y en la ronda 1). Tras borrar el contenedor, `tests/test_persistence.py` pasó solo (2 passed);
 - api: PASS, 15 contratos sin diferencias;
 - evidence: B01–B39 y B41–B42 APPROVED. B40 al 100 % y bloqueado solo porque la review está `PENDING`.
 
-El primer gate, sobre `804f474` sin evidencia, dio un error en `test_readiness_turns_unavailable_when_local_postgres_stops`: Docker Compose no levantó el contenedor (el fallo intermitente ya registrado en B37). El test pasó al repetirlo solo, y en el gate de arriba.
+En la ronda 1 (`804f474`) el gate dio 808 passed; el primer intento falló en `test_readiness_turns_unavailable_when_local_postgres_stops` por la misma causa de Compose y el test pasó al repetirlo.
 
 ## Umbral
 
