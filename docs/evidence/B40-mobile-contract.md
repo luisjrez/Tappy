@@ -179,7 +179,15 @@ operaciones: 30; con cambios: 27
 
 ## Checks
 
-PENDIENTE.
+`uv run python -m quality.check` sobre el candidato (`804f474` + esta evidencia), con `.env` exportado:
+
+- format, lint, types (mypy strict) y hygiene: PASS;
+- migrations: PASS (sin migraciones nuevas);
+- tests: PASS, 808 passed, con Postgres real aislado;
+- api: PASS, 15 contratos sin diferencias;
+- evidence: B01–B39 y B41–B42 APPROVED. B40 al 100 % y bloqueado solo porque la review está `PENDING`.
+
+El primer gate, sobre `804f474` sin evidencia, dio un error en `test_readiness_turns_unavailable_when_local_postgres_stops`: Docker Compose no levantó el contenedor (el fallo intermitente ya registrado en B37). El test pasó al repetirlo solo, y en el gate de arriba.
 
 ## Umbral
 
