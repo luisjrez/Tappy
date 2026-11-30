@@ -1,5 +1,5 @@
 ticket = "B38"
-revision = "412ea6f"
+revision = "bc73485"
 
 [vc01]
 status = "PASS"
@@ -7,8 +7,8 @@ modality = "initial"
 evidence = "docs/evidence/B38-payment-link.md#b38-vc01--api-y-retorno-web"
 
 [review]
-standards = "PENDING"
-spec = "PENDING"
+standards = "APPROVED"
+spec = "APPROVED"
 pending_findings = 0
 
 [[criteria]]

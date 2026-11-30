@@ -299,6 +299,7 @@ AC PASS / AC aplicables = 3/3 = **100 %**.
 - **Enlaces creados sin URL expuesta:** cuando la URL no es oficial, el enlace no coincide o la relectura falla, el intento queda `reconciling` con el id de pey guardado (sin URL). Hoy la conciliación no consulta enlaces (`not_queryable`); B39 debe consultarlos por ese id.
 - **Un enlace con tarjeta por cada reintento:** los métodos dependen de la cuenta de pey. Si la cuenta ofrece tarjeta, cada intento crea en pey otro enlace pagable con tarjeta (nunca expuesto), falla con `UNVERIFIED_PAYMENT_METHODS` y permite el siguiente; la cuota de B33 lo acota. B39 puede deshabilitar el canal tras ese rechazo.
 - **El retorno no inicia la consulta:** `PRODUCT_BASE.md` pide que volver de la página de éxito active una consulta de estado. Aquí las páginas son inertes, lo que cumple AC03; iniciar la consulta corresponde a B39.
+- **`isMultiplePayments` obligatorio en la relectura:** el esquema de pey no marca campos obligatorios. Si pey omite el campo cuando vale `false`, ningún enlace se expondría (falla de forma segura). La prueba real (#112) debe registrar si pey lo envía.
 - **Tarjeta en el checkout:** si pey no permite enlaces solo CoDi para esta cuenta, el canal no se podrá usar; se confirma con la prueba real (#112).
 
 ## Review Standards/Spec
@@ -306,7 +307,7 @@ AC PASS / AC aplicables = 3/3 = **100 %**.
 | Ronda | Revisión | Standards | Spec | Hallazgos |
 | --- | --- | --- | --- | --- |
 | 1 | `ed8b10f` | REQUEST_CHANGES | REQUEST_CHANGES | Standards 2 (should-fix) + 5 notas; Spec 2 (should-fix) + 3 notas |
-| 2 | `412ea6f` | pendiente | pendiente | — |
+| 2 | `412ea6f` | APPROVE | APPROVE | Sin bloqueantes; Standards 1 nota (aplicada en `bc73485`), Spec 1 nota (registrada en «Puntos abiertos para B39») |
 
 ### Hallazgos de la ronda 1 y su corrección (`c5dbbf9`, `412ea6f`)
 
@@ -318,3 +319,9 @@ AC PASS / AC aplicables = 3/3 = **100 %**.
 6. **`AttemptRequest` con nueve posicionales** (Standards 6) → argumentos con nombre para los opcionales.
 7. **Duplicación en tests** (Standards 7) → `open_sale` compartido, preparación explícita de la relectura en cada test y `standalone_settings`.
 8. **Notas de Spec** (tarjeta por reintento, retorno que no consulta, checkout no capturado) → registradas en «Puntos abiertos para B39».
+
+## Estado final
+
+Standards y Spec aprueban (APPROVE) la ronda 2 sobre `412ea6f`. La revisión final `bc73485` aplica la nota de Standards (mensajes de `ProviderUnavailableError`/`ProviderRejectedError` sin mencionar QR) sin cambiar comportamiento; la nota de Spec queda en «Puntos abiertos para B39». AC 3/3 = 100 %, VC01 PASS. El canal sigue limitado a `test` con el simulador hasta que B39 permita verificar los pagos por enlace.
+
+`uv run python -m quality.check` sobre `bc73485` con esta evidencia aprobada: PASS en format, lint, types, hygiene, migrations, tests (753 passed), api y evidence (B01–B38 y B41–B42 APPROVED).
