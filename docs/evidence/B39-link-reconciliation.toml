@@ -1,5 +1,5 @@
 ticket = "B39"
-revision = "058e660"
+revision = "bf2cf7e"
 
 [vc01]
 status = "PASS"
@@ -7,8 +7,8 @@ modality = "initial"
 evidence = "docs/evidence/B39-link-reconciliation.md#b39-vc01--api"
 
 [review]
-standards = "PENDING"
-spec = "PENDING"
+standards = "APPROVED"
+spec = "APPROVED"
 pending_findings = 0
 
 [[criteria]]

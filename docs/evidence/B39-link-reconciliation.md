@@ -315,7 +315,7 @@ AC PASS / AC aplicables = 3/3 = **100 %** (AC03 por su parte automatizada; la ex
 | Ronda | Revisión | Standards | Spec | Hallazgos |
 | --- | --- | --- | --- | --- |
 | 1 | `2463302` | APPROVE | REQUEST_CHANGES | Standards 4 notas; Spec 2 (should-fix, ambos de registro) + 4 notas |
-| 2 | `058e660` | pendiente | pendiente | — |
+| 2 | `058e660` | APPROVE | APPROVE | Sin bloqueantes; Standards 1 nota, aplicada en `bf2cf7e` |
 
 ### Hallazgos de la ronda 1 y su corrección
 
@@ -326,3 +326,9 @@ AC PASS / AC aplicables = 3/3 = **100 %** (AC03 por su parte automatizada; la ex
 5. **Guardar y procesar un evento repetido en dos dobles** (Standards 3) → `store_and_process` en `tests/payments/webhook_support.py`, usado por `EarlyPaymentPey` y `EarlyLinkPey`.
 6. **`receive` con texto libre y tupla** (Standards 4) → `Channel = Literal["webhook", "query"]` y `LinkCase` con nombres.
 7. **Notas de Spec** (restricción correcta, retorno inerte, `amount` total con comisión, `transactions` obligatorio) → registradas en «Puntos abiertos», #119 y #112.
+
+## Estado final
+
+Standards y Spec aprueban (APPROVE) la ronda 2 sobre `058e660`. La revisión final `bf2cf7e` aplica la nota de Standards sin cambiar el comportamiento: `CHANNELS` se deriva de `Channel`. AC 3/3 = 100 % (AC03 por su parte automatizada; la externa sigue BLOCKED en #112), VC01 PASS. El canal de enlace sigue limitado a `test` con el simulador hasta resolver #112 y #119.
+
+`uv run python -m quality.check` sobre `bf2cf7e` con esta evidencia aprobada: PASS en format, lint, types, hygiene, migrations, tests (777 passed), api y evidence (B01–B39 y B41–B42 APPROVED).
