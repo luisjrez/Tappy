@@ -256,4 +256,5 @@ AC PASS / AC aplicables = 3/3 = **100 %**.
 
 - **Revisión aprobada:** `cb8e21f` (código), con la evidencia en `8cb0345` y siguientes. Standards y Spec: APPROVE en la ronda 2.
 - **Umbral:** 3/3 = 100 %. Mutaciones: 20 de 20 detectadas.
+- **Gate final** sobre `44c44c0`: format, lint, types, hygiene, migrations, tests (817 passed), api y evidence en PASS; B40 APPROVED en `cb8e21f`.
 - **Alcance:** contrato verificado para el canal QR y el acceso, sin pey real. Celular y enlace quedan fuera mientras el producto no los comprometa (#119, #112).
