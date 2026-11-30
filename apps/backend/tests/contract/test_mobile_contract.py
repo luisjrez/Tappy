@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 from httpx2 import Response
 
 from quality.openapi import application_openapi
+from tappy.main import create_app
 from tappy.payments.provider import IssuedQr, QrOrder
 from tappy.payments.simulator import SimulatedQrProvider
 from tappy.platform.config import PROVIDER_MAX_AMOUNT_CENTS
@@ -38,7 +39,7 @@ from tests.sales.support import (
     reconcile,
     start_client,
 )
-from tests.support import scalar
+from tests.support import build_settings, scalar
 
 PAID_AT = 1795000000
 TRANSACTION = "01M3QR8H0RH0XBCKYYD242YXNV"
@@ -155,6 +156,22 @@ def test_every_operation_documents_the_unexpected_error_and_its_reference() -> N
     ]
 
     assert undocumented == []
+
+
+def test_a_contract_that_fails_to_be_documented_is_not_served_undocumented(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    app = create_app(build_settings())
+
+    def renamed_schema(contract: dict[str, Any]) -> dict[str, Any]:
+        raise KeyError("HTTPValidationError")
+
+    monkeypatch.setattr("tappy.platform.contract.documented", renamed_schema)
+    with pytest.raises(KeyError):
+        app.openapi()
+    monkeypatch.undo()
+
+    assert published_contract() == app.openapi()
 
 
 def test_the_canonical_examples_cover_money_dates_states_and_errors() -> None:
