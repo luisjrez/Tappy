@@ -2,17 +2,24 @@ from http import HTTPStatus
 from typing import Any
 
 from fastapi import FastAPI
-from fastapi.openapi.utils import get_openapi
 from pydantic import BaseModel
+
+from tappy.platform.diagnostics import HEADER as REQUEST_ID
 
 SCHEMAS = "#/components/schemas/"
 JSON = "application/json"
-INVALID_REQUEST = "HTTPValidationError"
+INVALID_REQUEST = "InvalidRequest"
 UNPROCESSABLE = str(HTTPStatus.UNPROCESSABLE_CONTENT.value)
+INTERNAL = str(HTTPStatus.INTERNAL_SERVER_ERROR.value)
 
 
 class ErrorResponse(BaseModel):
     detail: str
+
+
+class InternalErrorResponse(BaseModel):
+    detail: str
+    reference: str
 
 
 class ValidationIssue(BaseModel):
@@ -48,6 +55,7 @@ def invalid_request_schemas() -> dict[str, Any]:
         **issues.pop("$defs"),
         "ValidationErrorResponse": issues,
         "ErrorResponse": ErrorResponse.model_json_schema(),
+        "InternalErrorResponse": InternalErrorResponse.model_json_schema(),
         INVALID_REQUEST: {
             "title": "InvalidRequest",
             "anyOf": [
@@ -58,17 +66,36 @@ def invalid_request_schemas() -> dict[str, Any]:
     }
 
 
+UNEXPECTED_ERROR = {
+    "description": "Unexpected error; the reference identifies the request in the server logs",
+    "headers": {
+        REQUEST_ID: {
+            "description": "Reference of the request, also sent on every other answer",
+            "schema": {"type": "string"},
+        }
+    },
+    "content": {JSON: {"schema": {"$ref": SCHEMAS + "InternalErrorResponse"}}},
+}
+
+
+def documented(contract: dict[str, Any]) -> dict[str, Any]:
+    schemas = contract["components"]["schemas"]
+    schemas.pop("ValidationError")
+    schemas.pop("HTTPValidationError")
+    schemas.update(invalid_request_schemas())
+    for methods in contract["paths"].values():
+        for operation in methods.values():
+            responses = operation["responses"]
+            if UNPROCESSABLE in responses:
+                responses[UNPROCESSABLE]["content"] = {
+                    JSON: {"schema": {"$ref": SCHEMAS + INVALID_REQUEST}}
+                }
+            responses[INTERNAL] = UNEXPECTED_ERROR
+    return contract
+
+
 class TappyApi(FastAPI):
     def openapi(self) -> dict[str, Any]:
         if self.openapi_schema is None:
-            contract = get_openapi(title=self.title, version=self.version, routes=self.routes)
-            schemas = contract["components"]["schemas"]
-            schemas.pop("ValidationError")
-            schemas.update(invalid_request_schemas())
-            for methods in contract["paths"].values():
-                for operation in methods.values():
-                    answer = operation["responses"].get(UNPROCESSABLE)
-                    if answer is not None:
-                        answer["content"] = {JSON: {"schema": {"$ref": SCHEMAS + INVALID_REQUEST}}}
-            self.openapi_schema = contract
+            self.openapi_schema = documented(super().openapi())
         return self.openapi_schema

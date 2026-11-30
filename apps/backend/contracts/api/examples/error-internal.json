@@ -1,0 +1,8 @@
+{
+  "operation": "POST /sales/{sale_id}/attempts",
+  "status": 500,
+  "body": {
+    "detail": "Internal server error",
+    "reference": "0d3c5e1a7b2f4c8e9a1d000000000007"
+  }
+}

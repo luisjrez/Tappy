@@ -22,6 +22,24 @@
                 }
               }
             }
+          },
+          "500": {
+            "description": "Unexpected error; the reference identifies the request in the server logs",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Reference of the request, also sent on every other answer",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -50,6 +68,24 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ReadinessStatus"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error; the reference identifies the request in the server logs",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Reference of the request, also sent on every other answer",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
                 }
               }
             }
@@ -100,7 +136,25 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error; the reference identifies the request in the server logs",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Reference of the request, also sent on every other answer",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
                 }
               }
             }
@@ -151,7 +205,25 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error; the reference identifies the request in the server logs",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Reference of the request, also sent on every other answer",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
                 }
               }
             }
@@ -176,6 +248,24 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error; the reference identifies the request in the server logs",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Reference of the request, also sent on every other answer",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
                 }
               }
             }
@@ -221,7 +311,25 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error; the reference identifies the request in the server logs",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Reference of the request, also sent on every other answer",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
                 }
               }
             }
@@ -265,7 +373,25 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error; the reference identifies the request in the server logs",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Reference of the request, also sent on every other answer",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
                 }
               }
             }
@@ -297,6 +423,24 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error; the reference identifies the request in the server logs",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Reference of the request, also sent on every other answer",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
                 }
               }
             }
@@ -347,6 +491,24 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error; the reference identifies the request in the server logs",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Reference of the request, also sent on every other answer",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
                 }
               }
             }
@@ -420,7 +582,25 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error; the reference identifies the request in the server logs",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Reference of the request, also sent on every other answer",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
                 }
               }
             }
@@ -503,7 +683,25 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error; the reference identifies the request in the server logs",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Reference of the request, also sent on every other answer",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
                 }
               }
             }
@@ -581,7 +779,25 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error; the reference identifies the request in the server logs",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Reference of the request, also sent on every other answer",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
                 }
               }
             }
@@ -617,6 +833,24 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error; the reference identifies the request in the server logs",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Reference of the request, also sent on every other answer",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
                 }
               }
             }
@@ -680,7 +914,25 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error; the reference identifies the request in the server logs",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Reference of the request, also sent on every other answer",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
                 }
               }
             }
@@ -753,7 +1005,25 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error; the reference identifies the request in the server logs",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Reference of the request, also sent on every other answer",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
                 }
               }
             }
@@ -844,7 +1114,25 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error; the reference identifies the request in the server logs",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Reference of the request, also sent on every other answer",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
                 }
               }
             }
@@ -932,7 +1220,25 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error; the reference identifies the request in the server logs",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Reference of the request, also sent on every other answer",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
                 }
               }
             }
@@ -998,7 +1304,25 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error; the reference identifies the request in the server logs",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Reference of the request, also sent on every other answer",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
                 }
               }
             }
@@ -1086,7 +1410,25 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error; the reference identifies the request in the server logs",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Reference of the request, also sent on every other answer",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
                 }
               }
             }
@@ -1212,7 +1554,25 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error; the reference identifies the request in the server logs",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Reference of the request, also sent on every other answer",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
                 }
               }
             }
@@ -1382,7 +1742,25 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error; the reference identifies the request in the server logs",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Reference of the request, also sent on every other answer",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
                 }
               }
             }
@@ -1468,7 +1846,25 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error; the reference identifies the request in the server logs",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Reference of the request, also sent on every other answer",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
                 }
               }
             }
@@ -1554,7 +1950,25 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error; the reference identifies the request in the server logs",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Reference of the request, also sent on every other answer",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
                 }
               }
             }
@@ -1700,7 +2114,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/InvalidRequest"
                 }
               }
             }
@@ -1711,6 +2125,24 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AttemptResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error; the reference identifies the request in the server logs",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Reference of the request, also sent on every other answer",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
                 }
               }
             }
@@ -1795,7 +2227,25 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error; the reference identifies the request in the server logs",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Reference of the request, also sent on every other answer",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
                 }
               }
             }
@@ -1888,7 +2338,25 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error; the reference identifies the request in the server logs",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Reference of the request, also sent on every other answer",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
                 }
               }
             }
@@ -1966,7 +2434,25 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error; the reference identifies the request in the server logs",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Reference of the request, also sent on every other answer",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
                 }
               }
             }
@@ -2054,7 +2540,25 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error; the reference identifies the request in the server logs",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Reference of the request, also sent on every other answer",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
                 }
               }
             }
@@ -2142,7 +2646,25 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error; the reference identifies the request in the server logs",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Reference of the request, also sent on every other answer",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
                 }
               }
             }
@@ -2197,6 +2719,24 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error; the reference identifies the request in the server logs",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Reference of the request, also sent on every other answer",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
                 }
               }
             }
@@ -2739,17 +3279,6 @@
           "resolved_at"
         ],
         "title": "ExceptionResponse"
-      },
-      "HTTPValidationError": {
-        "title": "InvalidRequest",
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/ValidationErrorResponse"
-          },
-          {
-            "$ref": "#/components/schemas/ErrorResponse"
-          }
-        ]
       },
       "HealthStatus": {
         "properties": {
@@ -3788,6 +4317,35 @@
         ],
         "title": "ValidationErrorResponse",
         "type": "object"
+      },
+      "InternalErrorResponse": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail",
+          "reference"
+        ],
+        "title": "InternalErrorResponse",
+        "type": "object"
+      },
+      "InvalidRequest": {
+        "title": "InvalidRequest",
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/ValidationErrorResponse"
+          },
+          {
+            "$ref": "#/components/schemas/ErrorResponse"
+          }
+        ]
       }
     },
     "securitySchemes": {
