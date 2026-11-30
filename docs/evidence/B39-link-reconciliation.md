@@ -294,6 +294,8 @@ Con `scratchpad/vc01_b39.py`: una base aislada por escenario, migrada a `0029`, 
 - api: PASS, 15 contratos sin diferencias;
 - evidence: B01–B38 y B41–B42 APPROVED. B39 al 100 % y bloqueado solo porque la review está `PENDING`.
 
+Ronda 2 (`058e660` + evidencia `99f1f7e`): los mismos resultados, 777 passed; evidence bloqueado solo por la review `PENDING`.
+
 El primer gate, sobre `5f1f5ec`, falló solo en evidence: el manifiesto de B37 citaba el test renombrado (corregido en `7e45f60`).
 
 ## Umbral
