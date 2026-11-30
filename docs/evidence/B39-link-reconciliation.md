@@ -11,6 +11,7 @@ Ticket: [#47](https://github.com/luisjrez/Tappy/issues/47) · Historia: [H8 #8](
 - **Base y revisiones:**
   - Base: rama B38 `56b8403` ([PR #118](https://github.com/luisjrez/Tappy/pull/118)), stack #68.
   - Candidato de la ronda 1: `0273967` (Red) + `f280fd8` (ajuste de una aserción de Red) + `5f1f5ec` (función) + `7e45f60` (manifiesto de B37) + `2463302` (README).
+  - Candidato de la ronda 2: `8ebbe1f` (notas de Standards) + `058e660` (README enlaza #119).
 - **Entorno:** macOS, Postgres 18.6 aislado (Colima + Compose) y Python 3.14.8. Fecha: 2026-11-30 (UTC). Ejecutor: sesión local de desarrollo del autor del PR.
 
 ## Contrato de pey usado
@@ -27,7 +28,7 @@ Ticket: [#47](https://github.com/luisjrez/Tappy/issues/47) · Historia: [H8 #8](
   - un importe distinto (parcial, con comisión) se registra y manda la venta a revisión (`amount_mismatch`);
   - una segunda transacción completa es `double_reception`.
   - Un `status` `PAID` o `PARTIAL` sin transacciones no produce evidencia: el evento queda `unmatched` y la consulta da `no_evidence`.
-- **Método verificado:** `QrPayment` y `PaymentEvidence` llevan `method_verified`. Solo `paymentMethod == "CODI"` cuenta. Otro método (`CARD`, ausente, desconocido) abre la incidencia nueva `unverified_method` sin registrar transferencia ni cubrir la venta (migración `0029`, que amplía el `CHECK` de motivos).
+- **Método verificado:** `QrPayment` y `PaymentEvidence` llevan `method_verified`, obligatorio y por nombre (ronda 2): cada canal lo declara. QR y celular lo fijan en `True` porque sus endpoints son solo CoDi. Solo `paymentMethod == "CODI"` cuenta. Otro método (`CARD`, ausente, desconocido) abre la incidencia nueva `unverified_method` sin registrar transferencia ni cubrir la venta (migración `0029`, que amplía el `CHECK` de motivos).
 - **Cuenta receptora del enlace:** pey no envía `bankAccountId` para enlaces, y su creación no elige cuenta. La evidencia de enlace lleva `receiver_by_request`, y `apply_evidence` le asigna la cuenta del intento (la de `TAPPY_PAYMENT_LINK_ACCOUNT`, que B38 exige igual al receptor de la venta) una vez que el intento se identificó por el id del enlace. La consulta ya usaba la cuenta del intento para QR y celular.
 - **Un evento, varias evidencias:** `evidences_from_pey` devuelve una lista (una para QR y celular, una por transacción para enlaces). El estado del evento es el de mayor precedencia: `review` > `applied` > `duplicate` > `unmatched`. Al reaplicar eventos en espera (evento antes de la respuesta de creación), se elige la transacción de cada incidencia `unassociated`.
 - **Consulta:** `PeyQrProvider.link_payments` lee `GET /payment-link/{id}`. Exige el mismo `id` y `transactionId` válidos, y si no, el resultado es `invalid_response`. Los `404`, `429`, `500` y timeouts mantienen la duda, igual que en las otras consultas. El mapa `payment_queries` incluye `link`, así que `reconcile` y `run-jobs` consultan también los enlaces `reconciling` que B38 guardó solo por su id. El simulador devuelve `[]`.
@@ -129,6 +130,52 @@ M13 importe del enlace sin validar: 1 failed, 40 passed in 22.33s
 ```
 
 Las 13 se detectan.
+
+**Mutaciones de la ronda 2** sobre `8ebbe1f` (las mismas, más R1/R2 para el indicador obligatorio de QR y celular):
+
+```
+M1 enlaces sin consulta: 15 failed, 26 passed in 21.72s
+    test_a_query_finds_the_paid_link_through_its_transactions
+    test_a_link_kept_only_by_its_id_is_confirmed_by_querying_that_id
+M2 id del enlace sin comparar: 1 failed, 40 passed in 22.52s
+    test_an_unanswered_link_query_keeps_the_doubt_without_failing_the_link[page4]
+M3 metodo de consulta sin verificar: 8 failed, 33 passed in 22.13s
+    test_a_query_finds_the_paid_link_through_its_transactions
+    test_a_link_kept_only_by_its_id_is_confirmed_by_querying_that_id
+M4 metodo del webhook sin verificar: 9 failed, 32 passed in 22.30s
+    test_an_exact_codi_link_payment_event_confirms_the_sale_once
+    test_a_partial_link_payment_goes_to_review[webhook]
+M5 metodo ignorado al aplicar: 6 failed, 35 passed in 22.71s
+    test_a_payment_without_verified_method_or_amount_goes_to_review_uncovered[case0-webhook]
+    test_a_payment_without_verified_method_or_amount_goes_to_review_uncovered[case0-query]
+M6 receptor del enlace no implicito: 9 failed, 32 passed in 22.27s
+    test_an_exact_codi_link_payment_event_confirms_the_sale_once
+    test_a_partial_link_payment_goes_to_review[webhook]
+M7 receptor implicito ignorado: 9 failed, 32 passed in 21.95s
+    test_an_exact_codi_link_payment_event_confirms_the_sale_once
+    test_a_partial_link_payment_goes_to_review[webhook]
+M8 webhook de enlace ignorado: 9 failed, 32 passed in 22.36s
+    test_an_exact_codi_link_payment_event_confirms_the_sale_once
+    test_a_partial_link_payment_goes_to_review[webhook]
+M9 etiqueta PAID confirma sin transacciones: 1 failed, 40 passed in 22.53s
+    test_a_paid_label_without_transactions_never_covers_the_sale[webhook]
+M10 solo la primera transaccion: 1 failed, 40 passed in 22.53s
+    test_two_full_payments_on_one_link_are_both_kept_and_sent_to_review
+M11 estado del evento por la ultima evidencia: 1 failed, 40 passed in 22.40s
+    test_two_full_payments_on_one_link_are_both_kept_and_sent_to_review
+M12 evidencia en espera sin elegir transaccion: 2 failed, 39 passed in 22.09s
+    test_a_link_payment_event_before_the_creation_answer_ends_confirmed
+    test_a_payment_event_before_the_phone_request_answer_ends_confirmed
+R1 QR y celular sin metodo verificado: 1 failed, 40 passed in 22.29s
+    test_a_query_finds_the_paid_phone_payment_through_its_transaction
+R2 webhook de celular sin metodo verificado: 4 failed, 37 passed in 22.44s
+    test_an_exact_phone_payment_event_confirms_the_sale_once
+    test_a_webhook_and_a_query_for_the_same_phone_payment_count_once
+M13 importe del enlace sin validar: 1 failed, 40 passed in 22.37s
+    test_a_payment_without_verified_method_or_amount_goes_to_review_uncovered[case3-query]
+```
+
+Las 15 se detectan. M3 y M4 fallan ahora en más tests, porque quitar el argumento obligatorio rompe la construcción.
 
 ## Cambios esperados en tests anteriores
 
@@ -255,13 +302,25 @@ AC PASS / AC aplicables = 3/3 = **100 %** (AC03 por su parte automatizada; la ex
 
 ## Puntos abiertos
 
-- **Restricción de ambiente:** el canal sigue aceptándose solo en `test` con el simulador. B39 hace verificables los pagos contra el contrato, pero un enlace de pey no vence ni se puede desactivar, así que uno sin pagar bloquea su venta para siempre (intento `pending` activo). Levantarla requiere decidir cómo se retira un enlace pendiente: por ejemplo, permitir un reintento tras una consulta sin pago, aceptando que el enlace viejo pueda recibir un pago tardío que iría a doble recepción. Además falta la prueba real (#112). Es una decisión de producto.
-- **El retorno no inicia la consulta:** `PRODUCT_BASE.md` §5.2 dice que volver de la página de éxito solo inicia una comprobación de estado. Las páginas de B38 siguen inertes porque no identifican el intento; iniciar la consulta desde ellas queda pendiente junto con la restricción.
-- **Enlace pendiente sin webhook:** no hay trabajo periódico para enlaces `pending` (no vencen, así que no generan el trabajo `expired` de QR). Si el webhook se pierde, el pago se encuentra con `reconcile` o al pedir revisión de una incidencia. Los enlaces `reconciling` sí tienen trabajo.
+- **Restricción de ambiente** ([#119](https://github.com/luisjrez/Tappy/issues/119), `ready-for-human`): el canal sigue aceptándose solo en `test` con el simulador. B39 hace verificables los pagos contra el contrato, pero un enlace de pey no vence ni se puede desactivar, así que uno sin pagar bloquea su venta para siempre (intento `pending` activo). Levantarla requiere decidir cómo se retira un enlace pendiente: por ejemplo, permitir un reintento tras una consulta sin pago, aceptando que el enlace viejo pueda recibir un pago tardío que iría a doble recepción. Además falta la prueba real (#112). Es una decisión de producto, registrada en #119 con opciones. `docs/02-arquitectura.md` §7 ya orienta a «controlar el acceso local de la demo sin afirmar que el checkout dejó de cobrar».
+- **El retorno no inicia la consulta:** `PRODUCT_BASE.md` §5.2 dice que volver de la página de éxito solo inicia una comprobación de estado. Las páginas de B38 siguen inertes porque no identifican el intento; iniciar la consulta desde ellas queda en #119 junto con la restricción.
+- **Enlace pendiente sin webhook:** no hay trabajo periódico para enlaces `pending` (no vencen, así que no generan el trabajo `expired` de QR). Si el webhook se pierde, el pago se encuentra con `reconcile` o al pedir revisión de una incidencia. Los enlaces `reconciling` sí tienen trabajo. Si se agrega consulta periódica también se decide en #119.
+- **`transactions` obligatorio en la relectura:** si pey lo omite en un enlace sin pagar, la consulta queda incierta en vez de «sin evidencia» (falla segura). La prueba real lo registra ([nota en #112](https://github.com/luisjrez/Tappy/issues/112#issuecomment-7279886024)).
 - **Adopción sin id:** si pey creó el enlace pero su respuesta se perdió del todo (timeout de `POST`), el intento queda `reconciling` sin id y el webhook del enlace queda `unassociated`. La `metadata` propia viaja anidada en `transactions[].metadata.externalMetadata` según los ejemplos; usarla para adoptar se decide con la prueba real.
 
 ## Review Standards/Spec
 
 | Ronda | Revisión | Standards | Spec | Hallazgos |
 | --- | --- | --- | --- | --- |
-| 1 | `2463302` | pendiente | pendiente | — |
+| 1 | `2463302` | APPROVE | REQUEST_CHANGES | Standards 4 notas; Spec 2 (should-fix, ambos de registro) + 4 notas |
+| 2 | `058e660` | pendiente | pendiente | — |
+
+### Hallazgos de la ronda 1 y su corrección
+
+1. **#47 sin la decisión del responsable del producto** (Spec 1) → [comentario en #47](https://github.com/luisjrez/Tappy/issues/47#issuecomment-7279885390) con la decisión del 2026-11-26, el enlace a #112 y que AC03 se aprueba por su parte automatizada.
+2. **Sin ticket para la decisión que habilita el canal** (Spec 2) → [#119](https://github.com/luisjrez/Tappy/issues/119) (`ready-for-human`) con las opciones para retirar un enlace pendiente, la consulta periódica y el retorno que inicia una comprobación. Enlazado desde «Puntos abiertos» y el README (`058e660`).
+3. **`method_verified` con valor permisivo por defecto** (Standards 1) → obligatorio y por nombre en `QrPayment` y `PaymentEvidence`; QR y celular lo declaran (`8ebbe1f`, R1/R2).
+4. **`read` duplicado** (Standards 2) → `tests/sales/support.py`.
+5. **Guardar y procesar un evento repetido en dos dobles** (Standards 3) → `store_and_process` en `tests/payments/webhook_support.py`, usado por `EarlyPaymentPey` y `EarlyLinkPey`.
+6. **`receive` con texto libre y tupla** (Standards 4) → `Channel = Literal["webhook", "query"]` y `LinkCase` con nombres.
+7. **Notas de Spec** (restricción correcta, retorno inerte, `amount` total con comisión, `transactions` obligatorio) → registradas en «Puntos abiertos», #119 y #112.
