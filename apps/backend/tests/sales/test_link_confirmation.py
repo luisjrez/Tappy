@@ -3,7 +3,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import datetime
 from http import HTTPStatus
-from typing import Any, Literal
+from typing import Any, Literal, get_args
 
 import httpx2
 import pytest
@@ -30,8 +30,8 @@ LINK_EVENT: dict[str, Any] = json.loads((FIXTURES / "webhook-payment-link.json")
 LINK_ID = CREATED["id"]
 PAYMENT: dict[str, Any] = READ_EXAMPLE["transactions"][0]
 TRANSACTION_ID = PAYMENT["transactionId"]
-CHANNELS = ["webhook", "query"]
 type Channel = Literal["webhook", "query"]
+CHANNELS = list(get_args(Channel.__value__))
 SECOND_TRANSACTION_ID = "01KRFJKXPJ543PN80P9BJQKGFY"
 
 
