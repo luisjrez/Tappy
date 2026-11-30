@@ -1,0 +1,55 @@
+ticket = "B40"
+revision = "804f474"
+
+[vc01]
+status = "PASS"
+modality = "comparison"
+evidence = "docs/evidence/B40-mobile-contract.md#b40-vc01--contrato-y-api"
+
+[review]
+standards = "PENDING"
+spec = "PENDING"
+pending_findings = 0
+
+[[criteria]]
+id = "B40-AC01"
+use_cases = ["B40-UC01"]
+mandatory = true
+
+[[criteria.cases]]
+id = "B40-TC01"
+mode = "automated"
+tests = [
+    "tests/contract/test_mobile_contract.py::test_the_published_openapi_matches_the_application",
+    "tests/contract/test_mobile_contract.py::test_every_error_answer_documents_its_json_body",
+    "tests/contract/test_mobile_contract.py::test_every_authenticated_operation_documents_401",
+    "tests/contract/test_mobile_contract.py::test_the_canonical_examples_cover_money_dates_states_and_errors",
+    "tests/contract/test_mobile_contract.py::test_each_canonical_example_conforms_to_the_published_contract",
+    "tests/sales/test_rehearsal.py::test_a_rehearsal_with_a_client_retry_a_restart_and_repeated_evidence_keeps_one_reception",
+]
+
+[[criteria]]
+id = "B40-AC02"
+use_cases = ["B40-UC02"]
+mandatory = true
+
+[[criteria.cases]]
+id = "B40-TC02"
+mode = "automated"
+tests = [
+    "tests/contract/test_mobile_contract.py::test_invalid_money_is_rejected_explicitly_without_creating_a_sale",
+    "tests/contract/test_mobile_contract.py::test_an_unknown_payment_status_from_the_provider_never_marks_a_sale_paid",
+    "tests/contract/test_mobile_contract.py::test_an_unknown_provider_event_never_marks_a_sale_paid",
+]
+
+[[criteria]]
+id = "B40-AC03"
+use_cases = ["B40-UC03"]
+mandatory = true
+
+[[criteria.cases]]
+id = "B40-TC03"
+mode = "automated"
+tests = [
+    "tests/contract/test_mobile_contract.py::test_a_client_recovers_its_sale_and_attempt_after_a_restart_with_the_same_keys",
+]
