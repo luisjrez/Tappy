@@ -237,7 +237,9 @@ operaciones: 30; con cambios: 30
 
 ## Checks
 
-`uv run python -m quality.check` sobre el candidato de la ronda 2 (`cb8e21f` + evidencia `29f49ad`), con `.env` exportado:
+`uv run python -m quality.check` sobre el candidato de la ronda 3 (`c6c9d0b` + evidencia `f767fc9`), con `.env` exportado: format, lint, types, hygiene, migrations, tests (818 passed con Postgres real aislado) y api en PASS; evidence bloqueado solo por la review `PENDING` de la ronda 3.
+
+Ronda 2, sobre `cb8e21f` + evidencia `29f49ad`:
 
 - format, lint, types (mypy strict) y hygiene: PASS;
 - migrations: PASS (sin migraciones nuevas);
@@ -263,4 +265,10 @@ AC PASS / AC aplicables = 3/3 = **100 %**.
 | --- | --- | --- | --- | --- |
 | 1 | `804f474` | REQUEST_CHANGES | REQUEST_CHANGES | Standards: ejemplos `429` y `202` sin comparar en vivo; deriva no comparada con el generador; `openapi()` sin `super()`; clave `HTTPValidationError` con título `InvalidRequest`; horas aceptaban `+00:00`; helpers repetidos (nota, fuera de alcance). Spec: acceso fuera del contrato y de TC03; `500` y `X-Request-ID` de B34 sin documentar. Corregidos en `5c2cdb1` + `cb8e21f` |
 | 2 | `cb8e21f` | APPROVE | APPROVE | Standards, nits no bloqueantes: `TappyApi.openapi()` guarda en caché el resultado de `super().openapi()` antes de `documented()`, y las operaciones comparten el mismo diccionario del `500` en memoria (el JSON generado no cambia); aplicados en la ronda 3. Spec, nota: `X-Request-ID` fuera del `500` solo se documenta en el README |
-| 3 | `c6c9d0b` | pendiente | pendiente | — |
+| 3 | `c6c9d0b` | APPROVE | APPROVE | Spec, nota: registrar el gate completo sobre `c6c9d0b` antes de aprobar (hecho en Checks) |
+
+## Estado final
+
+- **Revisión aprobada:** `c6c9d0b` (código). Standards y Spec: APPROVE en la ronda 3, sin hallazgos abiertos.
+- **Umbral:** 3/3 = 100 %. Mutaciones: 20 de 20 detectadas, y el Red de la ronda 3 demuestra el test nuevo.
+- **Alcance:** contrato verificado para el acceso y el canal QR, sin pey real. Celular y enlace quedan fuera mientras el producto no los comprometa (#119, #112).
