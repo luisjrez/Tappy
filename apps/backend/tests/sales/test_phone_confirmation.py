@@ -18,7 +18,7 @@ from tappy.platform.config import Settings
 from tappy.platform.database import Database
 from tappy.platform.phones import phone_list
 from tappy.sales.receptions import process_stored
-from tappy.sales.reconciliation import ReconciliationReport, ReconciliationResult, reconcile_attempt
+from tappy.sales.reconciliation import ReconciliationResult
 from tests.payments.pey_support import PUSH_CREATED, FakePey
 from tests.payments.webhook_support import Delivery, deliver, settings_for
 from tests.sales.phone_support import (
@@ -34,6 +34,7 @@ from tests.sales.support import (
     RECEIVER_A,
     create_sale,
     open_sale,
+    reconcile,
     start_client,
 )
 from tests.support import build_settings, execute, run_sales, scalar
@@ -41,6 +42,7 @@ from tests.support import build_settings, execute, run_sales, scalar
 FIXTURES = Path(__file__).parents[1] / "fixtures" / "pey"
 WEBHOOK_FIXTURE: dict[str, Any] = json.loads((FIXTURES / "webhook-codi-pn.json").read_text())
 TRANSACTION_FIXTURE: dict[str, Any] = json.loads((FIXTURES / "transaction.json").read_text())
+LINK_FIXTURE: dict[str, Any] = json.loads((FIXTURES / "payment-link.json").read_text())
 TRANSACTION_ID = PUSH_CREATED["transactionId"]
 PHONE_EVENT = WEBHOOK_FIXTURE["event"]
 
@@ -87,16 +89,6 @@ def push_paid_event(attempt: dict[str, Any], **changes: object) -> bytes:
 def transaction(status: str, amount: float = AMOUNT / 100) -> tuple[int, object]:
     example = TRANSACTION_FIXTURE["responses"]["200"]["default"]
     return 200, {**example, "id": TRANSACTION_ID, "status": status, "amount": amount}
-
-
-def reconcile(database_url: str, attempt: dict[str, Any], fake: FakePey) -> ReconciliationReport:
-    database = Database.from_settings(build_settings(database_url=database_url))
-    try:
-        return reconcile_attempt(
-            database, uuid.UUID(attempt["id"]), fake.provider(), "test", SystemClock()
-        )
-    finally:
-        database.dispose()
 
 
 class EarlyPaymentPey(PeyQrProvider):
@@ -171,7 +163,7 @@ def test_a_query_finds_the_paid_phone_payment_through_its_transaction(
     sale, attempt, operator = pending_phone_request(client, migrated_database_url)
     fake.pages = [transaction("PAID")]
 
-    report = reconcile(migrated_database_url, attempt, fake)
+    report = reconcile(migrated_database_url, attempt, fake.provider())
     detail = read(client, operator, sale)
 
     assert [request.url.path for request in fake.queries()] == [f"/transaction/{TRANSACTION_ID}"]
@@ -188,7 +180,7 @@ def test_a_webhook_and_a_query_for_the_same_phone_payment_count_once(
     fake.pages = [transaction("PAID")]
 
     deliver(client, push_paid_event(attempt), Delivery(message_id="msg_push_query"))
-    report = reconcile(migrated_database_url, attempt, fake)
+    report = reconcile(migrated_database_url, attempt, fake.provider())
 
     assert (report.result, report.found, report.duplicates) == (
         ReconciliationResult.CONFIRMED,
@@ -220,7 +212,7 @@ def test_a_pending_transaction_is_not_read_as_a_rejection(
     sale, attempt, operator = pending_phone_request(client, migrated_database_url)
     fake.pages = [transaction("PENDING")]
 
-    report = reconcile(migrated_database_url, attempt, fake)
+    report = reconcile(migrated_database_url, attempt, fake.provider())
     detail = read(client, operator, sale)
 
     assert report.result is ReconciliationResult.NO_EVIDENCE
@@ -253,7 +245,7 @@ def test_an_unanswered_query_keeps_the_doubt_and_never_fails_the_request(
     sale, attempt, operator = pending_phone_request(client, migrated_database_url)
     fake.pages = [page]
 
-    report = reconcile(migrated_database_url, attempt, fake)
+    report = reconcile(migrated_database_url, attempt, fake.provider())
     detail = read(client, operator, sale)
 
     assert report.result is ReconciliationResult.UNCERTAIN
@@ -271,7 +263,7 @@ def test_a_lost_query_answer_never_sends_a_new_request_to_the_phone(
     _sale, attempt, _operator = pending_phone_request(client, migrated_database_url)
     fake.error = httpx2.ReadTimeout("query lost")
 
-    report = reconcile(migrated_database_url, attempt, fake)
+    report = reconcile(migrated_database_url, attempt, fake.provider())
 
     assert report.result is ReconciliationResult.UNCERTAIN
     assert [request.method for request in fake.requests] == ["POST", "GET"]
@@ -288,7 +280,7 @@ def test_an_expired_unpaid_phone_request_is_verified_and_allows_a_new_attempt(
     read(client, operator, sale)
     fake.pages = [transaction("PENDING")]
 
-    report = reconcile(migrated_database_url, attempt, fake)
+    report = reconcile(migrated_database_url, attempt, fake.provider())
     fake.body = {**PUSH_CREATED, "transactionId": "01J5KXYZ1234567890ABCE"}
     retried = request_phone(
         client, operator, sale["id"], {"method": "phone", "phone_number": CONSENTED}
@@ -363,7 +355,7 @@ def test_a_payment_event_before_the_phone_request_answer_ends_confirmed(
     assert scalar(migrated_database_url, "SELECT count(*) FROM transactions") == 1
 
 
-def test_a_link_attempt_is_never_queried_as_another_channel(
+def test_a_link_attempt_is_queried_through_its_payment_link_never_as_a_transaction(
     migrated_database_url: str, fake: FakePey
 ) -> None:
     settings = confirmation_settings(
@@ -381,8 +373,9 @@ def test_a_link_attempt_is_never_queried_as_another_channel(
         "UPDATE payment_attempts SET provider = 'pey', provider_request_id = :id",
         {"id": TRANSACTION_ID},
     )
+    fake.pages = [(404, LINK_FIXTURE["read"]["responses"]["404"]["default"])]
 
-    report = reconcile(migrated_database_url, link, fake)
+    report = reconcile(migrated_database_url, link, fake.provider())
 
-    assert report.result is ReconciliationResult.NOT_QUERYABLE
-    assert fake.queries() == []
+    assert report.result is ReconciliationResult.UNCERTAIN
+    assert [request.url.path for request in fake.queries()] == [f"/payment-link/{TRANSACTION_ID}"]

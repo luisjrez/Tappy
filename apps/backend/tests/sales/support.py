@@ -10,10 +10,12 @@ from tappy.identity.models import IdentityStatus, Role
 from tappy.identity.provisioning import IdentitySummary
 from tappy.main import create_app
 from tappy.payments.provider import QrProvider
-from tappy.platform.clock import Clock
+from tappy.platform.clock import Clock, SystemClock
 from tappy.platform.config import Settings
+from tappy.platform.database import Database
 from tappy.platform.quotas import QuotaPolicy
-from tests.support import create_identity, scalar
+from tappy.sales.reconciliation import ReconciliationReport, reconcile_attempt
+from tests.support import build_settings, create_identity, scalar
 
 ADMIN = "admin@tappy.example"
 OPERATOR_A = "operadora.a@tappy.example"
@@ -120,3 +122,15 @@ def open_sale(client: TestClient, database_url: str) -> tuple[dict[str, Any], di
     merchant = ready_merchant(client, database_url, "Tienda Demo A", OPERATOR_A)
     operator = bearer(client, OPERATOR_A)
     return create_sale(client, operator, merchant, amount_cents=AMOUNT).json(), operator
+
+
+def reconcile(
+    database_url: str, attempt: dict[str, Any], provider: QrProvider
+) -> ReconciliationReport:
+    database = Database.from_settings(build_settings(database_url=database_url))
+    try:
+        return reconcile_attempt(
+            database, uuid.UUID(attempt["id"]), provider, "test", SystemClock()
+        )
+    finally:
+        database.dispose()

@@ -1,55 +1,28 @@
 import json
-import uuid
 from collections.abc import Iterator
 from http import HTTPStatus
-from pathlib import Path
-from typing import Any
 
 import httpx2
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-from tappy.platform.config import Settings
 from tests.payments.pey_support import FakePey
+from tests.sales.link_support import (
+    CREATED,
+    FIXTURE,
+    LINK_ACCOUNT,
+    PUBLIC_BASE_URL,
+    link_read,
+    link_settings,
+    request_link,
+)
 from tests.sales.support import (
     AMOUNT,
-    IDEMPOTENCY_HEADER,
-    RECEIVER_A,
     open_sale,
     start_client,
 )
-from tests.support import build_settings, execute, run_sales, scalar, standalone_settings
-
-FIXTURE: dict[str, Any] = json.loads(
-    (Path(__file__).parents[1] / "fixtures" / "pey" / "payment-link.json").read_text()
-)
-CREATED: dict[str, Any] = FIXTURE["create"]["responses"]["200"]["default"]
-READ_EXAMPLE: dict[str, Any] = FIXTURE["read"]["responses"]["200"]["default"]
-LINK_ACCOUNT = str(RECEIVER_A["provider_account_id"])
-PUBLIC_BASE_URL = "https://tappy.example"
-
-
-def link_settings(database_url: str, account: str = LINK_ACCOUNT) -> Settings:
-    return build_settings(database_url=database_url).model_copy(
-        update={"payment_link_account": account, "public_base_url": PUBLIC_BASE_URL}
-    )
-
-
-def link_read(sale: dict[str, Any], **changes: object) -> dict[str, Any]:
-    return {
-        **READ_EXAMPLE,
-        "id": CREATED["id"],
-        "clientReferenceId": sale["reference"],
-        "amount": AMOUNT / 100,
-        "status": "PENDING",
-        "hasTip": False,
-        "paymentMethods": ["CODI"],
-        "remainingAmount": AMOUNT / 100,
-        "transactionCount": 0,
-        "transactions": [],
-        **changes,
-    }
+from tests.support import execute, run_sales, scalar, standalone_settings
 
 
 @pytest.fixture
@@ -62,16 +35,6 @@ def client(migrated_database_url: str, fake: FakePey) -> Iterator[TestClient]:
     settings = link_settings(migrated_database_url)
     with start_client(settings, migrated_database_url, fake.provider()) as started:
         yield started
-
-
-def request_link(
-    client: TestClient, operator: dict[str, str], sale: dict[str, Any]
-) -> httpx2.Response:
-    return client.post(
-        f"/sales/{sale['id']}/attempts",
-        json={"method": "link"},
-        headers={**operator, IDEMPOTENCY_HEADER: str(uuid.uuid4())},
-    )
 
 
 def attempt_count(database_url: str) -> object:

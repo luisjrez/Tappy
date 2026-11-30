@@ -1,0 +1,47 @@
+{
+ "source": "https://docs.pey.mx/docs/webhooks/payment-link/status-update/",
+ "retrieved": "2026-11-30",
+ "event": "payment_link.status_updated",
+ "statuses": [
+  "PROCESSING",
+  "PARTIAL",
+  "PAID"
+ ],
+ "field_types": {
+  "apiKeyId": "string",
+  "type": "payment_link.status_updated",
+  "paymentLinkId": "string",
+  "status": "string",
+  "clientReferenceId": "string",
+  "remainingAmount": "number",
+  "transactions": "array"
+ },
+ "example": {
+  "apiKeyId": "01HXYZ1234567890ABCDEFGH",
+  "type": "payment_link.status_updated",
+  "paymentLinkId": "01HXYZ1234567890ABCDEFGH",
+  "status": "PAID",
+  "clientReferenceId": "order-12345",
+  "remainingAmount": 0,
+  "transactions": [
+   {
+    "transactionId": "01HXYZTXN1234567890ABCDE",
+    "paymentMethod": "CARD",
+    "datePaid": 1715000000,
+    "amount": 153.5,
+    "amountBreakdown": {
+     "base": 100.0,
+     "tip": 50.0,
+     "fee": 3.5
+    },
+    "applicationFee": 11.0,
+    "metadata": {
+     "externalMetadata": {
+      "orderId": "12345",
+      "customerEmail": "customer@example.com"
+     }
+    }
+   }
+  ]
+ }
+}
