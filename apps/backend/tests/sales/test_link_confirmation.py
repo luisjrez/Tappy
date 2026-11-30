@@ -249,7 +249,8 @@ def test_a_partial_link_payment_goes_to_review(
     detail = read(client, operator, sale)
 
     assert detail["status"] == "review"
-    assert detail["confirmed_amount_cents"] == 0
+    assert detail["covered"] is False
+    assert detail["confirmed_amount_cents"] == AMOUNT // 2
     assert [item["reason"] for item in detail["exceptions"]] == ["amount_mismatch"]
     assert detail["attempts"][0]["status"] == "pending"
 
