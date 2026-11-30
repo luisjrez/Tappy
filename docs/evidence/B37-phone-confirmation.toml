@@ -25,7 +25,7 @@ tests = [
     "tests/sales/test_phone_confirmation.py::test_a_payment_event_before_the_phone_request_answer_ends_confirmed",
     "tests/sales/test_phone_confirmation.py::test_phone_requests_can_be_enabled_outside_tests_once_payments_are_verifiable",
     "tests/sales/test_phone_requests.py::test_a_phone_request_is_never_queried_through_the_qr_payments_endpoint",
-    "tests/sales/test_phone_confirmation.py::test_a_link_attempt_is_never_queried_as_another_channel",
+    "tests/sales/test_phone_confirmation.py::test_a_link_attempt_is_queried_through_its_payment_link_never_as_a_transaction",
 ]
 
 [[criteria]]

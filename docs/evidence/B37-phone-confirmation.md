@@ -274,3 +274,7 @@ Notas aceptadas sin cambio: comparar el `amount` total (con comisión) manda a r
 Standards y Spec aprueban (APPROVE) la ronda 2 sobre `838e033`. La revisión final `bad1ef2` aplica las dos notas de Standards sin cambiar comportamiento. AC 3/3 = 100 % (AC03 por su parte automatizada; la externa sigue BLOCKED en #112), VC01 PASS.
 
 `uv run python -m quality.check` sobre `bad1ef2` con esta evidencia aprobada: PASS en format, lint, types, hygiene, migrations, tests (725 passed), api y evidence (B01–B37 y B41–B42 APPROVED).
+
+## Nota posterior (B39)
+
+B39 ([#47](https://github.com/luisjrez/Tappy/issues/47)) hace consultables los enlaces. `test_a_link_attempt_is_never_queried_as_another_channel` pasa a llamarse `test_a_link_attempt_is_queried_through_its_payment_link_never_as_a_transaction`. Sigue comprobando lo que B37-TC01 necesitaba: un intento `link` nunca se consulta como transacción de celular (`/transaction/{id}`). Ahora además consulta `/payment-link/{id}`. El manifiesto apunta al nuevo nombre; la revisión aprobada (`bad1ef2`) no cambia.
