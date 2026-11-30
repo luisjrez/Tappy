@@ -1,0 +1,43 @@
+---
+interface Props {
+  href: string;
+  label: string;
+  variant?: "primary" | "secondary";
+}
+const { href, label, variant = "primary" } = Astro.props;
+---
+
+<a href={href} class:list={["action-link", variant]}>
+  {label}
+</a>
+<style>
+  .action-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: 48px;
+    padding: 12px 24px;
+    border: 1px solid var(--brand, #185c46);
+    border-radius: 8px;
+    background: var(--brand, #185c46);
+    color: white;
+    font:
+      600 1rem/1.4 "Inter Variable",
+      system-ui,
+      sans-serif;
+    text-decoration: none;
+    text-align: center;
+  }
+  .secondary {
+    background: transparent;
+    color: var(--brand, #185c46);
+  }
+  .action-link:hover {
+    filter: brightness(0.9);
+  }
+  .action-link:focus-visible {
+    outline: 2px solid var(--brand, #185c46);
+    outline-offset: 4px;
+  }
+</style>

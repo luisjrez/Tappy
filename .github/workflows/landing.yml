@@ -32,6 +32,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run verify
+      - run: npm run test:storybook
       - if: always()
         uses: actions/upload-artifact@v7
         with:
@@ -39,5 +40,13 @@ jobs:
           path: |
             apps/landing/playwright-report/
             apps/landing/test-results/
+            apps/landing/storybook-report/
           retention-days: 14
           if-no-files-found: warn
+      - if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: storybook-static-${{ github.sha }}
+          path: apps/landing/storybook-static/
+          retention-days: 14
+          if-no-files-found: error

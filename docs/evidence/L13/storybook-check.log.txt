@@ -1,0 +1,39 @@
+.storybook/main.js 13ms (unchanged)
+.storybook/preview.js 2ms (unchanged)
+playwright.storybook.config.ts 20ms
+src/components/ActionLink.astro 22ms
+src/components/ActionLink.stories.ts 3ms (unchanged)
+src/components/Container.astro 4ms
+src/components/Container.stories.ts 1ms (unchanged)
+src/components/previews/ActionLinkPreview.astro 4ms
+src/components/previews/ContainerPreview.astro 2ms
+src/styles/base.css 3ms (unchanged)
+tests/storybook/foundation.spec.ts 17ms
+tsconfig.json 1ms
+
+> @tappy/landing@0.0.0 test:storybook
+> playwright test --config playwright.storybook.config.ts
+
+[WebServer] (node:84005) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] 06:31:16 [ERROR] Failed to create the dev server app: transport was disconnected, cannot call "fetchModule"
+[WebServer] (node:84211) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:84299) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:84354) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 7 tests using 1 worker
+
+(node:84377) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/storybook/foundation.spec.ts:3:1 › L13-TC01/03: catálogo contiene contenedor y referencias visibles (369ms)
+  ✓  2 tests/storybook/foundation.spec.ts:19:1 › L13-TC02: página y story renderizan la misma apariencia del CTA (425ms)
+  ✓  3 tests/storybook/foundation.spec.ts:58:3 › L13-TC03: variantes y foco por teclado a 320 (405ms)
+  ✓  4 tests/storybook/foundation.spec.ts:58:3 › L13-TC03: variantes y foco por teclado a 360 (366ms)
+  ✓  5 tests/storybook/foundation.spec.ts:58:3 › L13-TC03: variantes y foco por teclado a 768 (375ms)
+  ✓  6 tests/storybook/foundation.spec.ts:58:3 › L13-TC03: variantes y foco por teclado a 1440 (388ms)
+  ✓  7 tests/storybook/foundation.spec.ts:90:1 › L13-TC01: contenedor estático sin assets fallidos (216ms)
+
+  7 passed (7.9s)

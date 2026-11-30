@@ -1,6 +1,12 @@
 {
   "extends": "astro/tsconfigs/strict",
-  "exclude": ["dist", "playwright-report", "test-results"],
+  "exclude": [
+    "dist",
+    "playwright-report",
+    "test-results",
+    "storybook-static",
+    "storybook-report"
+  ],
   "compilerOptions": {
     "types": ["node"]
   }

@@ -1,0 +1,14 @@
+<div class="container">
+  <slot />
+</div>
+<style>
+  .container {
+    width: min(100% - 40px, 1200px);
+    margin-inline: auto;
+  }
+  @media (max-width: 360px) {
+    .container {
+      width: calc(100% - 32px);
+    }
+  }
+</style>

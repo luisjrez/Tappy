@@ -1,3 +1,40 @@
+@import "@fontsource-variable/inter/index.css";
+
+:root {
+  --brand: #185c46;
+  --text: #19221d;
+  --text-muted: #47564d;
+  --surface: #fafaf8;
+  --hero: #f1f6f2;
+  --mint: #9ae6c0;
+  --dark: #0e3328;
+  --payer: #f5f0e6;
+  font-family: "Inter Variable", Inter, system-ui, sans-serif;
+  color: var(--text);
+  background: var(--surface);
+}
+
 html {
   overflow-wrap: anywhere;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+a:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 4px;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
 }

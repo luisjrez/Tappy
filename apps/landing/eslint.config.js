@@ -6,6 +6,8 @@ export default [
   {
     ignores: [
       "dist/**",
+      "storybook-static/**",
+      "storybook-report/**",
       ".astro/**",
       "test-results/**",
       "playwright-report/**",
