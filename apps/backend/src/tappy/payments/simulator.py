@@ -61,3 +61,6 @@ class SimulatedQrProvider:
 
     def phone_payments(self, provider_request_id: str) -> list[QrPayment]:
         return []
+
+    def link_payments(self, provider_request_id: str) -> list[QrPayment]:
+        return []

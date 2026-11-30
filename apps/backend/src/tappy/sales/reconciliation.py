@@ -68,7 +68,11 @@ class ReconciliationReport:
 
 
 def payment_queries(provider: QrProvider) -> dict[AttemptMethod, Callable[[str], list[QrPayment]]]:
-    return {AttemptMethod.QR: provider.qr_payments, AttemptMethod.PHONE: provider.phone_payments}
+    return {
+        AttemptMethod.QR: provider.qr_payments,
+        AttemptMethod.PHONE: provider.phone_payments,
+        AttemptMethod.LINK: provider.link_payments,
+    }
 
 
 def query_target(db: Session, attempt_id: uuid.UUID, provider: QrProvider) -> QueryTarget | None:
@@ -102,6 +106,7 @@ def evidence_of(target: QueryTarget, payment: QrPayment, environment: str) -> Pa
         receiver_account=target.receiver_account,
         occurred_at=payment.occurred_at,
         bank_time_invalid=payment.bank_time_invalid,
+        method_verified=payment.method_verified,
     )
 
 

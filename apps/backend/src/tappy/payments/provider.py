@@ -107,6 +107,7 @@ class QrPayment:
     amount_cents: int | None
     occurred_at: datetime | None
     bank_time_invalid: bool = False
+    method_verified: bool = True
 
 
 class QrProvider(Protocol):
@@ -126,6 +127,8 @@ class QrProvider(Protocol):
 
     def phone_payments(self, provider_request_id: str) -> list[QrPayment]: ...
 
+    def link_payments(self, provider_request_id: str) -> list[QrPayment]: ...
+
 
 @dataclass(frozen=True)
 class PaymentEvidence:
@@ -138,3 +141,5 @@ class PaymentEvidence:
     receiver_account: str | None
     occurred_at: datetime | None
     bank_time_invalid: bool = False
+    method_verified: bool = True
+    receiver_by_request: bool = False

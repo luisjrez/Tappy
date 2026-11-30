@@ -93,6 +93,7 @@ class ExceptionReason(StrEnum):
     INCOMPLETE_EVIDENCE = "incomplete_evidence"
     SALE_NOT_OPEN = "sale_not_open"
     DOUBLE_RECEPTION = "double_reception"
+    UNVERIFIED_METHOD = "unverified_method"
 
 
 class Sale(Base):

@@ -1,5 +1,5 @@
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from enum import StrEnum
 
@@ -161,6 +161,8 @@ def verified_reception(evidence: PaymentEvidence) -> VerifiedReception | None:
 def classify_doubt(evidence: PaymentEvidence, attempt: PaymentAttempt) -> ExceptionReason | None:
     if evidence.receiver_account != attempt.receiver_account:
         return ExceptionReason.RECEIVER_MISMATCH
+    if not evidence.method_verified:
+        return ExceptionReason.UNVERIFIED_METHOD
     if verified_reception(evidence) is None:
         return ExceptionReason.INCOMPLETE_EVIDENCE
     if attempt.status not in (*PAYABLE_ATTEMPT_STATUSES, AttemptStatus.PAID):
@@ -249,13 +251,21 @@ def receive_again(
     return open_exception(db, application, incident)
 
 
+def received_by(evidence: PaymentEvidence, attempt: PaymentAttempt) -> PaymentEvidence:
+    if evidence.receiver_by_request:
+        return replace(evidence, receiver_account=attempt.receiver_account)
+    return evidence
+
+
 def apply_evidence(
     db: Session, evidence: PaymentEvidence, event_id: uuid.UUID | None, now: datetime
 ) -> EvidenceOutcome:
-    application = Application(evidence, event_id, now)
     attempt = evidenced_attempt(db, evidence)
     if attempt is None:
+        application = Application(evidence, event_id, now)
         return open_exception(db, application, Incident(ExceptionReason.UNASSOCIATED))
+    evidence = received_by(evidence, attempt)
+    application = Application(evidence, event_id, now)
     existing = recorded_transfer(db, evidence)
     if existing is not None:
         if not same_transfer(existing, attempt, evidence):

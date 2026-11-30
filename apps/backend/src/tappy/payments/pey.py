@@ -10,7 +10,7 @@ from urllib.parse import quote, urlsplit
 import httpx2
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationError
 
-from tappy.payments.pey_events import cents, invalid_bank_time, paid_at
+from tappy.payments.pey_events import VERIFIED_METHOD, cents, invalid_bank_time, paid_at
 from tappy.payments.provider import (
     IssuedLink,
     IssuedPhoneRequest,
@@ -98,6 +98,18 @@ class QueryItem(BaseModel):
     status: str
     amount: object = None
     date_paid: object = Field(default=None, alias="datePaid")
+
+
+class LinkPayment(BaseModel):
+    transaction_id: str = Field(alias="transactionId", min_length=1, max_length=64)
+    payment_method: object = Field(default=None, alias="paymentMethod")
+    amount: object = None
+    date_paid: object = Field(default=None, alias="datePaid")
+
+
+class LinkState(BaseModel):
+    id: str
+    transactions: list[LinkPayment]
 
 
 class QueryPage(BaseModel):
@@ -233,6 +245,16 @@ def paid_payment(item: QueryItem) -> QrPayment:
     )
 
 
+def link_payment(payment: LinkPayment) -> QrPayment:
+    return QrPayment(
+        payment.transaction_id,
+        cents(payment.amount),
+        paid_at(payment.date_paid),
+        invalid_bank_time(payment.date_paid),
+        method_verified=payment.payment_method == VERIFIED_METHOD,
+    )
+
+
 def paid_payments(page: QueryPage) -> list[QrPayment]:
     return [paid_payment(item) for item in page.items if item.status == PAID]
 
@@ -290,6 +312,17 @@ class PeyQrProvider:
         if item.id != provider_request_id:
             raise PaymentsQueryError(QueryProblem.INVALID_RESPONSE)
         return [paid_payment(item)] if item.status == PAID else []
+
+    def link_payments(self, provider_request_id: str) -> list[QrPayment]:
+        path = f"/payment-link/{quote(provider_request_id, safe='')}"
+        try:
+            with self.client() as client:
+                link = answered(client.get(path), LinkState)
+        except ProviderUnavailableError as error:
+            raise PaymentsQueryError(NETWORK_PROBLEMS[error.reason]) from None
+        if link.id != provider_request_id:
+            raise PaymentsQueryError(QueryProblem.INVALID_RESPONSE)
+        return [link_payment(payment) for payment in link.transactions]
 
     def request_phone_payment(self, order: PhoneOrder) -> IssuedPhoneRequest:
         response = self.post("/codi/pn", push_request(order, self.settings.qr_window))
