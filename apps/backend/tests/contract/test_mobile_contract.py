@@ -5,14 +5,19 @@ from datetime import UTC, datetime
 from http import HTTPStatus
 from typing import Any
 
+import httpx2
 import pytest
 from fastapi.testclient import TestClient
 from httpx2 import Response
 
+from quality.openapi import application_openapi
+from tappy.payments.provider import IssuedQr, QrOrder
+from tappy.payments.simulator import SimulatedQrProvider
 from tappy.platform.config import PROVIDER_MAX_AMOUNT_CENTS
+from tappy.platform.diagnostics import HEADER as REQUEST_ID
 from tests.contract.support import (
     JSON,
-    application_contract,
+    OPENAPI_PATH,
     canonical_examples,
     operations,
     published_contract,
@@ -25,6 +30,7 @@ from tests.sales.support import (
     AMOUNT,
     IDEMPOTENCY_HEADER,
     OPERATOR_A,
+    PASSWORD,
     RECEIVER_A,
     app_client,
     bearer,
@@ -36,7 +42,7 @@ from tests.support import scalar
 
 PAID_AT = 1795000000
 TRANSACTION = "01M3QR8H0RH0XBCKYYD242YXNV"
-UTC_TIMESTAMP = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|\+00:00)$")
+UTC_TIMESTAMP = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$")
 REQUIRED_EXAMPLES = {
     "sale-created": ("POST /sales", HTTPStatus.CREATED),
     "sale-repeated": ("POST /sales", HTTPStatus.OK),
@@ -52,7 +58,16 @@ REQUIRED_EXAMPLES = {
     "error-invalid-money": ("POST /sales", HTTPStatus.UNPROCESSABLE_CONTENT),
     "error-amount-out-of-range": ("POST /sales", HTTPStatus.UNPROCESSABLE_CONTENT),
     "error-quota": ("POST /sales", HTTPStatus.TOO_MANY_REQUESTS),
+    "error-internal": ("POST /sales/{sale_id}/attempts", HTTPStatus.INTERNAL_SERVER_ERROR),
+    "session-login": ("POST /auth/login", HTTPStatus.OK),
+    "session-refreshed": ("POST /auth/refresh", HTTPStatus.OK),
+    "identity-me": ("GET /auth/me", HTTPStatus.OK),
 }
+
+
+class FailingProvider(SimulatedQrProvider):
+    def create_qr(self, order: QrOrder) -> IssuedQr:
+        raise RuntimeError("synthetic unexpected failure")
 
 
 def payment_event(sale: dict[str, Any], **changes: object) -> bytes:
@@ -106,7 +121,7 @@ def request_qr(client: TestClient, headers: dict[str, str], sale_id: str, key: s
 
 
 def test_the_published_openapi_matches_the_application() -> None:
-    assert published_contract() == application_contract()
+    assert OPENAPI_PATH.read_text() == application_openapi()
 
 
 def test_every_error_answer_documents_its_json_body() -> None:
@@ -129,6 +144,17 @@ def test_every_authenticated_operation_documents_401() -> None:
     ]
 
     assert missing == []
+
+
+def test_every_operation_documents_the_unexpected_error_and_its_reference() -> None:
+    internal = str(HTTPStatus.INTERNAL_SERVER_ERROR.value)
+    undocumented = [
+        operation
+        for operation, details in operations(published_contract())
+        if REQUEST_ID not in details["responses"].get(internal, {}).get("headers", {})
+    ]
+
+    assert undocumented == []
 
 
 def test_the_canonical_examples_cover_money_dates_states_and_errors() -> None:
@@ -297,3 +323,90 @@ def test_a_client_recovers_its_sale_and_attempt_after_a_restart_with_the_same_ke
         PAID_AT, UTC
     )
     assert sum(1 for request in fake.requests if request.method == "POST") == 1
+
+
+def test_access_answers_follow_the_published_contract(migrated_database_url: str) -> None:
+    with start_client(settings_for(migrated_database_url), migrated_database_url) as client:
+        login = client.post("/auth/login", json={"email": OPERATOR_A, "password": PASSWORD})
+        session = conforms("POST /auth/login", login)
+        assert isinstance(session, dict)
+        refreshed = client.post("/auth/refresh", json={"refresh_token": session["refresh_token"]})
+        renewed = conforms("POST /auth/refresh", refreshed)
+        assert isinstance(renewed, dict)
+        me = client.get("/auth/me", headers={"Authorization": f"Bearer {renewed['access_token']}"})
+        rejected = client.post("/auth/login", json={"email": OPERATOR_A, "password": "not it"})
+
+    answers = {
+        "session-login": ("POST /auth/login", login),
+        "session-refreshed": ("POST /auth/refresh", refreshed),
+        "identity-me": ("GET /auth/me", me),
+    }
+    for name, (operation, response) in answers.items():
+        assert response.status_code == REQUIRED_EXAMPLES[name][1], name
+        same_shape_as_example(name, conforms(operation, response))
+        assert all(UTC_TIMESTAMP.match(stamp) for stamp in timestamps(response.json()))
+    assert rejected.status_code == HTTPStatus.UNAUTHORIZED
+    same_shape_as_example("error-unauthenticated", conforms("POST /auth/login", rejected))
+    assert me.json()["email"] == OPERATOR_A
+
+
+def test_an_uncertain_attempt_answers_reconciling_as_documented(
+    migrated_database_url: str,
+) -> None:
+    fake = FakePey(error=httpx2.ReadTimeout("synthetic timeout"))
+    with start_client(
+        settings_for(migrated_database_url), migrated_database_url, fake.provider()
+    ) as client:
+        merchant = ready_merchant(client, migrated_database_url, "Tienda Demo A", OPERATOR_A)
+        operator = bearer(client, OPERATOR_A)
+        sale = post_sale(
+            client, operator, str(uuid.uuid4()), merchant_id=merchant, amount_cents=AMOUNT
+        ).json()
+        response = request_qr(client, operator, sale["id"], str(uuid.uuid4()))
+
+    assert response.status_code == HTTPStatus.ACCEPTED
+    attempt = conforms("POST /sales/{sale_id}/attempts", response)
+    same_shape_as_example("attempt-reconciling", attempt)
+    assert isinstance(attempt, dict)
+    assert (attempt["status"], attempt["next_action"]) == ("reconciling", "wait_for_verification")
+
+
+def test_an_exceeded_quota_answers_as_documented(migrated_database_url: str) -> None:
+    settings = settings_for(migrated_database_url).model_copy(update={"sale_creation_quota": 1})
+    with start_client(settings, migrated_database_url) as client:
+        merchant = ready_merchant(client, migrated_database_url, "Tienda Demo A", OPERATOR_A)
+        operator = bearer(client, OPERATOR_A)
+        accepted = post_sale(
+            client, operator, str(uuid.uuid4()), merchant_id=merchant, amount_cents=AMOUNT
+        )
+        refused = post_sale(
+            client, operator, str(uuid.uuid4()), merchant_id=merchant, amount_cents=AMOUNT
+        )
+
+    assert (accepted.status_code, refused.status_code) == (
+        HTTPStatus.CREATED,
+        HTTPStatus.TOO_MANY_REQUESTS,
+    )
+    body = conforms("POST /sales", refused)
+    same_shape_as_example("error-quota", body)
+    assert isinstance(body, dict)
+    assert refused.headers["Retry-After"] == str(body["retry_after_seconds"])
+
+
+def test_an_unexpected_error_answers_its_reference_as_documented(
+    migrated_database_url: str,
+) -> None:
+    with start_client(
+        settings_for(migrated_database_url), migrated_database_url, FailingProvider()
+    ) as client:
+        merchant = ready_merchant(client, migrated_database_url, "Tienda Demo A", OPERATOR_A)
+        operator = bearer(client, OPERATOR_A)
+        sale = post_sale(
+            client, operator, str(uuid.uuid4()), merchant_id=merchant, amount_cents=AMOUNT
+        ).json()
+        response = request_qr(client, operator, sale["id"], str(uuid.uuid4()))
+
+    assert response.status_code == HTTPStatus.INTERNAL_SERVER_ERROR
+    body = conforms("POST /sales/{sale_id}/attempts", response)
+    same_shape_as_example("error-internal", body)
+    assert body == {"detail": "Internal server error", "reference": response.headers[REQUEST_ID]}

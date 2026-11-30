@@ -4,17 +4,10 @@ from typing import Any
 
 from jsonschema import Draft202012Validator
 
-from tappy.main import create_app
-from tests.support import build_settings
-
 CONTRACT = Path(__file__).parents[2] / "contracts" / "api"
 OPENAPI_PATH = CONTRACT / "openapi.json"
 EXAMPLES = CONTRACT / "examples"
 JSON = "application/json"
-
-
-def application_contract() -> dict[str, Any]:
-    return create_app(build_settings()).openapi()
 
 
 def published_contract() -> dict[str, Any]:
