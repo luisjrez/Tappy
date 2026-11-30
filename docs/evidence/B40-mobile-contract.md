@@ -242,6 +242,7 @@ AC PASS / AC aplicables = 3/3 = **100 %**.
 
 - **Canales extra:** celular y enlace no forman parte del contrato verificado. Si el producto los compromete, se agregan ejemplos y un recorrido por canal (el enlace depende de #112 y #119).
 - **Helpers de prueba repetidos:** `payment_event`, `request_qr`, `PAID_AT` y `TRANSACTION` del test de contrato repiten helpers que ya estaban copiados en varios tests de ventas (`test_rehearsal`, `test_out_of_order`, `test_sale_history`…), cada uno con su firma. Unificarlos en `tests/sales/support.py` toca tests ajenos a B40; queda como limpieza aparte.
+- **Nits de la ronda 2:** calcular `documented(...)` antes de guardar el contrato en caché y copiar el `500` por operación. No cambian el contrato publicado.
 - **Formas del `422`:** se documentan las dos formas en lugar de unificarlas. Unificarlas cambiaría respuestas que ya fijan los tests existentes; si se decide, es un cambio de contrato con su propio ticket.
 
 ## Review Standards/Spec
@@ -249,4 +250,10 @@ AC PASS / AC aplicables = 3/3 = **100 %**.
 | Ronda | Revisión | Standards | Spec | Hallazgos |
 | --- | --- | --- | --- | --- |
 | 1 | `804f474` | REQUEST_CHANGES | REQUEST_CHANGES | Standards: ejemplos `429` y `202` sin comparar en vivo; deriva no comparada con el generador; `openapi()` sin `super()`; clave `HTTPValidationError` con título `InvalidRequest`; horas aceptaban `+00:00`; helpers repetidos (nota, fuera de alcance). Spec: acceso fuera del contrato y de TC03; `500` y `X-Request-ID` de B34 sin documentar. Corregidos en `5c2cdb1` + `cb8e21f` |
-| 2 | `cb8e21f` | pendiente | pendiente | — |
+| 2 | `cb8e21f` | APPROVE | APPROVE | Standards, nits no bloqueantes: `TappyApi.openapi()` guarda en caché el resultado de `super().openapi()` antes de `documented()`, y las operaciones comparten el mismo diccionario del `500` en memoria (el JSON generado no cambia). Spec, nota: `X-Request-ID` fuera del `500` solo se documenta en el README. Quedan como puntos abiertos |
+
+## Estado final
+
+- **Revisión aprobada:** `cb8e21f` (código), con la evidencia en `8cb0345` y siguientes. Standards y Spec: APPROVE en la ronda 2.
+- **Umbral:** 3/3 = 100 %. Mutaciones: 20 de 20 detectadas.
+- **Alcance:** contrato verificado para el canal QR y el acceso, sin pey real. Celular y enlace quedan fuera mientras el producto no los comprometa (#119, #112).

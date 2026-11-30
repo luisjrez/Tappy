@@ -7,8 +7,8 @@ modality = "comparison"
 evidence = "docs/evidence/B40-mobile-contract.md#b40-vc01--contrato-y-api"
 
 [review]
-standards = "PENDING"
-spec = "PENDING"
+standards = "APPROVED"
+spec = "APPROVED"
 pending_findings = 0
 
 [[criteria]]
