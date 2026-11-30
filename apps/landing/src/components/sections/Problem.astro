@@ -1,0 +1,187 @@
+<section id="problema" class="problem" aria-labelledby="problem-title">
+  <svg
+    class="contours"
+    viewBox="0 0 1440 727"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+  >
+    <g fill="none" stroke="currentColor" stroke-width="1.2">
+      <path d="M-80 95C190 120 130-110 280-80S430 20 350 100 225 265 120 420-20 530-40 500M-20 570C180 570 210 360 340 425S170 700 265 800M520-40C455 145 610 15 760 110S735 410 920 360 925 90 1070 145 1310 155 1290-45M1450 355C1300 430 1310 555 1210 490S1180 650 1080 700 1010 825 990 770M500 760C640 550 500 590 620 570S900 400 910 500 1040 625 1040 770M-20 170C115 180 175 100 205 15M1370-30C1340 160 1350 130 1450 155" />
+    </g>
+  </svg>
+  <div class="inner">
+    <div class="introduction">
+      <div>
+        <p class="eyebrow">El problema</p>
+        <h2 id="problem-title">
+          «¿Ya me pagó?» no debería ser una pregunta diaria.
+        </h2>
+      </div>
+      <p class="intro-copy">
+        Cobrar por transferencia puede significar revisar capturas de pantalla,
+        consultar la app del banco a cada rato y hacer cuentas al cierre del
+        día.
+      </p>
+    </div>
+    <ol class="problems">
+      <li>
+        <span class="number" aria-hidden="true">
+          01
+        </span>
+        <h3>Capturas que no comprueban nada</h3>
+        <p>
+          Una imagen en WhatsApp no garantiza que el dinero llegó. Necesitas
+          comprobar la recepción antes de entregar.
+        </p>
+      </li>
+      <li>
+        <span class="number" aria-hidden="true">
+          02
+        </span>
+        <h3>El banco abierto todo el día</h3>
+        <p>
+          Entre cliente y cliente revisas movimientos para ver si ya cayó la
+          transferencia.
+        </p>
+      </li>
+      <li>
+        <span class="number" aria-hidden="true">
+          03
+        </span>
+        <h3>Cuentas a mano al cerrar</h3>
+        <p>
+          ¿Cuánto recibiste hoy? ¿Y esta semana? La respuesta vive en una
+          libreta.
+        </p>
+      </li>
+    </ol>
+  </div>
+</section>
+<style>
+  .problem {
+    position: relative;
+    isolation: isolate;
+    background: var(--dark, #0e3328);
+    color: white;
+    padding: 110px 24px 112px;
+    overflow: hidden;
+  }
+  .contours {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    color: #78b49b;
+    opacity: 0.25;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .inner {
+    max-width: 1200px;
+    margin-inline: auto;
+  }
+  .introduction {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: end;
+  }
+  .eyebrow {
+    margin: 0 0 20px;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.13em;
+    color: var(--mint, #9ae6c0);
+  }
+  h2 {
+    margin: 0;
+    font-size: clamp(2rem, 3.5vw, 3.25rem);
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+    font-weight: 650;
+  }
+  .intro-copy {
+    margin: 0;
+    padding-bottom: 2px;
+    font-size: 1.1875rem;
+    line-height: 1.5;
+    color: #d9e7e0;
+  }
+  .problems {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 68px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    padding: 30px 38px 0;
+    border-left: 1px solid #476657;
+  }
+  li:first-child {
+    padding-left: 0;
+    border: 0;
+  }
+  li:last-child {
+    padding-right: 0;
+  }
+  .number {
+    display: block;
+    font-size: 3.5rem;
+    line-height: 1.2;
+    font-weight: 300;
+    letter-spacing: -0.05em;
+    margin-bottom: 18px;
+    color: #f4c86c;
+  }
+  li:nth-child(2) .number {
+    color: #ff9d8d;
+  }
+  li:nth-child(3) .number {
+    color: #9ae6c0;
+  }
+  h3 {
+    margin: 0 0 16px;
+    font-size: 1.375rem;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+  }
+  li p {
+    margin: 0;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: #d9e7e0;
+  }
+  @media (max-width: 768px) {
+    .problem {
+      padding: 64px 20px;
+    }
+    .introduction {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+    .problems {
+      grid-template-columns: 1fr;
+      margin-top: 36px;
+      gap: 28px;
+    }
+    li,
+    li:first-child,
+    li:last-child {
+      padding: 24px 0 0;
+      border: 0;
+      border-top: 1px solid #476657;
+    }
+    .number {
+      font-size: 2.5rem;
+      margin-bottom: 12px;
+    }
+  }
+  @media (max-width: 360px) {
+    .problem {
+      padding-inline: 16px;
+    }
+  }
+</style>
