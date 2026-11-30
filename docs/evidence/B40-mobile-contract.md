@@ -7,8 +7,8 @@ Ticket: [#48](https://github.com/luisjrez/Tappy/issues/48) · Historia: [H8 #8](
 ## Revisiones y escenario
 
 - **Trazabilidad:** B40-UC01–UC03, B40-AC01–AC03 y B40-VC01. Superficie: contrato HTTP/OpenAPI, ejemplos canónicos y respuestas del recorrido acceso → venta → QR → recuperación → pago → historial → resumen → comprobante.
-- **Modalidad:** comparación. El OpenAPI ya existía, generado por FastAPI pero sin publicar. La base es el OpenAPI de la app en B39 (`6009257`), publicado tal cual en el Red (`eb03c6e`). El resultado es `cb8e21f`.
-- **Base y revisiones:** rama B39 `6009257` ([PR #120](https://github.com/luisjrez/Tappy/pull/120)), stack #68. Candidato de la ronda 1: `eb03c6e` (Red, con el OpenAPI base publicado) + `804f474` (función). Ronda 2: `5c2cdb1` (Red) + `cb8e21f` (función).
+- **Modalidad:** comparación. El OpenAPI ya existía, generado por FastAPI pero sin publicar. La base es el OpenAPI de la app en B39 (`6009257`), publicado tal cual en el Red (`eb03c6e`). El resultado es `c6c9d0b`.
+- **Base y revisiones:** rama B39 `6009257` ([PR #120](https://github.com/luisjrez/Tappy/pull/120)), stack #68. Candidato de la ronda 1: `eb03c6e` (Red, con el OpenAPI base publicado) + `804f474` (función). Ronda 2: `5c2cdb1` (Red) + `cb8e21f` (función). Ronda 3, nits de la ronda 2: `ef1f792` (Red) + `c6c9d0b`.
 - **Entorno:** macOS, Postgres 18.6 aislado (Colima + Compose) y Python 3.14.8. Fecha: 2026-11-30 (UTC). Ejecutor: sesión local de desarrollo del autor del PR.
 
 ## Diseño
@@ -27,7 +27,7 @@ Ticket: [#48](https://github.com/luisjrez/Tappy/issues/48) · Historia: [H8 #8](
 
 | UC | AC | TC | Tests | Resultado |
 | --- | --- | --- | --- | --- |
-| B40-UC01 | B40-AC01 | B40-TC01 | `test_the_published_openapi_matches_the_application` (igual al generador); `test_every_error_answer_documents_its_json_body`; `test_every_authenticated_operation_documents_401`; `test_every_operation_documents_the_unexpected_error_and_its_reference`; `test_the_canonical_examples_cover_money_dates_states_and_errors` (los 18 ejemplos requeridos: sesión e identidad, centavos, fechas UTC con `Z`, estados `open`/`paid`/`pending`/`reconciling`, errores `401`/`404`/`409`/`422`×2/`429`/`500`); `test_each_canonical_example_conforms_to_the_published_contract` (esquema + horas UTC con `Z`); regresión QR del núcleo: `test_a_rehearsal_with_a_client_retry_a_restart_and_repeated_evidence_keeps_one_reception` (B35); regresión de acceso: `test_active_operator_logs_in_and_reads_own_identity`, `test_requests_without_valid_token_are_rejected`, `test_renewal_issues_working_tokens_and_retires_the_previous_pair`, `test_reused_refresh_token_fails_and_revokes_the_whole_session` (B05–B06); regresión del `500`: `test_an_unexpected_error_answers_a_reference_and_logs_it_without_sensitive_data` (B34) | PASS |
+| B40-UC01 | B40-AC01 | B40-TC01 | `test_the_published_openapi_matches_the_application` (igual al generador); `test_every_error_answer_documents_its_json_body`; `test_every_authenticated_operation_documents_401`; `test_every_operation_documents_the_unexpected_error_and_its_reference`; `test_a_contract_that_fails_to_be_documented_is_not_served_undocumented`; `test_the_canonical_examples_cover_money_dates_states_and_errors` (los 18 ejemplos requeridos: sesión e identidad, centavos, fechas UTC con `Z`, estados `open`/`paid`/`pending`/`reconciling`, errores `401`/`404`/`409`/`422`×2/`429`/`500`); `test_each_canonical_example_conforms_to_the_published_contract` (esquema + horas UTC con `Z`); regresión QR del núcleo: `test_a_rehearsal_with_a_client_retry_a_restart_and_repeated_evidence_keeps_one_reception` (B35); regresión de acceso: `test_active_operator_logs_in_and_reads_own_identity`, `test_requests_without_valid_token_are_rejected`, `test_renewal_issues_working_tokens_and_retires_the_previous_pair`, `test_reused_refresh_token_fails_and_revokes_the_whole_session` (B05–B06); regresión del `500`: `test_an_unexpected_error_answers_a_reference_and_logs_it_without_sensitive_data` (B34) | PASS |
 | B40-UC02 | B40-AC02 | B40-TC02 | `test_invalid_money_is_rejected_explicitly_without_creating_a_sale` (`10.5`, `"30000"`, `true`, `null` → `422` con lista; `0`, `-100`, máximo + 1 → `422` con mensaje; las dos formas conformes al contrato y 0 ventas); `test_an_unknown_payment_status_from_the_provider_never_marks_a_sale_paid` (`REFUNDED`, `paid`, `SETTLED`, `null` en la consulta QR → 0 evidencias, venta `open`); `test_an_unknown_provider_event_never_marks_a_sale_paid` (`codi.qr.payment_reversed` → `204`, evento `unmatched`, venta `open`) | PASS |
 | B40-UC03 | B40-AC03 | B40-TC03 | `test_a_client_recovers_its_sale_and_attempt_after_a_restart_with_the_same_keys`: venta y QR con sus claves, reinicio de la app, la misma clave devuelve la misma venta (`200`) y el mismo intento (`200`) con un solo `POST` a pey; misma clave con otro importe → `409`; pago → `paid`, historial, resumen y comprobante. Cada respuesta es conforme al contrato, tiene la forma de su ejemplo canónico y horas UTC. `test_access_answers_follow_the_published_contract`: login, renovación y `/auth/me` vivos conformes y con la forma de su ejemplo; credencial errónea → `401` con la forma de `error-unauthenticated`. `test_an_uncertain_attempt_answers_reconciling_as_documented` (timeout de pey → `202 reconciling`, `wait_for_verification`), `test_an_exceeded_quota_answers_as_documented` (`429` con `Retry-After` igual a `retry_after_seconds`) y `test_an_unexpected_error_answers_its_reference_as_documented` (`500` con `reference` igual a `X-Request-ID`). Celular y enlace no se exigen (no comprometidos) | PASS |
 
@@ -156,6 +156,19 @@ R8 ejemplo de identidad con campo de más: 1 failed, 39 passed in 8.79s
 
 M1–M8 y M1–M4 regeneradas, repetidas sobre `cb8e21f` tras pasar `TappyApi` a `super().openapi()`: las 12 se siguen detectando (M4 regenerada: 8 failed). En total, 20 de 20.
 
+**Ronda 3 (nits de la ronda 2).** Red sobre `ef1f792` (código de `cb8e21f`):
+
+```
+>       assert published_contract() == app.openapi()
+E       AssertionError: assert {'openapi': '...: 'bearer'}}}} == {'openapi': '...: 'bearer'}}}}
+FAILED tests/contract/test_mobile_contract.py::test_a_contract_that_fails_to_be_documented_is_not_served_undocumented
+1 failed, 40 deselected in 0.30s
+```
+
+- **Motivo:** `super().openapi()` guardaba el contrato en caché antes de `documented()`. Si este fallaba, la app servía después el contrato sin documentar.
+- **Green** (`c6c9d0b`): `TappyApi.openapi()` vacía la caché si `documented()` falla, y cada operación recibe su propio `500` (`unexpected_error()`); 47 passed en `tests/contract` y en los snapshots de API. `openapi.json` regenerado sin diferencias.
+- **Verificación aparte** (script local, no es un test): antes, `cached after failure: True` y `documented on retry: False`; después, `False`/`True` y `shared 500 objects: False`. Compartir el diccionario del `500` no cambia el JSON publicado, así que ningún test de contrato lo detecta: se dejó como refactor sin test propio.
+
 ## Aplicabilidad por superficie
 
 | Superficie | Aplica | Justificación |
@@ -242,7 +255,6 @@ AC PASS / AC aplicables = 3/3 = **100 %**.
 
 - **Canales extra:** celular y enlace no forman parte del contrato verificado. Si el producto los compromete, se agregan ejemplos y un recorrido por canal (el enlace depende de #112 y #119).
 - **Helpers de prueba repetidos:** `payment_event`, `request_qr`, `PAID_AT` y `TRANSACTION` del test de contrato repiten helpers que ya estaban copiados en varios tests de ventas (`test_rehearsal`, `test_out_of_order`, `test_sale_history`…), cada uno con su firma. Unificarlos en `tests/sales/support.py` toca tests ajenos a B40; queda como limpieza aparte.
-- **Nits de la ronda 2:** calcular `documented(...)` antes de guardar el contrato en caché y copiar el `500` por operación. No cambian el contrato publicado.
 - **Formas del `422`:** se documentan las dos formas en lugar de unificarlas. Unificarlas cambiaría respuestas que ya fijan los tests existentes; si se decide, es un cambio de contrato con su propio ticket.
 
 ## Review Standards/Spec
@@ -250,11 +262,5 @@ AC PASS / AC aplicables = 3/3 = **100 %**.
 | Ronda | Revisión | Standards | Spec | Hallazgos |
 | --- | --- | --- | --- | --- |
 | 1 | `804f474` | REQUEST_CHANGES | REQUEST_CHANGES | Standards: ejemplos `429` y `202` sin comparar en vivo; deriva no comparada con el generador; `openapi()` sin `super()`; clave `HTTPValidationError` con título `InvalidRequest`; horas aceptaban `+00:00`; helpers repetidos (nota, fuera de alcance). Spec: acceso fuera del contrato y de TC03; `500` y `X-Request-ID` de B34 sin documentar. Corregidos en `5c2cdb1` + `cb8e21f` |
-| 2 | `cb8e21f` | APPROVE | APPROVE | Standards, nits no bloqueantes: `TappyApi.openapi()` guarda en caché el resultado de `super().openapi()` antes de `documented()`, y las operaciones comparten el mismo diccionario del `500` en memoria (el JSON generado no cambia). Spec, nota: `X-Request-ID` fuera del `500` solo se documenta en el README. Quedan como puntos abiertos |
-
-## Estado final
-
-- **Revisión aprobada:** `cb8e21f` (código), con la evidencia en `8cb0345` y siguientes. Standards y Spec: APPROVE en la ronda 2.
-- **Umbral:** 3/3 = 100 %. Mutaciones: 20 de 20 detectadas.
-- **Gate final** sobre `44c44c0`: format, lint, types, hygiene, migrations, tests (817 passed), api y evidence en PASS; B40 APPROVED en `cb8e21f`.
-- **Alcance:** contrato verificado para el canal QR y el acceso, sin pey real. Celular y enlace quedan fuera mientras el producto no los comprometa (#119, #112).
+| 2 | `cb8e21f` | APPROVE | APPROVE | Standards, nits no bloqueantes: `TappyApi.openapi()` guarda en caché el resultado de `super().openapi()` antes de `documented()`, y las operaciones comparten el mismo diccionario del `500` en memoria (el JSON generado no cambia); aplicados en la ronda 3. Spec, nota: `X-Request-ID` fuera del `500` solo se documenta en el README |
+| 3 | `c6c9d0b` | pendiente | pendiente | — |

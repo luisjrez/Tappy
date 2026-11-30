@@ -1,5 +1,5 @@
 ticket = "B40"
-revision = "cb8e21f"
+revision = "c6c9d0b"
 
 [vc01]
 status = "PASS"
@@ -7,8 +7,8 @@ modality = "comparison"
 evidence = "docs/evidence/B40-mobile-contract.md#b40-vc01--contrato-y-api"
 
 [review]
-standards = "APPROVED"
-spec = "APPROVED"
+standards = "PENDING"
+spec = "PENDING"
 pending_findings = 0
 
 [[criteria]]
@@ -24,6 +24,7 @@ tests = [
     "tests/contract/test_mobile_contract.py::test_every_error_answer_documents_its_json_body",
     "tests/contract/test_mobile_contract.py::test_every_authenticated_operation_documents_401",
     "tests/contract/test_mobile_contract.py::test_every_operation_documents_the_unexpected_error_and_its_reference",
+    "tests/contract/test_mobile_contract.py::test_a_contract_that_fails_to_be_documented_is_not_served_undocumented",
     "tests/contract/test_mobile_contract.py::test_the_canonical_examples_cover_money_dates_states_and_errors",
     "tests/contract/test_mobile_contract.py::test_each_canonical_example_conforms_to_the_published_contract",
     "tests/sales/test_rehearsal.py::test_a_rehearsal_with_a_client_retry_a_restart_and_repeated_evidence_keeps_one_reception",
