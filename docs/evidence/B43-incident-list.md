@@ -7,7 +7,7 @@ Ticket: [#122](https://github.com/luisjrez/Tappy/issues/122) · Origen: recorrid
 ## Revisiones y escenario
 
 - **Trazabilidad:** B43-UC01–UC03, B43-AC01–AC03 y B43-VC01. Superficie: API HTTP (`GET /exceptions`, `exceptions[]` de `GET /sales/{id}`) y contrato OpenAPI.
-- **Modalidad:** comparación contra `main` `6922ad9` (B40 integrado). Candidato de la ronda 1: `7e983fe` (Red) + `344b361` (función).
+- **Modalidad:** comparación contra `main` `6922ad9` (B40 integrado). Candidato de la ronda 1: `7e983fe` (Red) + `344b361` (función) + `20cec0a` (test de B20 que fija el detalle de venta).
 - **Entorno:** macOS, Postgres 18.6 aislado (Colima + Compose) y Python 3.14.8. Fecha: 2026-12-01.
 
 ## Diseño
@@ -67,6 +67,10 @@ M5 lista abierta a operadores: 1 failed, 2 passed in 2.04s
 
 Las 5 se detectan.
 
+## Cambios en tests anteriores
+
+- `tests/sales/test_payment_exceptions.py::test_a_short_own_transfer_is_kept_and_opens_an_incident_without_covering_the_sale` (B20) compara `exceptions[]` completo; ahora espera también el `id`, tomado de la base. El gate de la ronda 1 lo detectó (`20cec0a`); el nombre del test no cambia y su manifiesto sigue vigente.
+
 ## Aplicabilidad por superficie
 
 | Superficie | Aplica | Justificación |
@@ -77,7 +81,28 @@ Las 5 se detectan.
 
 ## B43-VC01 — contrato y API
 
-**Antes** = `main` `6922ad9`; **después** = `344b361`. Datos sintéticos en una base desechable.
+**Antes** = `main` `6922ad9` (mismo escenario sobre el código de `main`); **después** = `344b361`. Datos sintéticos en bases desechables.
+
+**Antes:**
+
+```
+### Lista de incidencias (admin)
+GET /exceptions -> 404 {"detail": "Not Found"}
+### Detalle de venta: exceptions[]
+[
+  {
+    "reason": "amount_mismatch",
+    "expected_amount_cents": 30000,
+    "received_amount_cents": 25000,
+    "created_at": "2026-12-01T14:16:32.988280Z",
+    "resolved_at": null
+  }
+]
+### Operador GET /exceptions -> 404
+### Anónimo GET /exceptions -> 404
+```
+
+**Después:**
 
 ```
 ### Lista de incidencias (admin)
@@ -123,9 +148,11 @@ GET /exceptions -> 200
 ### OpenAPI: operaciones añadidas ['GET /exceptions'] eliminadas []
 ### OpenAPI: schemas añadidos ['IncidentListResponse', 'IncidentSummaryResponse'] eliminados []
 ### OpenAPI: ExceptionResponse cambia; campos antes ['created_at', 'expected_amount_cents', 'reason', 'received_amount_cents', 'resolved_at'] después ['created_at', 'expected_amount_cents', 'id', 'reason', 'received_amount_cents', 'resolved_at']; requeridos después ['id', 'reason', 'expected_amount_cents', 'received_amount_cents', 'created_at', 'resolved_at']
-### OpenAPI: operaciones existentes con cambios []
+### OpenAPI: operaciones existentes con cambios [] (directos)
 ```
 
+- **Operación existente afectada:** `GET /sales/{sale_id}` cambia a través de `ExceptionResponse`, que gana `id`; su definición de operación no cambia.
+- **Antes → después:** `GET /exceptions` pasa de `404` a `200` (admin), `403` (operador) y `401` (anónimo); `exceptions[]` pasa a incluir `id`.
 - **Efecto en clientes:** una operación nueva y un campo nuevo, siempre presente en la respuesta, dentro de `ExceptionResponse` (detalle de venta). Ninguna petición cambia y ningún campo desaparece, así que un cliente generado desde `main` sigue funcionando.
 
 ## Checks
@@ -138,7 +165,7 @@ AC PASS / AC aplicables = 3/3 = **100 %**.
 
 ## Puntos abiertos
 
-- Paginación de `GET /exceptions` si el número de incidencias abiertas crece.
+- Paginación de `GET /exceptions` y de la lista del panel: [#125](https://github.com/luisjrez/Tappy/issues/125).
 
 ## Review Standards/Spec
 
