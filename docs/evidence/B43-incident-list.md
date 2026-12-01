@@ -177,4 +177,10 @@ AC PASS / AC aplicables = 3/3 = **100 %**.
 | Ronda | Revisión | Standards | Spec | Hallazgos |
 | --- | --- | --- | --- | --- |
 | 1 | `344b361` → `dd8eb13` | APPROVE (en `dd8eb13`) con nits | REQUEST_CHANGES | Spec: VC01 sin el antes de `main` y checks sin registrar (corregidos en `dd8eb13`); paginación → #125. Standards: `is not None`, test que comparaba un literal consigo mismo, campos repetidos entre resúmenes y detalle, eventos de test construidos a mano (aplicados en la ronda 2) |
-| 2 | `dd6e567` | pendiente | pendiente | — |
+| 2 | `dd6e567` | APPROVE | APPROVE | Sin hallazgos nuevos. Spec pide registrar el gate final sobre `dd6e567` (abajo) |
+
+## Estado final
+
+- **Revisión aprobada:** `dd6e567` (código). Standards y Spec: APPROVE en la ronda 2, sin hallazgos abiertos.
+- **Umbral:** 3/3 = 100 %. Mutaciones: 5 de 5 detectadas.
+- **Seguimiento:** paginación en #125.
