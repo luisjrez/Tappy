@@ -1,4 +1,3 @@
-import json
 from collections.abc import Iterator
 from http import HTTPStatus
 
@@ -7,8 +6,8 @@ from fastapi.testclient import TestClient
 
 from tests.payments.pey_support import FakePey
 from tests.payments.webhook_support import Delivery, deliver, settings_for
-from tests.sales.incident_support import PRICE, SHORT, short_payment
-from tests.sales.support import ADMIN, OPERATOR_A, RECEIVER_A, bearer, start_client
+from tests.sales.incident_support import PRICE, SHORT, incident_event, short_payment
+from tests.sales.support import ADMIN, OPERATOR_A, bearer, start_client
 from tests.support import execute, scalar
 
 
@@ -20,15 +19,8 @@ def client(migrated_database_url: str) -> Iterator[TestClient]:
 
 
 def orphan_payment(client: TestClient) -> None:
-    event = {
-        "type": "codi.qr.payment_received",
-        "amount": 100.0,
-        "bankAccountId": RECEIVER_A["provider_account_id"],
-        "codiQrId": "UNKNOWN-QR",
-        "datePaid": 1795000000,
-        "transactionId": "TX-ORPHAN",
-    }
-    deliver(client, json.dumps(event).encode(), Delivery(message_id="msg_orphan"))
+    event = incident_event(amount=100.0, codiQrId="UNKNOWN-QR", transactionId="TX-ORPHAN")
+    deliver(client, event, Delivery(message_id="msg_orphan"))
 
 
 def resolved_incident(database_url: str) -> None:
@@ -49,10 +41,6 @@ def test_an_admin_lists_the_open_incidents_in_opening_order(
         migrated_database_url,
         "SELECT id FROM payment_exceptions WHERE reason = 'unassociated' AND resolved_at IS NULL",
     )
-    event_id = scalar(
-        migrated_database_url,
-        "SELECT provider_event_id FROM webhook_events WHERE provider_event_id = 'msg_orphan'",
-    )
 
     response = client.get("/exceptions", headers=bearer(client, ADMIN))
 
@@ -71,7 +59,7 @@ def test_an_admin_lists_the_open_incidents_in_opening_order(
     assert (items[1]["reason"], items[1]["sale_id"], items[1]["event_id"]) == (
         "unassociated",
         None,
-        event_id,
+        "msg_orphan",
     )
 
 

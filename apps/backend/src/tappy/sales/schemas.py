@@ -266,18 +266,8 @@ class IncidentListResponse(BaseModel):
     items: list[IncidentSummaryResponse]
 
 
-class ExceptionDetailResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: str
-    reason: ExceptionReason
-    sale_id: str | None
-    sale_reference: str | None
-    event_id: str | None
+class ExceptionDetailResponse(IncidentSummaryResponse):
     provider_transaction_id: str | None
-    expected_amount_cents: int | None
-    received_amount_cents: int | None
-    created_at: datetime
     resolved_at: datetime | None
     notes: list[NoteResponse]
     reconciliation: ReviewJobResponse | None

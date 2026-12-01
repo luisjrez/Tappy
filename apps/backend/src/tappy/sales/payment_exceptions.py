@@ -32,7 +32,7 @@ def open_exceptions(db: Session) -> list[OpenException]:
         OpenException(
             str(exception.id),
             exception.reason,
-            str(exception.sale_id) if exception.sale_id else None,
+            str(exception.sale_id) if exception.sale_id is not None else None,
             reference,
             event_id,
             exception.expected_amount_cents,

@@ -3190,17 +3190,6 @@
             ],
             "title": "Event Id"
           },
-          "provider_transaction_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Provider Transaction Id"
-          },
           "expected_amount_cents": {
             "anyOf": [
               {
@@ -3227,6 +3216,17 @@
             "type": "string",
             "format": "date-time",
             "title": "Created At"
+          },
+          "provider_transaction_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Transaction Id"
           },
           "resolved_at": {
             "anyOf": [
@@ -3265,10 +3265,10 @@
           "sale_id",
           "sale_reference",
           "event_id",
-          "provider_transaction_id",
           "expected_amount_cents",
           "received_amount_cents",
           "created_at",
+          "provider_transaction_id",
           "resolved_at",
           "notes",
           "reconciliation"
