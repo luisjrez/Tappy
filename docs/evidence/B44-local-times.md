@@ -7,22 +7,23 @@ Ticket: [#123](https://github.com/luisjrez/Tappy/issues/123) · Origen: recorrid
 ## Revisiones y escenario
 
 - **Trazabilidad:** B44-UC01–UC03, B44-AC01–AC03 y B44-VC01. Superficie: back office (`/admin/sales`, `/admin/sales/{id}`, `/admin/exceptions`, `/admin/exceptions/{id}`).
-- **Modalidad:** comparación contra `main` `6922ad9`. Apilado sobre B43 (`t3/b43-incident-list`). Candidato de la ronda 1: `488e81b` (Red) + `a96784e` (función).
+- **Modalidad:** comparación contra `main` `6922ad9`. Apilado sobre B43 (`t3/b43-incident-list`). Candidato de la ronda 1: `488e81b` (Red) + `a96784e` (función). Ronda 2: `43f43fa` (correcciones de la review).
 - **Entorno:** macOS, Postgres 18.6 aislado (Colima + Compose), Python 3.14.8 y el navegador de T3 para las capturas. Fecha: 2026-12-01.
 
 ## Diseño
 
-- Un filtro Jinja `local_time` en el entorno de plantillas del panel (`tappy.backoffice.admin`) convierte cada fecha a `TAPPY_TIMEZONE` y la muestra como `2026-12-01 08:33:11 CST`, con la zona indicada.
+- Un filtro Jinja `local_time` en el entorno de plantillas del panel (`tappy.backoffice.admin`) convierte cada fecha a `TAPPY_TIMEZONE` y la muestra como `2026-12-01 08:33:11 CST (-0600)`: la abreviatura y el desfase UTC, para que ninguna abreviatura ambigua (por ejemplo la `CST` de EE. UU.) confunda al soporte.
 - Todas las plantillas del panel lo usan: ninguna llama ya a `isoformat()`. Una fecha ausente conserva su texto (`—`, `open`, «not given (dated by reception)»).
-- `tests/backoffice/panel_support.py` concentra `sign_in` y `csrf` para los tests nuevos. Los tests de panel anteriores mantienen su copia: unificarlos toca archivos ajenos a B44 (punto abierto).
+- `tests/backoffice/panel_support.py` concentra `csrf` y `sign_in` (con correo y contraseña opcionales); los tests de incidencias y de operadores del panel lo usan y pierden sus copias. Los demás tests de panel conservan las suyas (punto abierto).
+- El README del backend documenta que el panel muestra hora local con zona y desfase, mientras la API y los logs siguen en UTC.
 
 ## Trazabilidad UC → AC → TC
 
 | UC | AC | TC | Tests | Resultado |
 | --- | --- | --- | --- | --- |
-| B44-UC01 | B44-AC01 | B44-TC01 | `test_sales_and_their_detail_show_local_times`: reloj fijo a las 05:30 UTC del 30-nov; lista y detalle muestran creación 23:30, vencimiento 23:36 y pago 23:31 del 29-nov en CST, sin fechas ISO | PASS |
+| B44-UC01 | B44-AC01 | B44-TC01 | `test_sales_and_their_detail_show_local_times`: reloj fijo a las 05:30 UTC del 30-nov; lista y detalle muestran creación 23:30, vencimiento 23:36 y pago 23:31 del 29-nov en CST (-0600), sin fechas ISO | PASS |
 | B44-UC02 | B44-AC02 | B44-TC02 | `test_incidents_and_their_notes_show_local_times`: lista e incidencia muestran apertura y nota en CST, sin fechas ISO | PASS |
-| B44-UC03 | B44-AC03 | B44-TC03 | `test_the_configured_zone_sets_the_day_and_a_missing_bank_time_keeps_its_notice`: con `Europe/Madrid` la misma hora es 06:30 CET del 30-nov, nada en CST, y una transferencia sin `datePaid` conserva «not given (dated by reception)» | PASS |
+| B44-UC03 | B44-AC03 | B44-TC03 | Zona por defecto: `test_sales_and_their_detail_show_local_times` (05:30 UTC del 30-nov se muestra como 23:30 CST del 29-nov, el día local anterior). Otra zona: `test_the_configured_zone_sets_the_day_and_a_missing_bank_time_keeps_its_notice`: con `Europe/Madrid` la misma hora es 06:30 CET (+0100) del 30-nov, nada en CST, y una transferencia sin `datePaid` conserva «not given (dated by reception)» | PASS |
 
 ## TDD
 
@@ -40,7 +41,7 @@ FAILED tests/backoffice/test_local_times.py::test_the_configured_zone_sets_the_d
 
 - Antes del commit Red, un script confirmó que el test veía el panel con fechas ISO UTC y no la página de login. También corrigió una expectativa: con la configuración de tests el QR vence a los 360 s (23:36), no a los 900 s.
 
-**Green** (`a96784e`): 3 passed en `test_local_times.py`; 57 passed en `tests/backoffice`.
+**Green** (`a96784e`): 3 passed en `test_local_times.py`; 57 passed en `tests/backoffice`. Ronda 2 (`43f43fa`): 57 passed.
 
 **Mutaciones** sobre `a96784e`, con `tests/backoffice/test_local_times.py`:
 
@@ -65,7 +66,7 @@ M7 pago en ISO: 1 failed, 2 passed in 2.36s
     test_sales_and_their_detail_show_local_times
 ```
 
-Las 7 se detectan.
+Las 8 se detectan (la ronda 2 agrega M8, sin desfase UTC).
 
 ## Aplicabilidad por superficie
 
@@ -77,7 +78,7 @@ Las 7 se detectan.
 
 ## B44-VC01 — antes y después del panel
 
-Mismos datos sintéticos (recorrido de la API de 79 pasos sobre una base `tappy_demo` desechable), mismo navegador y viewport de 1280×800. **Antes** = servidor con el código de `main`; **después** = servidor con `a96784e`.
+Mismos datos sintéticos (recorrido de la API de 79 pasos sobre una base `tappy_demo` desechable) y viewport de 1280×800. **Antes** = servidor con el código de `main` (navegador de T3); **después** = servidor con `43f43fa` (Chrome, capturas a 2×).
 
 | Vista | Antes (`main`) | Después |
 | --- | --- | --- |
@@ -87,13 +88,17 @@ Mismos datos sintéticos (recorrido de la API de 79 pasos sobre una base `tappy_
 
 | Diferencia | Esperado | Observado | Clasificación |
 | --- | --- | --- | --- |
-| Fechas de ventas, intentos, transferencias e incidencias | Hora local con zona | `2026-12-01T14:33:11.27…+00:00` → `2026-12-01 08:33:11 CST` | Ajuste esperado |
-| Anchos de columna | Columnas de fecha más angostas | En el detalle, las fechas de intentos y transferencias ya no se parten en dos líneas | Ajuste esperado |
+| Fechas de ventas, intentos, transferencias e incidencias | Hora local con zona y desfase | `2026-12-01T14:33:11.27…+00:00` → `2026-12-01 08:33:11 CST (-0600)` | Ajuste esperado |
+| Anchos de columna | Fechas legibles sin recortar | En el detalle, las fechas de intentos y transferencias siguen ocupando dos líneas, ahora por el desfase; nada se recorta | Ajuste esperado |
+| Estado del intento de la venta en revisión | Sin relación con B44 | `pending` antes, `expired` después: entre las capturas pasaron más de 15 minutos y abrir el detalle aplica el vencimiento del lado del servidor | Estado distinto por el tiempo, no regresión |
 | Importes, estados, referencias y cuentas enmascaradas | Sin cambios | Iguales | Sin regresión |
 
 ## Checks
 
-Pendiente del gate de la ronda 1.
+`uv run python -m quality.check` con `.env` exportado:
+
+- **Ronda 1, `04c8dc8`** (código `a96784e` + evidencia de B43 integrada): format, lint, types, hygiene, migrations, tests (824 passed) y api en PASS; evidence bloqueado solo por la review `PENDING`.
+- **Ronda 2:** pendiente del gate final.
 
 ## Umbral
 
@@ -101,10 +106,12 @@ AC PASS / AC aplicables = 3/3 = **100 %**.
 
 ## Puntos abiertos
 
-- Los tests de panel anteriores repiten `sign_in`/`csrf`; pueden pasar a `panel_support.py` en una limpieza aparte.
+- Los tests de ventas, comercios, acceso y recuperación del panel todavía repiten `CSRF_FIELD`/`sign_in`; pueden pasar a `panel_support.py` en una limpieza aparte.
+- La nota de Standards de construir el evento de pago con `incident_event` no se aplicó: el TC03 necesita un evento sin `datePaid`, y `incident_event` siempre lo incluye (un `datePaid: null` sería evidencia incompleta, otro caso).
 
 ## Review Standards/Spec
 
 | Ronda | Revisión | Standards | Spec | Hallazgos |
 | --- | --- | --- | --- | --- |
-| 1 | `a96784e` | pendiente | pendiente | — |
+| 1 | `a96784e` | REQUEST_CHANGES | REQUEST_CHANGES | Standards: README sin la hora local del panel; copias de `csrf`/`sign_in` en los tests de incidencias y operadores; notas: desfase UTC, expiración con nombre, helper de evento. Spec: TC03 sin citar el caso de la zona por defecto; checks sin registrar. Corregidos en `43f43fa` salvo el helper de evento (justificado) |
+| 2 | `43f43fa` | pendiente | pendiente | — |

@@ -7,8 +7,8 @@ modality = "comparison"
 evidence = "docs/evidence/B43-incident-list.md#b43-vc01--contrato-y-api"
 
 [review]
-standards = "PENDING"
-spec = "PENDING"
+standards = "APPROVED"
+spec = "APPROVED"
 pending_findings = 0
 
 [[criteria]]

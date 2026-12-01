@@ -162,7 +162,7 @@ GET /exceptions -> 200
 
 - **Ronda 1, `db77389`:** 819 passed, 1 failed y 1 error. El fallo era real: el test de B20 que compara `exceptions[]` completo (corregido en `20cec0a`). El error fue el arranque intermitente de Compose en `test_local_data_survives_database_recreation_and_stays_out_of_test_server`, que pasó al repetirlo solo.
 - **Ronda 1, `dd8eb13`:** format, lint, types, hygiene, migrations, tests (821 passed) y api en PASS; evidence bloqueado solo por la review `PENDING`.
-- **Ronda 2:** pendiente del gate final.
+- **Final, sobre `8b336ad` (código `dd6e567`):** format, lint, types, hygiene, migrations, tests (821 passed), api y evidence en PASS; B43 APPROVED en `dd6e567`.
 
 ## Umbral
 
@@ -177,4 +177,11 @@ AC PASS / AC aplicables = 3/3 = **100 %**.
 | Ronda | Revisión | Standards | Spec | Hallazgos |
 | --- | --- | --- | --- | --- |
 | 1 | `344b361` → `dd8eb13` | APPROVE (en `dd8eb13`) con nits | REQUEST_CHANGES | Spec: VC01 sin el antes de `main` y checks sin registrar (corregidos en `dd8eb13`); paginación → #125. Standards: `is not None`, test que comparaba un literal consigo mismo, campos repetidos entre resúmenes y detalle, eventos de test construidos a mano (aplicados en la ronda 2) |
-| 2 | `dd6e567` | pendiente | pendiente | — |
+| 2 | `dd6e567` | APPROVE | APPROVE | Sin hallazgos nuevos. Spec pide registrar el gate final sobre `dd6e567` (abajo) |
+
+## Estado final
+
+- **Revisión aprobada:** `dd6e567` (código). Standards y Spec: APPROVE en la ronda 2, sin hallazgos abiertos.
+- **Umbral:** 3/3 = 100 %. Mutaciones: 5 de 5 detectadas.
+- **Gate final:** los 8 pasos en PASS (821 tests).
+- **Seguimiento:** paginación en #125.

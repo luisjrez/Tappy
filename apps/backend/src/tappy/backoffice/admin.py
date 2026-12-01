@@ -25,7 +25,7 @@ from tappy.platform.database import Database
 PANEL_COOKIE = "tappy_admin_session"
 ADMIN_BASE_URL = "/admin"
 TEMPLATES_DIR = Path(__file__).parent / "templates"
-LOCAL_TIME = "%Y-%m-%d %H:%M:%S %Z"
+LOCAL_TIME = "%Y-%m-%d %H:%M:%S %Z (%z)"
 
 
 def local_time(value: datetime, zone: ZoneInfo) -> str:

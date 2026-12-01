@@ -1,5 +1,5 @@
 ticket = "B44"
-revision = "a96784e"
+revision = "43f43fa"
 
 [vc01]
 status = "PASS"
@@ -44,5 +44,6 @@ mandatory = true
 id = "B44-TC03"
 mode = "automated"
 tests = [
+    "tests/backoffice/test_local_times.py::test_sales_and_their_detail_show_local_times",
     "tests/backoffice/test_local_times.py::test_the_configured_zone_sets_the_day_and_a_missing_bank_time_keeps_its_notice",
 ]
