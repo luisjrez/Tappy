@@ -1,0 +1,66 @@
+ticket = "B40"
+revision = "c6c9d0b"
+
+[vc01]
+status = "PASS"
+modality = "comparison"
+evidence = "docs/evidence/B40-mobile-contract.md#b40-vc01--contrato-y-api"
+
+[review]
+standards = "APPROVED"
+spec = "APPROVED"
+pending_findings = 0
+
+[[criteria]]
+id = "B40-AC01"
+use_cases = ["B40-UC01"]
+mandatory = true
+
+[[criteria.cases]]
+id = "B40-TC01"
+mode = "automated"
+tests = [
+    "tests/contract/test_mobile_contract.py::test_the_published_openapi_matches_the_application",
+    "tests/contract/test_mobile_contract.py::test_every_error_answer_documents_its_json_body",
+    "tests/contract/test_mobile_contract.py::test_every_authenticated_operation_documents_401",
+    "tests/contract/test_mobile_contract.py::test_every_operation_documents_the_unexpected_error_and_its_reference",
+    "tests/contract/test_mobile_contract.py::test_a_contract_that_fails_to_be_documented_is_not_served_undocumented",
+    "tests/contract/test_mobile_contract.py::test_the_canonical_examples_cover_money_dates_states_and_errors",
+    "tests/contract/test_mobile_contract.py::test_each_canonical_example_conforms_to_the_published_contract",
+    "tests/sales/test_rehearsal.py::test_a_rehearsal_with_a_client_retry_a_restart_and_repeated_evidence_keeps_one_reception",
+    "tests/identity/test_login.py::test_active_operator_logs_in_and_reads_own_identity",
+    "tests/identity/test_login.py::test_requests_without_valid_token_are_rejected",
+    "tests/identity/test_session_lifecycle.py::test_renewal_issues_working_tokens_and_retires_the_previous_pair",
+    "tests/identity/test_session_lifecycle.py::test_reused_refresh_token_fails_and_revokes_the_whole_session",
+    "tests/test_diagnostics.py::test_an_unexpected_error_answers_a_reference_and_logs_it_without_sensitive_data",
+]
+
+[[criteria]]
+id = "B40-AC02"
+use_cases = ["B40-UC02"]
+mandatory = true
+
+[[criteria.cases]]
+id = "B40-TC02"
+mode = "automated"
+tests = [
+    "tests/contract/test_mobile_contract.py::test_invalid_money_is_rejected_explicitly_without_creating_a_sale",
+    "tests/contract/test_mobile_contract.py::test_an_unknown_payment_status_from_the_provider_never_marks_a_sale_paid",
+    "tests/contract/test_mobile_contract.py::test_an_unknown_provider_event_never_marks_a_sale_paid",
+]
+
+[[criteria]]
+id = "B40-AC03"
+use_cases = ["B40-UC03"]
+mandatory = true
+
+[[criteria.cases]]
+id = "B40-TC03"
+mode = "automated"
+tests = [
+    "tests/contract/test_mobile_contract.py::test_a_client_recovers_its_sale_and_attempt_after_a_restart_with_the_same_keys",
+    "tests/contract/test_mobile_contract.py::test_access_answers_follow_the_published_contract",
+    "tests/contract/test_mobile_contract.py::test_an_uncertain_attempt_answers_reconciling_as_documented",
+    "tests/contract/test_mobile_contract.py::test_an_exceeded_quota_answers_as_documented",
+    "tests/contract/test_mobile_contract.py::test_an_unexpected_error_answers_its_reference_as_documented",
+]

@@ -1,0 +1,8 @@
+{
+  "operation": "POST /sales",
+  "status": 429,
+  "body": {
+    "detail": "Quota exceeded; try again in 16 seconds",
+    "retry_after_seconds": 16
+  }
+}

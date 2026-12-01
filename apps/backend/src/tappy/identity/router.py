@@ -1,13 +1,18 @@
 from http import HTTPStatus
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.security import HTTPAuthorizationCredentials
 
-from tappy.identity.dependencies import CurrentIdentity, bearer, unauthorized
+from tappy.identity.dependencies import CurrentIdentity, RecoveryDependency, bearer, unauthorized
+from tappy.identity.errors import InvalidResetLinkError, PasswordPolicyError
+from tappy.identity.recovery import RECOVERY_ACCEPTED, RecoverySubmission
 from tappy.identity.schemas import (
+    AcceptedResponse,
     IdentityResponse,
     LoginRequest,
+    PasswordResetConfirmation,
+    PasswordResetRequestBody,
     RefreshRequest,
     SessionResponse,
 )
@@ -22,12 +27,14 @@ from tappy.identity.sessions import (
     log_out,
     renew_session,
 )
+from tappy.platform.contract import AUTHENTICATED, failure
 from tappy.platform.dependencies import (
     ClockDependency,
     DatabaseDependency,
     SessionDependency,
     SettingsDependency,
 )
+from tappy.platform.requests import client_origin
 
 router = APIRouter(prefix="/auth", tags=["identity"])
 
@@ -43,7 +50,7 @@ def session_response(issued: IssuedSession) -> SessionResponse:
 
 @router.post(
     "/login",
-    responses={HTTPStatus.UNAUTHORIZED: {"description": "Invalid email or password"}},
+    responses={HTTPStatus.UNAUTHORIZED: failure("Invalid email or password")},
 )
 def login(
     payload: LoginRequest,
@@ -62,7 +69,7 @@ def login(
 
 @router.post(
     "/refresh",
-    responses={HTTPStatus.UNAUTHORIZED: {"description": "Invalid refresh token"}},
+    responses={HTTPStatus.UNAUTHORIZED: failure("Invalid refresh token")},
 )
 def refresh(
     payload: RefreshRequest,
@@ -78,7 +85,7 @@ def refresh(
     return session_response(issued)
 
 
-@router.post("/logout", status_code=HTTPStatus.NO_CONTENT)
+@router.post("/logout", status_code=HTTPStatus.NO_CONTENT, responses=AUTHENTICATED)
 def logout(
     db: SessionDependency,
     clock: ClockDependency,
@@ -93,6 +100,43 @@ def logout(
     return Response(status_code=HTTPStatus.NO_CONTENT)
 
 
-@router.get("/me", responses={HTTPStatus.UNAUTHORIZED: {"description": "Not authenticated"}})
+@router.post("/password-reset/request", status_code=HTTPStatus.ACCEPTED)
+def request_reset(
+    payload: PasswordResetRequestBody,
+    request: Request,
+    db: SessionDependency,
+    clock: ClockDependency,
+    recovery: RecoveryDependency,
+) -> AcceptedResponse:
+    recovery.submit(db, RecoverySubmission(payload.email, client_origin(request)), clock.now())
+    return AcceptedResponse(detail=RECOVERY_ACCEPTED)
+
+
+@router.post(
+    "/password-reset/confirm",
+    status_code=HTTPStatus.NO_CONTENT,
+    responses={
+        HTTPStatus.BAD_REQUEST: failure("Invalid or expired link"),
+        HTTPStatus.UNPROCESSABLE_CONTENT: {"description": "Password policy not met"},
+    },
+)
+def confirm_reset(
+    payload: PasswordResetConfirmation,
+    db: SessionDependency,
+    clock: ClockDependency,
+    recovery: RecoveryDependency,
+) -> Response:
+    try:
+        recovery.confirm(db, payload.token, payload.new_password, clock.now())
+    except InvalidResetLinkError as error:
+        raise HTTPException(status_code=HTTPStatus.BAD_REQUEST, detail=str(error)) from None
+    except PasswordPolicyError as error:
+        raise HTTPException(
+            status_code=HTTPStatus.UNPROCESSABLE_CONTENT, detail=str(error)
+        ) from None
+    return Response(status_code=HTTPStatus.NO_CONTENT)
+
+
+@router.get("/me", responses=AUTHENTICATED)
 def read_me(identity: CurrentIdentity) -> IdentityResponse:
     return IdentityResponse.model_validate(identity)

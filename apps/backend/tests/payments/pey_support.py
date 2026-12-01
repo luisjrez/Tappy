@@ -15,6 +15,8 @@ QUERY_FIXTURE: dict[str, Any] = json.loads((FIXTURES / "codi-qr-transactions.jso
 API_KEY = "test-pey-secret-0123456789abcdef"
 BASE_URL = "https://pey.test"
 CREATED: dict[str, Any] = FIXTURE["responses"]["201"]["default"]
+PUSH_FIXTURE: dict[str, Any] = json.loads((FIXTURES / "codi-pn.json").read_text())
+PUSH_CREATED: dict[str, Any] = PUSH_FIXTURE["responses"]["200"]["default"]
 
 
 def response(status: int, body: object) -> httpx2.Response:
@@ -29,7 +31,7 @@ class FakePey:
         status: int = 201,
         body: object = None,
         error: Exception | None = None,
-        pages: Sequence[tuple[int, object] | httpx2.Response] = (),
+        pages: Sequence[tuple[int, object] | httpx2.Response | Exception] = (),
         expiration_seconds: int = 360,
     ):
         self.status = status
@@ -45,6 +47,8 @@ class FakePey:
             raise self.error
         if request.method == "GET":
             page = self.pages.pop(0)
+            if isinstance(page, Exception):
+                raise page
             return page if isinstance(page, httpx2.Response) else response(*page)
         return response(self.status, self.body)
 

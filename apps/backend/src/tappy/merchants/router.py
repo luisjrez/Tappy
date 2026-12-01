@@ -33,12 +33,13 @@ from tappy.merchants.service import (
     list_merchants,
     read_merchant,
 )
+from tappy.platform.contract import ADMINISTRATOR, AUTHENTICATED, failure
 from tappy.platform.dependencies import ClockDependency, SessionDependency
 
-router = APIRouter(prefix="/merchants", tags=["merchants"])
+router = APIRouter(prefix="/merchants", tags=["merchants"], responses=AUTHENTICATED)
 ADMIN_ONLY = [Depends(current_admin)]
 NOT_FOUND: dict[int | str, dict[str, object]] = {
-    HTTPStatus.NOT_FOUND: {"description": "Merchant not found or not accessible"}
+    HTTPStatus.NOT_FOUND: failure("Merchant not found or not accessible")
 }
 
 
@@ -65,7 +66,7 @@ def read_one(
         raise not_found() from None
 
 
-@router.post("", status_code=HTTPStatus.CREATED, dependencies=ADMIN_ONLY)
+@router.post("", status_code=HTTPStatus.CREATED, dependencies=ADMIN_ONLY, responses=ADMINISTRATOR)
 def create(
     payload: MerchantCreateRequest, db: SessionDependency, clock: ClockDependency
 ) -> MerchantResponse:
@@ -79,7 +80,11 @@ def create(
     "/{merchant_id}/members",
     status_code=HTTPStatus.CREATED,
     dependencies=ADMIN_ONLY,
-    responses={**NOT_FOUND, HTTPStatus.OK: {"description": "Membership already existed"}},
+    responses={
+        **ADMINISTRATOR,
+        **NOT_FOUND,
+        HTTPStatus.OK: {"description": "Membership already existed"},
+    },
 )
 def assign(
     merchant_id: uuid.UUID,
@@ -99,7 +104,9 @@ def assign(
     return MerchantResponse.model_validate(result.merchant)
 
 
-@router.put("/{merchant_id}/receiver", dependencies=ADMIN_ONLY, responses=NOT_FOUND)
+@router.put(
+    "/{merchant_id}/receiver", dependencies=ADMIN_ONLY, responses={**ADMINISTRATOR, **NOT_FOUND}
+)
 def configure(
     merchant_id: uuid.UUID,
     payload: ReceiverRequest,
@@ -137,7 +144,7 @@ def read_receiver_of(
 
 @router.post(
     "/{merchant_id}/issuance-check",
-    responses={**NOT_FOUND, HTTPStatus.CONFLICT: {"description": "New charges are blocked"}},
+    responses={**NOT_FOUND, HTTPStatus.CONFLICT: failure("New charges are blocked")},
 )
 def check_issuance(
     merchant_id: uuid.UUID,

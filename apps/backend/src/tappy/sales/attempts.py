@@ -12,7 +12,11 @@ from tappy.identity.provisioning import IdentitySummary
 from tappy.merchants.models import ReceivingAccount
 from tappy.merchants.receivers import held_issuing_receiver
 from tappy.payments.provider import (
+    IssuedLink,
+    IssuedPhoneRequest,
     IssuedQr,
+    LinkOrder,
+    PhoneOrder,
     ProviderName,
     ProviderRejectedError,
     ProviderUnavailableError,
@@ -26,6 +30,7 @@ from tappy.platform.persistence import is_unique_violation
 from tappy.platform.quotas import QuotaOperation, QuotaPolicy, merchant_scope, reserve_quota
 from tappy.sales.errors import (
     ActiveAttemptError,
+    LinkReceiverError,
     ReceiverChangedError,
     SaleNotOpenError,
     UnverifiedAttemptError,
@@ -55,6 +60,10 @@ from tappy.sales.service import AttemptView, accessible_sale, describe_attempt, 
 from tappy.sales.transitions import move
 
 logger = logging.getLogger(__name__)
+Issued = IssuedQr | IssuedPhoneRequest | IssuedLink
+Order = QrOrder | PhoneOrder | LinkOrder
+LINK_SUCCESS_PATH = "/payment-links/success"
+LINK_BACK_PATH = "/payment-links/back"
 
 
 @dataclass(frozen=True)
@@ -64,6 +73,10 @@ class AttemptRequest:
     method: AttemptMethod
     idempotency_key: str
     quota: QuotaPolicy
+    phone_number: str | None = None
+    phone_fingerprint: str | None = None
+    link_account: str | None = None
+    link_return_base: str | None = None
 
 
 class AttemptOutcome(StrEnum):
@@ -91,6 +104,8 @@ class OpenReconciliation:
 
 def reservation_claim(request: AttemptRequest, sale: Sale) -> IdempotencyClaim:
     content = {"sale_id": str(sale.id), "method": request.method.value}
+    if request.phone_fingerprint is not None:
+        content["phone"] = request.phone_fingerprint
     return IdempotencyClaim(
         uuid.UUID(request.actor.reference),
         IdempotentOperation.CREATE_ATTEMPT,
@@ -147,6 +162,11 @@ def reserve_attempt(
     held = held_open_sale(db, sale.id)
     receiver = held_issuing_receiver(db, held.merchant_id)
     ensure_same_receiver(held, receiver)
+    if (
+        request.method is AttemptMethod.LINK
+        and receiver.provider_account_id != request.link_account
+    ):
+        raise LinkReceiverError
     previous = attempt_to_retry(db, held.id)
     reserve_quota(
         db, QuotaOperation.ATTEMPT_CREATION, merchant_scope(held.merchant_id), request.quota, now
@@ -161,6 +181,7 @@ def reserve_attempt(
         simulated=provider.simulated,
         receiver_account=held.receiver_account,
         previous_attempt_id=None if previous is None else previous.id,
+        payer_phone_suffix=None if request.phone_number is None else request.phone_number[-4:],
         created_at=now,
         updated_at=now,
     )
@@ -169,11 +190,32 @@ def reserve_attempt(
     return AttemptReservation(describe_attempt(attempt), AttemptOutcome.CREATED)
 
 
-def pending_qr_order(db: Session, attempt_id: uuid.UUID) -> QrOrder | None:
+def pending_order(db: Session, attempt_id: uuid.UUID, request: AttemptRequest) -> Order | None:
     attempt = db.get_one(PaymentAttempt, attempt_id)
-    if attempt.method is not AttemptMethod.QR or attempt.status is not AttemptStatus.CREATING:
+    if attempt.status is not AttemptStatus.CREATING:
         return None
     sale = db.get_one(Sale, attempt.sale_id)
+    if attempt.method is AttemptMethod.PHONE:
+        if request.phone_number is None:
+            raise ValueError("A phone request needs the payer's phone number")
+        return PhoneOrder(
+            attempt.id,
+            sale.reference,
+            sale.amount_cents,
+            sale.concept,
+            attempt.receiver_account,
+            request.phone_number,
+        )
+    if attempt.method is AttemptMethod.LINK:
+        if request.link_return_base is None:
+            raise ValueError("A payment link needs the return pages' base URL")
+        return LinkOrder(
+            attempt.id,
+            sale.reference,
+            sale.amount_cents,
+            f"{request.link_return_base}{LINK_SUCCESS_PATH}",
+            f"{request.link_return_base}{LINK_BACK_PATH}",
+        )
     return QrOrder(
         attempt.id, sale.reference, sale.amount_cents, sale.concept, attempt.receiver_account
     )
@@ -192,67 +234,118 @@ def held_attempt(db: Session, attempt_id: uuid.UUID) -> PaymentAttempt:
     ).one()
 
 
-def record_rejected_qr(db: Session, attempt_id: uuid.UUID, code: str, now: datetime) -> None:
+def held_with_provider_id(
+    db: Session, attempt_id: uuid.UUID, provider_request_id: str | None
+) -> PaymentAttempt:
+    if provider_request_id is not None:
+        hold_reference(db, attempt_provider(db, attempt_id), provider_request_id)
     attempt = held_attempt(db, attempt_id)
+    if provider_request_id is None or attempt.provider_request_id is not None:
+        return attempt
+    try:
+        with db.begin_nested():
+            attempt.provider_request_id = provider_request_id
+    except IntegrityError as error:
+        if not is_unique_violation(error, PROVIDER_REQUEST_CONSTRAINT):
+            raise
+        logger.warning(
+            "Provider id %s conflicts with another attempt; attempt %s kept without it",
+            provider_request_id,
+            attempt.id,
+        )
+    return attempt
+
+
+def record_rejected(
+    db: Session,
+    attempt_id: uuid.UUID,
+    rejection: ProviderRejectedError,
+    now: datetime,
+) -> None:
+    attempt = held_with_provider_id(db, attempt_id, rejection.provider_request_id)
     if move(attempt, AttemptStatus.FAILED, now):
-        attempt.failure_code = code
+        attempt.failure_code = rejection.code
         db.flush()
 
 
-def conflicting_qr(issued: IssuedQr, attempt: PaymentAttempt) -> ProviderUnavailableError:
+def conflicting_request(issued: Issued, attempt: PaymentAttempt) -> ProviderUnavailableError:
     logger.warning(
-        "QR %s conflicts with the QR of attempt %s or of another attempt; attempt kept",
+        "Provider id %s conflicts with attempt %s or with another attempt; attempt kept",
         issued.provider_request_id,
         attempt.id,
     )
     return ProviderUnavailableError(UncertainReason.DUPLICATE_PROVIDER_ID)
 
 
-def attach_issued_qr(
+def attach_issued(
     db: Session,
     attempt: PaymentAttempt,
-    issued: IssuedQr,
+    issued: Issued,
     now: datetime,
     expires_at: datetime | None,
 ) -> None:
     try:
         with db.begin_nested():
             attempt.provider_request_id = issued.provider_request_id
-            attempt.qr_payload = issued.payload
+            if isinstance(issued, IssuedQr):
+                attempt.qr_payload = issued.payload
+            elif isinstance(issued, IssuedLink):
+                attempt.payment_url = issued.url
+            else:
+                attempt.provider_folio = issued.folio
             attempt.expires_at = expires_at
             attempt.updated_at = now
             if attempt.status is AttemptStatus.CREATING:
                 move(attempt, AttemptStatus.PENDING, now)
             else:
                 logger.warning(
-                    "QR %s arrived after attempt %s was moved to %s; kept as evidence",
+                    "Provider id %s arrived after attempt %s was moved to %s; kept as evidence",
                     issued.provider_request_id,
                     attempt.id,
                     attempt.status,
                 )
     except IntegrityError as error:
         if is_unique_violation(error, PROVIDER_REQUEST_CONSTRAINT):
-            raise conflicting_qr(issued, attempt) from None
+            raise conflicting_request(issued, attempt) from None
         raise
 
 
-def record_issued_qr(
+def record_issued(
     db: Session,
     attempt_id: uuid.UUID,
-    issued: IssuedQr,
+    issued: Issued,
     now: datetime,
     expires_at: datetime | None = None,
 ) -> AttemptView:
     hold_reference(db, attempt_provider(db, attempt_id), issued.provider_request_id)
     attempt = held_attempt(db, attempt_id)
     if attempt.provider_request_id not in (None, issued.provider_request_id):
-        raise conflicting_qr(issued, attempt)
-    if attempt.qr_payload is not None:
+        raise conflicting_request(issued, attempt)
+    if any(
+        value is not None
+        for value in (attempt.qr_payload, attempt.provider_folio, attempt.payment_url)
+    ):
         return describe_attempt(attempt)
-    attach_issued_qr(db, attempt, issued, now, expires_at)
+    attach_issued(db, attempt, issued, now, expires_at)
     apply_waiting_events(db, attempt, now)
     db.flush()
     return describe_attempt(attempt)
+
+
+def issued_by(provider: QrProvider, order: Order) -> Issued:
+    if isinstance(order, PhoneOrder):
+        return provider.request_phone_payment(order)
+    if isinstance(order, LinkOrder):
+        return provider.create_link(order)
+    return provider.create_qr(order)
+
+
+def issue(database: Database, provider: QrProvider, order: Order, clock: Clock) -> AttemptView:
+    requested_at = clock.now()
+    issued = issued_by(provider, order)
+    expires_at = None if issued.valid_for is None else requested_at + issued.valid_for
+    with database.transaction() as db:
+        return record_issued(db, order.attempt_id, issued, clock.now(), expires_at)
 
 
 def keep_for_reconciliation(
@@ -262,11 +355,11 @@ def keep_for_reconciliation(
         enqueue_job(db, attempt.id, reason, now)
 
 
-def record_uncertain_qr(
-    db: Session, attempt_id: uuid.UUID, reason: UncertainReason, now: datetime
+def record_uncertain(
+    db: Session, attempt_id: uuid.UUID, uncertainty: ProviderUnavailableError, now: datetime
 ) -> AttemptView:
-    attempt = held_attempt(db, attempt_id)
-    keep_for_reconciliation(db, attempt, JobReason(reason.value), now)
+    attempt = held_with_provider_id(db, attempt_id, uncertainty.provider_request_id)
+    keep_for_reconciliation(db, attempt, JobReason(uncertainty.reason.value), now)
     return describe_attempt(attempt)
 
 
@@ -278,23 +371,19 @@ def request_attempt(
         order = (
             None
             if reservation.outcome is AttemptOutcome.REPLAYED
-            else pending_qr_order(db, uuid.UUID(reservation.attempt.id))
+            else pending_order(db, uuid.UUID(reservation.attempt.id), request)
         )
     if order is None:
         return reservation
-    requested_at = clock.now()
     try:
-        issued = provider.create_qr(order)
-        expires_at = None if issued.valid_for is None else requested_at + issued.valid_for
-        with database.transaction() as db:
-            recorded = record_issued_qr(db, order.attempt_id, issued, clock.now(), expires_at)
+        recorded = issue(database, provider, order, clock)
     except ProviderRejectedError as rejection:
         with database.transaction() as db:
-            record_rejected_qr(db, order.attempt_id, rejection.code, clock.now())
+            record_rejected(db, order.attempt_id, rejection, clock.now())
         raise
     except ProviderUnavailableError as uncertainty:
         with database.transaction() as db:
-            recorded = record_uncertain_qr(db, order.attempt_id, uncertainty.reason, clock.now())
+            recorded = record_uncertain(db, order.attempt_id, uncertainty, clock.now())
     return settled_reservation(recorded)
 
 

@@ -7,14 +7,15 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 
 from tappy.identity.dependencies import CurrentIdentity
 from tappy.merchants.errors import MerchantNotFoundError
+from tappy.platform.contract import AUTHENTICATED, failure
 from tappy.platform.dependencies import ClockDependency, SessionDependency, SettingsDependency
 from tappy.sales.periods import BusinessPeriod, PeriodKind
 from tappy.sales.schemas import DailySummaryResponse, PeriodParams, PeriodSummaryResponse
 from tappy.sales.summaries import daily_summary, period_summary
 
-router = APIRouter(prefix="/merchants", tags=["reports"])
+router = APIRouter(prefix="/merchants", tags=["reports"], responses=AUTHENTICATED)
 NOT_FOUND: dict[int | str, dict[str, Any]] = {
-    HTTPStatus.NOT_FOUND: {"description": "Merchant not found or not accessible"}
+    HTTPStatus.NOT_FOUND: failure("Merchant not found or not accessible")
 }
 
 

@@ -1,0 +1,57 @@
+ticket = "B39"
+revision = "bf2cf7e"
+
+[vc01]
+status = "PASS"
+modality = "initial"
+evidence = "docs/evidence/B39-link-reconciliation.md#b39-vc01--api"
+
+[review]
+standards = "APPROVED"
+spec = "APPROVED"
+pending_findings = 0
+
+[[criteria]]
+id = "B39-AC01"
+use_cases = ["B39-UC01"]
+mandatory = true
+
+[[criteria.cases]]
+id = "B39-TC01"
+mode = "automated"
+tests = [
+    "tests/sales/test_link_confirmation.py::test_an_exact_codi_link_payment_event_confirms_the_sale_once",
+    "tests/sales/test_link_confirmation.py::test_a_query_finds_the_paid_link_through_its_transactions",
+    "tests/sales/test_link_confirmation.py::test_a_link_kept_only_by_its_id_is_confirmed_by_querying_that_id",
+    "tests/sales/test_phone_confirmation.py::test_a_link_attempt_is_queried_through_its_payment_link_never_as_a_transaction",
+]
+
+[[criteria]]
+id = "B39-AC02"
+use_cases = ["B39-UC02"]
+mandatory = true
+
+[[criteria.cases]]
+id = "B39-TC02"
+mode = "automated"
+tests = [
+    "tests/sales/test_link_confirmation.py::test_a_paid_label_without_transactions_never_covers_the_sale",
+    "tests/sales/test_link_confirmation.py::test_a_partial_link_payment_goes_to_review",
+    "tests/sales/test_link_confirmation.py::test_a_payment_without_verified_method_or_amount_goes_to_review_uncovered",
+    "tests/sales/test_link_confirmation.py::test_two_full_payments_on_one_link_are_both_kept_and_sent_to_review",
+    "tests/sales/test_link_confirmation.py::test_an_unanswered_link_query_keeps_the_doubt_without_failing_the_link",
+]
+
+[[criteria]]
+id = "B39-AC03"
+use_cases = ["B39-UC03"]
+mandatory = true
+
+[[criteria.cases]]
+id = "B39-TC03"
+mode = "automated"
+tests = [
+    "tests/sales/test_link_confirmation.py::test_a_webhook_and_a_query_for_the_same_link_payment_count_once",
+    "tests/sales/test_link_confirmation.py::test_an_exact_codi_link_payment_event_confirms_the_sale_once",
+    "tests/sales/test_link_confirmation.py::test_a_link_payment_event_before_the_creation_answer_ends_confirmed",
+]

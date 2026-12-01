@@ -50,6 +50,20 @@ database = "migrated"
 body = { email = "nuevo@tappy.example", initial_password = "frase sintetica 2026" }
 
 [[cases]]
+name = "password-reset-request"
+method = "POST"
+path = "/auth/password-reset/request"
+database = "migrated"
+body = { email = "nadie@tappy.example" }
+
+[[cases]]
+name = "password-reset-confirm-invalid"
+method = "POST"
+path = "/auth/password-reset/confirm"
+database = "migrated"
+body = { token = "unknown-token", new_password = "frase sintetica larga 2026" }
+
+[[cases]]
 name = "merchants-unauthenticated"
 method = "GET"
 path = "/merchants"

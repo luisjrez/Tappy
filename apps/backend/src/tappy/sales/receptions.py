@@ -8,7 +8,8 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from tappy.payments.events import EventStatus, ReceivedEvent, WebhookEvent, stored_event
-from tappy.payments.pey_events import evidence_from_pey
+from tappy.payments.pey_events import evidences_from_pey
+from tappy.payments.provider import PaymentEvidence
 from tappy.platform.clock import Clock
 from tappy.platform.database import Database
 from tappy.sales.evidence import EvidenceOutcome, apply_evidence, evidenced_attempt
@@ -32,6 +33,14 @@ EVENT_STATUS_FOR = {
     EvidenceOutcome.UNMATCHED: EventStatus.UNMATCHED,
     EvidenceOutcome.REVIEW: EventStatus.REVIEW,
 }
+OUTCOME_PRECEDENCE = (EvidenceOutcome.REVIEW, EvidenceOutcome.APPLIED, EvidenceOutcome.DUPLICATE)
+
+
+def event_status(outcomes: list[EvidenceOutcome]) -> EventStatus:
+    for outcome in OUTCOME_PRECEDENCE:
+        if outcome in outcomes:
+            return EVENT_STATUS_FOR[outcome]
+    return EventStatus.UNMATCHED
 
 
 def held_received_event(db: Session, event_id: uuid.UUID) -> WebhookEvent | None:
@@ -47,14 +56,24 @@ def process_event(database: Database, event_id: uuid.UUID, clock: Clock) -> Even
         event = held_received_event(db, event_id)
         if event is None:
             return None
-        evidence = evidence_from_pey(event.payload, event.environment)
-        outcome = (
-            EvidenceOutcome.UNMATCHED
-            if evidence is None
-            else apply_evidence(db, evidence, event.id, clock.now())
-        )
-        event.status = EVENT_STATUS_FOR[outcome]
+        now = clock.now()
+        outcomes = [
+            apply_evidence(db, evidence, event.id, now)
+            for evidence in evidences_from_pey(event.payload, event.environment)
+        ]
+        event.status = event_status(outcomes)
         return event.status
+
+
+def waiting_evidence(exception: PaymentException, event: WebhookEvent) -> PaymentEvidence | None:
+    return next(
+        (
+            evidence
+            for evidence in evidences_from_pey(event.payload, event.environment)
+            if evidence.provider_transaction_id == exception.provider_transaction_id
+        ),
+        None,
+    )
 
 
 def apply_waiting_events(db: Session, attempt: PaymentAttempt, now: datetime) -> None:
@@ -73,7 +92,7 @@ def apply_waiting_events(db: Session, attempt: PaymentAttempt, now: datetime) ->
         .with_for_update()
     ).all()
     for exception, event in waiting:
-        evidence = evidence_from_pey(event.payload, event.environment)
+        evidence = waiting_evidence(exception, event)
         if evidence is None or evidenced_attempt(db, evidence) is None:
             continue
         exception.sale_id = attempt.sale_id

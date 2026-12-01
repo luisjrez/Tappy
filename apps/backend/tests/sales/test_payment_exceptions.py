@@ -248,6 +248,7 @@ def test_incidents_without_an_event_are_not_duplicated(migrated_database_url: st
         amount_cents=AMOUNT,
         receiver_account=str(RECEIVER_A["provider_account_id"]),
         occurred_at=datetime.fromtimestamp(PAID_AT, UTC),
+        method_verified=True,
     )
     database = Database.from_settings(build_settings(database_url=migrated_database_url))
     other = replace(evidence, provider_transaction_id="TX-OTHER-QUERY")

@@ -1,0 +1,7 @@
+{
+  "operation": "GET /sales/{sale_id}",
+  "status": 401,
+  "body": {
+    "detail": "Not authenticated"
+  }
+}

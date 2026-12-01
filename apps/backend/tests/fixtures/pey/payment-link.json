@@ -1,0 +1,426 @@
+{
+  "source": "https://docs.pey.mx/openapi.json",
+  "openapi_version": "2026-10-20",
+  "sha256": "568e0255f334cbf8e4830324b2301e7c0d37158d90cf3a7bb8d839dd0f345c5a",
+  "create": {
+    "operation": "POST /payment-link/create",
+    "request_schema": {
+      "type": "object",
+      "required": [
+        "amount",
+        "successUrl",
+        "backUrl"
+      ],
+      "properties": {
+        "amount": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "The amount for the payment link in MXN (Mexican Peso). Must be greater than 0."
+        },
+        "successUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "The URL to redirect the customer to after a successful payment. Must use HTTPS."
+        },
+        "backUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "The URL to redirect the customer to if they cancel or go back from the payment page. Must use HTTPS."
+        },
+        "hasTip": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether to enable tipping functionality on the payment page. Defaults to false."
+        },
+        "clientReferenceId": {
+          "type": "string",
+          "maxLength": 255,
+          "description": "A custom reference ID provided by the client for tracking purposes. Must be a string with a maximum of 255 characters."
+        },
+        "metadata": {
+          "type": "object",
+          "maxProperties": 50,
+          "propertyNames": {
+            "maxLength": 40
+          },
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ],
+            "maxLength": 500
+          },
+          "description": "Optional set of key/value pairs to attach custom data to the payment link. Up to 50 pairs; keys up to 40 characters; values up to 500 characters. Values must be scalar (string, number, boolean, or null) - nested objects and arrays are not allowed. All values are stored and returned as strings (e.g. \"123\", \"false\", \"null\")."
+        },
+        "isMultiplePayments": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether this payment link accepts multiple partial payments. Defaults to false."
+        }
+      }
+    },
+    "response_schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier (ULID) for the created payment link"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "The full URL where customers can complete the payment"
+        }
+      }
+    },
+    "responses": {
+      "200": {
+        "default": {
+          "id": "01HXYZ1234567890ABCDEFGH",
+          "url": "https://app.pey.mx/payment-link/01HXYZ1234567890ABCDEFGH"
+        }
+      },
+      "400": {
+        "missingFields": {
+          "error": {
+            "message": "Missing amount, successUrl or backUrl in request.",
+            "type": "INCOMPLETE_PARAMETERS",
+            "requestId": "abc123-def456-ghi789"
+          }
+        },
+        "invalidUrl": {
+          "error": {
+            "message": "Success URL and back URL must use HTTPS",
+            "type": "INVALID_URL",
+            "requestId": "abc123-def456-ghi789"
+          }
+        },
+        "invalidAmount": {
+          "error": {
+            "message": "Amount must be greater than 0",
+            "type": "INVALID_AMOUNT",
+            "requestId": "abc123-def456-ghi789"
+          }
+        },
+        "authError": {
+          "error": {
+            "message": "Error getting auth information",
+            "type": "AUTH_ERROR",
+            "requestId": "abc123-def456-ghi789"
+          }
+        },
+        "parseError": {
+          "error": {
+            "message": "Error parsing request body",
+            "type": "REQUEST_PARSING_ERROR",
+            "requestId": "abc123-def456-ghi789"
+          }
+        },
+        "missingApiKeyId": {
+          "error": {
+            "message": "Missing apiKeyId in auth information",
+            "type": "PEY_CONSISTENCY_ERROR",
+            "requestId": "abc123-def456-ghi789"
+          }
+        },
+        "missingBankAccount": {
+          "error": {
+            "message": "Missing bankAccountId or stripeAccountId in auth information",
+            "type": "PEY_CONSISTENCY_ERROR",
+            "requestId": "abc123-def456-ghi789"
+          }
+        },
+        "invalidHasTip": {
+          "error": {
+            "message": "Tip must be a boolean",
+            "type": "INVALID_HAS_TIP",
+            "requestId": "abc123-def456-ghi789"
+          }
+        },
+        "invalidClientReferenceId": {
+          "error": {
+            "message": "Client reference ID must be a string and up to 255 characters",
+            "type": "INVALID_CLIENT_REFERENCE_ID",
+            "requestId": "abc123-def456-ghi789"
+          }
+        }
+      },
+      "429": {
+        "default": {
+          "error": {
+            "message": "API call limit reached for the current period",
+            "type": "CALL_LIMIT_REACHED",
+            "requestId": "abc123-def456-ghi789"
+          }
+        }
+      },
+      "500": {
+        "ulidError": {
+          "error": {
+            "message": "Error generating required resources",
+            "type": "INTERNAL_SERVER_ERROR",
+            "requestId": "abc123-def456-ghi789"
+          }
+        },
+        "dbError": {
+          "error": {
+            "message": "Error creating payment link",
+            "type": "INTERNAL_SERVER_ERROR",
+            "requestId": "abc123-def456-ghi789"
+          }
+        },
+        "requestIdError": {
+          "error": {
+            "message": "Error getting request ID",
+            "type": "INTERNAL_SERVER_ERROR",
+            "requestId": null
+          }
+        }
+      }
+    }
+  },
+  "read": {
+    "operation": "GET /payment-link/{id}",
+    "response_schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier (ULID) for the payment link"
+        },
+        "amount": {
+          "type": "number",
+          "description": "The payment amount in MXN (Mexican Peso)"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "PENDING",
+            "PROCESSING",
+            "PAID",
+            "PARTIAL"
+          ],
+          "description": "Current status of the payment link"
+        },
+        "successUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "The URL to redirect the customer to after a successful payment"
+        },
+        "backUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "The URL to redirect the customer to if they cancel or go back"
+        },
+        "hasTip": {
+          "type": "boolean",
+          "description": "Whether tipping functionality is enabled"
+        },
+        "paymentMethods": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Available payment methods for this link"
+        },
+        "dateCreated": {
+          "type": "integer",
+          "description": "Unix timestamp when the payment link was created"
+        },
+        "clientReferenceId": {
+          "type": "string",
+          "description": "Custom reference ID provided by the client (if set)"
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Key/value pairs attached to the payment link when it was created (only present if set). All values are returned as strings regardless of the type sent, e.g. \"12345\", \"false\", \"null\"."
+        },
+        "isMultiplePayments": {
+          "type": "boolean",
+          "description": "Whether this payment link accepts multiple partial payments"
+        },
+        "remainingAmount": {
+          "type": "number",
+          "minimum": 0,
+          "description": "The remaining amount to be paid in MXN (Mexican Peso)."
+        },
+        "transactionCount": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The number of paid transactions associated with this payment link"
+        },
+        "transactions": {
+          "type": "array",
+          "description": "List of paid [Transaction Object](/docs/types/transaction-object/) entries associated with this payment link.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "transactionId": {
+                "type": "string",
+                "description": "Unique identifier (ULID) of the transaction"
+              },
+              "paymentMethod": {
+                "type": "string",
+                "description": "Payment method used for the transaction"
+              },
+              "datePaid": {
+                "type": "integer",
+                "description": "Unix timestamp when the transaction was paid"
+              },
+              "amount": {
+                "type": "number",
+                "description": "Total amount of the transaction in MXN (Mexican Peso)"
+              },
+              "amountBreakdown": {
+                "type": "object",
+                "description": "Breakdown of the transaction amount. See [Amount Breakdown](/docs/types/amount-breakdown/). Only non-zero components are included.",
+                "properties": {
+                  "base": {
+                    "type": "number",
+                    "description": "Base amount of the transaction"
+                  },
+                  "tip": {
+                    "type": "number",
+                    "description": "Tip amount (only present when greater than 0)"
+                  },
+                  "fee": {
+                    "type": "number",
+                    "description": "Fee amount (only present when greater than 0)"
+                  }
+                }
+              },
+              "applicationFee": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Application fee charged on the transaction. Can be null."
+              },
+              "metadata": {
+                "type": "object",
+                "description": "Additional information about the transaction. The fields present depend on the payment method and the flow used. See [Metadata Response](/docs/types/metadata-response/)."
+              }
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "200": {
+        "default": {
+          "id": "01KRFJJYPMP24MF3EFX1043RNC",
+          "amount": 100.0,
+          "status": "PAID",
+          "successUrl": "https://pey.mx/",
+          "backUrl": "https://docs.pey.mx/cancel",
+          "hasTip": true,
+          "paymentMethods": [
+            "CODI",
+            "CARD"
+          ],
+          "dateCreated": 1778639272,
+          "clientReferenceId": "order-12345",
+          "metadata": {
+            "orderId": "12345",
+            "customerEmail": "customer@example.com",
+            "isGift": "false"
+          },
+          "isMultiplePayments": false,
+          "remainingAmount": 0,
+          "transactionCount": 1,
+          "transactions": [
+            {
+              "transactionId": "01KRFJKXPJ543PN80P9BJQKGFX",
+              "paymentMethod": "CARD",
+              "datePaid": 1778639309,
+              "amount": 118.5,
+              "amountBreakdown": {
+                "base": 100,
+                "tip": 15,
+                "fee": 3.5
+              },
+              "applicationFee": 9.25,
+              "metadata": {
+                "externalMetadata": {
+                  "orderId": "12345",
+                  "customerEmail": "customer@example.com"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "400": {
+        "authError": {
+          "error": {
+            "message": "Error getting auth information",
+            "type": "AUTH_ERROR",
+            "requestId": "abc123-def456-ghi789"
+          }
+        },
+        "missingApiKeyId": {
+          "error": {
+            "message": "Missing apiKeyId in auth information",
+            "type": "PEY_CONSISTENCY_ERROR",
+            "requestId": "abc123-def456-ghi789"
+          }
+        },
+        "missingId": {
+          "error": {
+            "message": "Missing payment link ID in path",
+            "type": "INCOMPLETE_PARAMETERS",
+            "requestId": "abc123-def456-ghi789"
+          }
+        }
+      },
+      "403": {
+        "default": {
+          "error": {
+            "message": "You do not have permission to access this payment link",
+            "type": "FORBIDDEN",
+            "requestId": "abc123-def456-ghi789"
+          }
+        }
+      },
+      "404": {
+        "default": {
+          "error": {
+            "message": "Payment link not found",
+            "type": "NOT_FOUND",
+            "requestId": "abc123-def456-ghi789"
+          }
+        }
+      },
+      "429": {
+        "default": {
+          "error": {
+            "message": "API call limit reached for the current period",
+            "type": "CALL_LIMIT_REACHED",
+            "requestId": "abc123-def456-ghi789"
+          }
+        }
+      },
+      "500": {
+        "retrieveError": {
+          "error": {
+            "message": "Error retrieving payment link",
+            "type": "INTERNAL_SERVER_ERROR",
+            "requestId": "abc123-def456-ghi789"
+          }
+        },
+        "requestIdError": {
+          "error": {
+            "message": "Error getting request ID",
+            "type": "INTERNAL_SERVER_ERROR",
+            "requestId": null
+          }
+        }
+      }
+    }
+  }
+}

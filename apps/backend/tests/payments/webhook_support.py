@@ -5,11 +5,17 @@ import json
 import time
 import uuid
 from dataclasses import dataclass
+from datetime import UTC, datetime
 
 from fastapi.testclient import TestClient
 from httpx2 import Response
 
+from tappy.payments.events import ReceivedEvent, store_event
+from tappy.payments.provider import ProviderName
+from tappy.platform.clock import SystemClock
 from tappy.platform.config import Settings
+from tappy.platform.database import Database
+from tappy.sales.receptions import process_stored
 from tests.support import build_settings
 
 SECRET_BYTES = b"synthetic-webhook-secret-for-tests-32b"
@@ -64,3 +70,21 @@ def deliver(client: TestClient, body: bytes, delivery: Delivery | None = None) -
 
 def encoded(event: object = EVENT) -> bytes:
     return json.dumps(event, separators=(",", ":")).encode()
+
+
+def store_and_process(database_url: str, message_id: str, event_type: str, body: bytes) -> None:
+    received = ReceivedEvent(
+        provider=ProviderName.PEY,
+        environment="test",
+        message_id=message_id,
+        event_type=event_type,
+        body=body,
+        signed_at=datetime.now(UTC),
+    )
+    database = Database.from_settings(build_settings(database_url=database_url))
+    try:
+        with database.transaction() as session:
+            store_event(session, received, datetime.now(UTC))
+        process_stored(database, received, SystemClock())
+    finally:
+        database.dispose()

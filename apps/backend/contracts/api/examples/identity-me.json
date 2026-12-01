@@ -1,0 +1,10 @@
+{
+  "operation": "GET /auth/me",
+  "status": 200,
+  "body": {
+    "reference": "0d3c5e1a-7b2f-4c8e-9a1d-000000000006",
+    "email": "operadora.a@tappy.example",
+    "role": "operator",
+    "status": "active"
+  }
+}

@@ -14,6 +14,7 @@ from tappy.payments.events import (
 from tappy.payments.provider import ProviderName
 from tappy.payments.webhooks import InvalidSignatureError, SignedDelivery, verify
 from tappy.platform.clock import Clock
+from tappy.platform.contract import failure
 from tappy.platform.database import Database
 from tappy.platform.dependencies import ClockDependency, DatabaseDependency, SettingsDependency
 from tappy.sales.receptions import process_stored
@@ -56,10 +57,10 @@ def signed_delivery(request: Request, body: bytes) -> SignedDelivery:
     "/pey",
     status_code=HTTPStatus.NO_CONTENT,
     responses={
-        HTTPStatus.BAD_REQUEST: {"description": "Signed event with an invalid schema"},
-        HTTPStatus.UNAUTHORIZED: {"description": "Invalid signature, timestamp or event id"},
-        HTTPStatus.CONTENT_TOO_LARGE: {"description": "Body over the configured limit"},
-        HTTPStatus.SERVICE_UNAVAILABLE: {"description": "Not configured or storage unavailable"},
+        HTTPStatus.BAD_REQUEST: failure("Signed event with an invalid schema"),
+        HTTPStatus.UNAUTHORIZED: failure("Invalid signature, timestamp or event id"),
+        HTTPStatus.CONTENT_TOO_LARGE: failure("Body over the configured limit"),
+        HTTPStatus.SERVICE_UNAVAILABLE: failure("Not configured or storage unavailable"),
     },
 )
 async def receive_pey(

@@ -2,14 +2,28 @@ import base64
 import binascii
 from collections.abc import Sequence
 from datetime import timedelta
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import Field, SecretStr, ValidationError, field_validator, model_validator
+from pydantic import (
+    Field,
+    SecretStr,
+    ValidationError,
+    ValidationInfo,
+    field_validator,
+    model_validator,
+)
 from pydantic_core import ErrorDetails
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+from tappy.platform.phones import phone_list
 
 ENV_PREFIX = "TAPPY_"
+TEST_ENVIRONMENT = "test"
+LINKS_UNVERIFIABLE = (
+    "TAPPY_PAYMENT_LINK_ACCOUNT is only accepted in the test environment with the simulated "
+    "provider until link payments can be verified"
+)
 PROVIDER_MAX_AMOUNT_CENTS = 100_000_000
 PEY_KEY_REQUIRED = "TAPPY_PEY_API_KEY is required when TAPPY_PAYMENT_PROVIDER is pey"
 PROVIDER_TIMEOUT_PHASES = 4
@@ -37,6 +51,20 @@ class Settings(BaseSettings):
     access_token_ttl_seconds: int = Field(default=900, ge=60)
     session_max_lifetime_seconds: int = Field(default=30 * 24 * 3600, ge=3600)
     admin_secure_cookies: bool = True
+    public_base_url: str = Field(default="http://127.0.0.1:8000", pattern=r"^https?://[^/?#]+$")
+    password_reset_ttl_seconds: int = Field(default=1800, ge=300)
+    password_min_length: int = Field(default=12, ge=8, le=128)
+    password_max_length: int = Field(default=128, ge=12, le=1024)
+    recovery_limit_per_email: int = Field(default=3, ge=1)
+    recovery_limit_per_origin: int = Field(default=10, ge=1)
+    recovery_window_seconds: int = Field(default=3600, ge=60)
+    smtp_host: str = "127.0.0.1"
+    smtp_port: int = Field(default=1025, ge=1, le=65535)
+    smtp_username: str | None = None
+    smtp_password: SecretStr | None = None
+    smtp_starttls: bool = False
+    mail_from: str = "Tappy <no-reply@tappy.example>"
+    delivery_max_attempts: int = Field(default=5, ge=1)
     payment_provider: Literal["simulated", "pey"] = "simulated"
     pey_base_url: str = Field(default="https://api.pey.mx", pattern=PEY_BASE_URL)
     pey_api_key: SecretStr | None = Field(default=None, min_length=16)
@@ -60,6 +88,21 @@ class Settings(BaseSettings):
     sale_max_amount_cents: int = Field(
         default=PROVIDER_MAX_AMOUNT_CENTS, ge=1, le=PROVIDER_MAX_AMOUNT_CENTS
     )
+    phone_request_numbers: Annotated[frozenset[str], NoDecode] = frozenset()
+    payment_link_account: str = Field(default="", max_length=64)
+
+    @field_validator("phone_request_numbers", mode="before")
+    @classmethod
+    def ten_digit_phone_numbers(cls, raw: str | frozenset[str]) -> frozenset[str]:
+        return phone_list(raw)
+
+    @model_validator(mode="after")
+    def links_wait_for_verification(self) -> Self:
+        if self.payment_link_account and (
+            self.environment != TEST_ENVIRONMENT or self.payment_provider != "simulated"
+        ):
+            raise ValueError(LINKS_UNVERIFIABLE)
+        return self
 
     @property
     def quota_window(self) -> timedelta:
@@ -126,6 +169,14 @@ class Settings(BaseSettings):
                 "TAPPY_JOB_BACKOFF_MAX_SECONDS must be at least TAPPY_JOB_BACKOFF_SECONDS"
             )
         return self
+
+    @field_validator("password_max_length")
+    @classmethod
+    def password_bounds_are_consistent(cls, maximum: int, info: ValidationInfo) -> int:
+        minimum = info.data.get("password_min_length")
+        if isinstance(minimum, int) and minimum > maximum:
+            raise ValueError("must not be lower than TAPPY_PASSWORD_MIN_LENGTH")
+        return maximum
 
 
 class ConfigurationError(Exception):

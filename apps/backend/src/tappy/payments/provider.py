@@ -1,5 +1,5 @@
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from enum import StrEnum
 from typing import Protocol
@@ -21,9 +21,10 @@ class UncertainReason(StrEnum):
 
 
 class ProviderUnavailableError(Exception):
-    def __init__(self, reason: UncertainReason) -> None:
-        super().__init__(f"QR provider unavailable: {reason}")
+    def __init__(self, reason: UncertainReason, provider_request_id: str | None = None) -> None:
+        super().__init__(f"Provider unavailable: {reason}")
         self.reason = reason
+        self.provider_request_id = provider_request_id
 
 
 class QueryProblem(StrEnum):
@@ -39,15 +40,16 @@ class QueryProblem(StrEnum):
 
 class PaymentsQueryError(Exception):
     def __init__(self, problem: QueryProblem, retry_after: timedelta | None = None) -> None:
-        super().__init__(f"QR payments query failed: {problem}")
+        super().__init__(f"Payments query failed: {problem}")
         self.problem = problem
         self.retry_after = retry_after
 
 
 class ProviderRejectedError(Exception):
-    def __init__(self, code: str) -> None:
-        super().__init__(f"QR provider rejected the request: {code}")
+    def __init__(self, code: str, provider_request_id: str | None = None) -> None:
+        super().__init__(f"Provider rejected the request: {code}")
         self.code = code
+        self.provider_request_id = provider_request_id
 
 
 @dataclass(frozen=True)
@@ -57,6 +59,39 @@ class QrOrder:
     amount_cents: int
     concept: str | None
     receiver_account: str
+
+
+@dataclass(frozen=True)
+class PhoneOrder:
+    attempt_id: uuid.UUID
+    reference: str
+    amount_cents: int
+    concept: str | None
+    receiver_account: str
+    phone_number: str
+
+
+@dataclass(frozen=True)
+class LinkOrder:
+    attempt_id: uuid.UUID
+    reference: str
+    amount_cents: int
+    success_url: str
+    back_url: str
+
+
+@dataclass(frozen=True)
+class IssuedLink:
+    provider_request_id: str
+    url: str
+    valid_for: timedelta | None = None
+
+
+@dataclass(frozen=True)
+class IssuedPhoneRequest:
+    provider_request_id: str
+    folio: str
+    valid_for: timedelta | None = None
 
 
 @dataclass(frozen=True)
@@ -72,6 +107,7 @@ class QrPayment:
     amount_cents: int | None
     occurred_at: datetime | None
     bank_time_invalid: bool = False
+    method_verified: bool = field(kw_only=True)
 
 
 class QrProvider(Protocol):
@@ -83,7 +119,15 @@ class QrProvider(Protocol):
 
     def create_qr(self, order: QrOrder) -> IssuedQr: ...
 
+    def request_phone_payment(self, order: PhoneOrder) -> IssuedPhoneRequest: ...
+
+    def create_link(self, order: LinkOrder) -> IssuedLink: ...
+
     def qr_payments(self, provider_request_id: str) -> list[QrPayment]: ...
+
+    def phone_payments(self, provider_request_id: str) -> list[QrPayment]: ...
+
+    def link_payments(self, provider_request_id: str) -> list[QrPayment]: ...
 
 
 @dataclass(frozen=True)
@@ -97,3 +141,5 @@ class PaymentEvidence:
     receiver_account: str | None
     occurred_at: datetime | None
     bank_time_invalid: bool = False
+    method_verified: bool = field(kw_only=True)
+    receiver_by_request: bool = False

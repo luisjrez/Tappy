@@ -16,20 +16,19 @@ from tappy.identity.operators import (
     find_operator,
     list_operators,
 )
+from tappy.identity.passwords import PasswordPolicy
 from tappy.identity.schemas import IdentityResponse, OperatorCreateRequest
-from tappy.platform.dependencies import ClockDependency, SessionDependency
+from tappy.platform.contract import ADMINISTRATOR, failure
+from tappy.platform.dependencies import ClockDependency, SessionDependency, SettingsDependency
 
 router = APIRouter(
     prefix="/operators",
     tags=["operators"],
     dependencies=[Depends(current_admin)],
-    responses={
-        HTTPStatus.UNAUTHORIZED: {"description": "Not authenticated"},
-        HTTPStatus.FORBIDDEN: {"description": "Administrator role required"},
-    },
+    responses=ADMINISTRATOR,
 )
 NOT_FOUND: dict[int | str, dict[str, object]] = {
-    HTTPStatus.NOT_FOUND: {"description": "Operator not found"}
+    HTTPStatus.NOT_FOUND: failure("Operator not found")
 }
 
 
@@ -41,13 +40,17 @@ def not_found(error: IdentityNotFoundError) -> HTTPException:
     "",
     status_code=HTTPStatus.CREATED,
     responses={
-        HTTPStatus.CONFLICT: {"description": "Email already registered"},
+        HTTPStatus.CONFLICT: failure("Email already registered"),
         HTTPStatus.UNPROCESSABLE_CONTENT: {"description": "Invalid email or password policy"},
     },
 )
-def create(payload: OperatorCreateRequest, db: SessionDependency) -> IdentityResponse:
+def create(
+    payload: OperatorCreateRequest, db: SessionDependency, settings: SettingsDependency
+) -> IdentityResponse:
     try:
-        operator = create_operator(db, payload.email, payload.initial_password)
+        operator = create_operator(
+            db, payload.email, payload.initial_password, PasswordPolicy.from_settings(settings)
+        )
     except IdentityAlreadyExistsError as error:
         raise HTTPException(status_code=HTTPStatus.CONFLICT, detail=str(error)) from None
     except (InvalidEmailError, PasswordPolicyError) as error:

@@ -1,0 +1,7 @@
+{
+  "operation": "POST /sales",
+  "status": 422,
+  "body": {
+    "detail": "Amount must be a whole number of centavos between 1 and 100000000"
+  }
+}
