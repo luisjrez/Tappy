@@ -93,6 +93,7 @@ def test_a_short_own_transfer_is_kept_and_opens_an_incident_without_covering_the
     assert [transfer["amount_cents"] for transfer in read["transfers"]] == [SHORT]
     assert read["exceptions"] == [
         {
+            "id": str(scalar(migrated_database_url, "SELECT id FROM payment_exceptions")),
             "reason": "amount_mismatch",
             "expected_amount_cents": AMOUNT,
             "received_amount_cents": SHORT,
