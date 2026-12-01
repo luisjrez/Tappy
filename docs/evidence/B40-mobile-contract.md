@@ -271,4 +271,5 @@ AC PASS / AC aplicables = 3/3 = **100 %**.
 
 - **Revisión aprobada:** `c6c9d0b` (código). Standards y Spec: APPROVE en la ronda 3, sin hallazgos abiertos.
 - **Umbral:** 3/3 = 100 %. Mutaciones: 20 de 20 detectadas, y el Red de la ronda 3 demuestra el test nuevo.
+- **Gate final** sobre `959e586`: los 8 pasos en PASS (818 tests); B40 APPROVED en `c6c9d0b`.
 - **Alcance:** contrato verificado para el acceso y el canal QR, sin pey real. Celular y enlace quedan fuera mientras el producto no los comprometa (#119, #112).
