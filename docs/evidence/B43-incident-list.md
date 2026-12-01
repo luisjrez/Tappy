@@ -162,7 +162,7 @@ GET /exceptions -> 200
 
 - **Ronda 1, `db77389`:** 819 passed, 1 failed y 1 error. El fallo era real: el test de B20 que compara `exceptions[]` completo (corregido en `20cec0a`). El error fue el arranque intermitente de Compose en `test_local_data_survives_database_recreation_and_stays_out_of_test_server`, que pasó al repetirlo solo.
 - **Ronda 1, `dd8eb13`:** format, lint, types, hygiene, migrations, tests (821 passed) y api en PASS; evidence bloqueado solo por la review `PENDING`.
-- **Ronda 2:** pendiente del gate final.
+- **Final, sobre `8b336ad` (código `dd6e567`):** format, lint, types, hygiene, migrations, tests (821 passed), api y evidence en PASS; B43 APPROVED en `dd6e567`.
 
 ## Umbral
 
@@ -183,4 +183,5 @@ AC PASS / AC aplicables = 3/3 = **100 %**.
 
 - **Revisión aprobada:** `dd6e567` (código). Standards y Spec: APPROVE en la ronda 2, sin hallazgos abiertos.
 - **Umbral:** 3/3 = 100 %. Mutaciones: 5 de 5 detectadas.
+- **Gate final:** los 8 pasos en PASS (821 tests).
 - **Seguimiento:** paginación en #125.
