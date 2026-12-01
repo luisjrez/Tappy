@@ -1,5 +1,4 @@
 import json
-import re
 import uuid
 from collections.abc import Iterator
 from http import HTTPStatus
@@ -9,6 +8,7 @@ from fastapi.testclient import TestClient
 
 from tappy.identity.models import Role
 from tappy.main import create_app
+from tests.backoffice.panel_support import csrf, sign_in
 from tests.payments.pey_support import FakePey
 from tests.payments.webhook_support import Delivery, deliver, settings_for
 from tests.sales.support import (
@@ -23,7 +23,6 @@ from tests.sales.support import (
 )
 from tests.support import create_identity, scalar
 
-CSRF_FIELD = re.compile(r'name="csrftoken" value="([^"]+)"')
 NOTE = "Called the merchant; waiting for the bank statement"
 
 
@@ -34,19 +33,6 @@ def client(migrated_database_url: str) -> Iterator[TestClient]:
     app = create_app(settings_for(migrated_database_url), qr_provider=FakePey().provider())
     with TestClient(app, base_url="https://testserver") as started:
         yield started
-
-
-def csrf(client: TestClient, path: str) -> str:
-    match = CSRF_FIELD.search(client.get(path).text)
-    assert match is not None
-    return match.group(1)
-
-
-def sign_in(client: TestClient, email: str = ADMIN) -> None:
-    client.post(
-        "/admin/login",
-        data={"username": email, "password": PASSWORD, "csrftoken": csrf(client, "/admin/login")},
-    )
 
 
 def short_payment(client: TestClient, database_url: str) -> str:

@@ -13,8 +13,8 @@ def csrf(client: TestClient, path: str) -> str:
     return match.group(1)
 
 
-def sign_in(client: TestClient, email: str = ADMIN) -> None:
+def sign_in(client: TestClient, email: str = ADMIN, password: str = PASSWORD) -> None:
     client.post(
         "/admin/login",
-        data={"username": email, "password": PASSWORD, "csrftoken": csrf(client, "/admin/login")},
+        data={"username": email, "password": password, "csrftoken": csrf(client, "/admin/login")},
     )

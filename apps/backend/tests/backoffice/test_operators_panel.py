@@ -1,4 +1,3 @@
-import re
 from collections.abc import Iterator
 from http import HTTPStatus
 
@@ -8,6 +7,7 @@ from httpx2 import Response
 
 from tappy.identity.models import Role
 from tappy.main import create_app
+from tests.backoffice.panel_support import csrf, sign_in
 from tests.support import build_settings, create_identity, scalar
 
 ADMIN_EMAIL = "admin@tappy.example"
@@ -15,7 +15,6 @@ OPERATOR_EMAIL = "operadora@tappy.example"
 PASSWORD = "panel interno seguro 2026"
 NEW_OPERATOR = "nuevo.operador@tappy.example"
 INITIAL_PASSWORD = "entregada en persona 2026"
-CSRF_FIELD = re.compile(r'name="csrftoken" value="([^"]+)"')
 
 
 @pytest.fixture
@@ -27,30 +26,13 @@ def client(migrated_database_url: str) -> Iterator[TestClient]:
         yield client
 
 
-def csrf_token(client: TestClient, path: str) -> str:
-    match = CSRF_FIELD.search(client.get(path).text)
-    assert match is not None
-    return match.group(1)
-
-
-def sign_in(client: TestClient) -> None:
-    client.post(
-        "/admin/login",
-        data={
-            "username": ADMIN_EMAIL,
-            "password": PASSWORD,
-            "csrftoken": csrf_token(client, "/admin/login"),
-        },
-    )
-
-
 def create_from_form(client: TestClient, email: str, password: str = INITIAL_PASSWORD) -> Response:
     return client.post(
         "/admin/operators/create",
         data={
             "email": email,
             "initial_password": password,
-            "csrftoken": csrf_token(client, "/admin/operators"),
+            "csrftoken": csrf(client, "/admin/operators"),
         },
         follow_redirects=False,
     )
@@ -63,7 +45,7 @@ def identity_count(database_url: str) -> object:
 def test_admin_creates_operator_from_form_and_sees_it_listed(
     client: TestClient, migrated_database_url: str
 ) -> None:
-    sign_in(client)
+    sign_in(client, ADMIN_EMAIL, PASSWORD)
 
     created = create_from_form(client, NEW_OPERATOR)
     listing = client.get(created.headers["location"])
@@ -86,7 +68,7 @@ def test_anonymous_form_submission_changes_nothing(
     client: TestClient, migrated_database_url: str
 ) -> None:
     before = identity_count(migrated_database_url)
-    token = csrf_token(client, "/admin/login")
+    token = csrf(client, "/admin/login")
 
     response = client.post(
         "/admin/operators/create",
@@ -100,7 +82,7 @@ def test_anonymous_form_submission_changes_nothing(
 
 
 def test_form_without_csrf_changes_nothing(client: TestClient, migrated_database_url: str) -> None:
-    sign_in(client)
+    sign_in(client, ADMIN_EMAIL, PASSWORD)
     before = identity_count(migrated_database_url)
 
     response = client.post(
@@ -116,7 +98,7 @@ def test_form_without_csrf_changes_nothing(client: TestClient, migrated_database
 def test_repeated_email_in_form_is_rejected_without_duplicate(
     client: TestClient, migrated_database_url: str
 ) -> None:
-    sign_in(client)
+    sign_in(client, ADMIN_EMAIL, PASSWORD)
     before = identity_count(migrated_database_url)
 
     response = create_from_form(client, OPERATOR_EMAIL.upper())
@@ -139,11 +121,11 @@ def test_deactivation_from_panel_revokes_operator_session(
         "SELECT id FROM identities WHERE email = :email",
         {"email": OPERATOR_EMAIL},
     )
-    sign_in(client)
+    sign_in(client, ADMIN_EMAIL, PASSWORD)
 
     response = client.post(
         f"/admin/operators/{reference}/deactivate",
-        data={"csrftoken": csrf_token(client, "/admin/operators")},
+        data={"csrftoken": csrf(client, "/admin/operators")},
         follow_redirects=False,
     )
 
@@ -166,7 +148,7 @@ def test_anonymous_deactivation_changes_nothing(
 
     response = client.post(
         f"/admin/operators/{reference}/deactivate",
-        data={"csrftoken": csrf_token(client, "/admin/login")},
+        data={"csrftoken": csrf(client, "/admin/login")},
         follow_redirects=False,
     )
 
@@ -183,7 +165,7 @@ def test_anonymous_deactivation_changes_nothing(
 
 
 def test_reloading_after_creation_does_not_resubmit(client: TestClient) -> None:
-    sign_in(client)
+    sign_in(client, ADMIN_EMAIL, PASSWORD)
     created = create_from_form(client, NEW_OPERATOR)
 
     reloaded = client.get(created.headers["location"])

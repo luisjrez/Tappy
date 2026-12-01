@@ -28,6 +28,10 @@ PAID_AT = NIGHT + timedelta(minutes=1)
 ISO_TIME = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}")
 NOTE = "Checked with the merchant"
 OPENED_AND_NOTED = 2
+CREATED = "2026-11-29 23:30:00 CST (-0600)"
+QR_EXPIRES = "2026-11-29 23:36:00 CST (-0600)"
+BANK_PAID = "2026-11-29 23:31:00 CST (-0600)"
+CREATED_IN_MADRID = "2026-11-30 06:30:00 CET (+0100)"
 
 
 def panel(database_url: str, timezone: str | None = None) -> TestClient:
@@ -73,8 +77,8 @@ def test_sales_and_their_detail_show_local_times(migrated_database_url: str) -> 
         listing = client.get("/admin/sales").text
         detail = client.get(f"/admin/sales/{sale['id']}").text
 
-    assert "2026-11-29 23:30:00 CST" in listing
-    for local in ("2026-11-29 23:30:00 CST", "2026-11-29 23:36:00 CST", "2026-11-29 23:31:00 CST"):
+    assert CREATED in listing
+    for local in (CREATED, QR_EXPIRES, BANK_PAID):
         assert local in detail
     assert ISO_TIME.search(listing) is None
     assert ISO_TIME.search(detail) is None
@@ -92,9 +96,9 @@ def test_incidents_and_their_notes_show_local_times(migrated_database_url: str) 
         listing = client.get("/admin/exceptions").text
         detail = client.get(f"/admin/exceptions/{exception_id}").text
 
-    assert "2026-11-29 23:30:00 CST" in listing
+    assert CREATED in listing
     assert NOTE in detail
-    assert detail.count("2026-11-29 23:30:00 CST") >= OPENED_AND_NOTED
+    assert detail.count(CREATED) >= OPENED_AND_NOTED
     assert ISO_TIME.search(listing) is None
     assert ISO_TIME.search(detail) is None
 
@@ -107,7 +111,7 @@ def test_the_configured_zone_sets_the_day_and_a_missing_bank_time_keeps_its_noti
         sign_in(client)
         detail = client.get(f"/admin/sales/{sale['id']}").text
 
-    assert "2026-11-30 06:30:00 CET" in detail
+    assert CREATED_IN_MADRID in detail
     assert "not given (dated by reception)" in detail
     assert "CST" not in detail
     assert ISO_TIME.search(detail) is None
