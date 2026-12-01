@@ -2,7 +2,7 @@
 interface Props {
   href: string;
   label: string;
-  variant?: "primary" | "secondary";
+  variant?: "primary" | "secondary" | "inverse";
 }
 const { href, label, variant = "primary" } = Astro.props;
 ---
@@ -32,6 +32,14 @@ const { href, label, variant = "primary" } = Astro.props;
   .secondary {
     background: transparent;
     color: var(--brand, #185c46);
+  }
+  .inverse {
+    background: white;
+    color: var(--brand, #185c46);
+    border-color: white;
+  }
+  .inverse:focus-visible {
+    outline-color: white;
   }
   .action-link:hover {
     filter: brightness(0.9);

@@ -74,3 +74,7 @@ Pendientes de destino no bloquean la base técnica ni redactar esta referencia: 
 ## Ajuste autorizado el 27 de noviembre de 2026
 
 Se omiten privacidad y términos de esta entrega por indicación del usuario, sin enlaces ni páginas provisionales. Este cambio sustituye su condición anterior en L09/L12; no bloquea publicación por esos textos. El contacto atendido permanece pendiente. Issues #102 y #106 actualizados con esta decisión.
+
+## Ajuste autorizado el 1 de diciembre de 2026
+
+El usuario autoriza omitir también contacto en esta entrega porque no hay información atendida disponible. Se retiran enlaces de contacto, correos, teléfonos y CTA «Hablar con nosotros» sin reemplazarlos por placeholders. Esta decisión sustituye el bloqueo anterior de contacto para L09/L12. Privacidad y términos continúan omitidos.
