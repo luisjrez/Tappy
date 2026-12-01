@@ -7,7 +7,7 @@ Ticket: [#124](https://github.com/luisjrez/Tappy/issues/124) · Origen: recorrid
 ## Revisiones y escenario
 
 - **Trazabilidad:** B45-UC01–UC03, B45-AC01–AC03 y B45-VC01. Superficie: back office en navegador y cabeceras HTTP.
-- **Modalidad:** comparación. Antes = `main` (HTML y cabeceras) y B44 `a96784e`, la base inmediata del stack, para las capturas; los dos cargan `rsms.me`. Candidato de la ronda 1: `9f948b9` (Red) + `8173f8f` (función). Apilado sobre B44.
+- **Modalidad:** comparación. Antes = `main` (HTML y cabeceras) y B44 `43f43fa`, la base inmediata del stack, para las capturas; los dos cargan `rsms.me`. Después = `c8befad` (B45 con la ronda 2 de B44 integrada). Candidato de la ronda 1: `9f948b9` (Red) + `8173f8f` (función). Apilado sobre B44.
 - **Entorno:** macOS, Postgres 18.6 aislado, Python 3.14.8 y el navegador de T3. Fecha: 2026-12-01.
 
 ## Diseño
@@ -98,8 +98,21 @@ content-security-policy: default-src 'none'; script-src 'nonce-…'; style-src '
 ```
 
 **Red en el navegador** (mismo panel, mismos datos sintéticos de `tappy_demo`):
-- Antes, con `main` y con B44: cada página pidió `https://rsms.me/inter/inter.css` y `https://rsms.me/inter/font-files/InterVariable.woff2`.
-- Después, con `8173f8f`: todas las peticiones fueron a `localhost:8010` y la consola quedó sin errores de CSP.
+- Antes, con `main` y con B44 (navegador de T3): cada página pidió `https://rsms.me/inter/inter.css` y `https://rsms.me/inter/font-files/InterVariable.woff2`.
+- Después, con `c8befad` (Chrome, contexto aislado): el detalle de venta hizo 10 peticiones, todas a `127.0.0.1:8010`; la consola quedó sin mensajes en el detalle, al abrir el menú y al guardar una nota.
+
+```
+GET http://127.0.0.1:8010/admin/sales/{sale} [200]
+GET http://127.0.0.1:8010/admin/static/css/vendor/tabler.min.css?v=1.4.0 [200]
+GET http://127.0.0.1:8010/admin/static/css/vendor/tabler-theme.min.css?v=1.4.0 [200]
+GET http://127.0.0.1:8010/admin/static/css/vendor/fontawesome.min.css?v=7.2.0 [200]
+GET http://127.0.0.1:8010/admin/static/css/select2-tabler.css?v=1 [200]
+GET http://127.0.0.1:8010/admin/static/js/vendor/jquery.min.js?v=v4.0.0 [200]
+GET http://127.0.0.1:8010/admin/static/js/vendor/js.cookie.min.js?v=3.0.8 [200]
+GET http://127.0.0.1:8010/admin/static/js/vendor/tabler.min.js?v=1.4.0 [200]
+GET http://127.0.0.1:8010/admin/static/js/sa-dom.js?v=1 [200]
+GET http://127.0.0.1:8010/admin/static/webfonts/fa-solid-900.woff2 [200]
+```
 
 **Comportamiento bajo la CSP** (después): el menú de usuario abre (JavaScript del panel) y el formulario de nota se envía con su token CSRF y muestra «Note added».
 
@@ -112,6 +125,7 @@ content-security-policy: default-src 'none'; script-src 'nonce-…'; style-src '
 | Diferencia | Esperado | Observado | Clasificación |
 | --- | --- | --- | --- |
 | Tipografía | Fuente del sistema en lugar de Inter | San Francisco (macOS) con métricas muy parecidas; nada recortado | Ajuste esperado |
+| Fechas en dos líneas en el detalle | Igual que en B44 | Igual que en B44: es el formato con desfase, no un efecto de B45 | Sin regresión |
 | Peticiones externas | Ninguna | Ninguna | Ajuste esperado |
 | Menús, formularios y mensajes | Igual que antes | Funcionan | Sin regresión |
 
@@ -119,7 +133,7 @@ La prueba «sin red externa» del ticket queda demostrada por construcción: el 
 
 ## Checks
 
-Pendiente del gate de la ronda 1.
+Pendiente del gate de la ronda 1 (corre después de aprobar B44, que está debajo en el stack).
 
 ## Umbral
 
