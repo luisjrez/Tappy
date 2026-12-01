@@ -7,7 +7,7 @@ Ticket: [#122](https://github.com/luisjrez/Tappy/issues/122) · Origen: recorrid
 ## Revisiones y escenario
 
 - **Trazabilidad:** B43-UC01–UC03, B43-AC01–AC03 y B43-VC01. Superficie: API HTTP (`GET /exceptions`, `exceptions[]` de `GET /sales/{id}`) y contrato OpenAPI.
-- **Modalidad:** comparación contra `main` `6922ad9` (B40 integrado). Candidato de la ronda 1: `7e983fe` (Red) + `344b361` (función) + `20cec0a` (test de B20 que fija el detalle de venta).
+- **Modalidad:** comparación contra `main` `6922ad9` (B40 integrado). Candidato de la ronda 1: `7e983fe` (Red) + `344b361` (función) + `20cec0a` (test de B20 que fija el detalle de venta). Ronda 2: `dd6e567` (nits de Standards).
 - **Entorno:** macOS, Postgres 18.6 aislado (Colima + Compose) y Python 3.14.8. Fecha: 2026-12-01.
 
 ## Diseño
@@ -17,6 +17,7 @@ Ticket: [#122](https://github.com/luisjrez/Tappy/issues/122) · Origen: recorrid
 - **Sin paginación:** igual que la lista del panel, que ya muestra todas las abiertas. Si el volumen crece, la paginación va en un ticket aparte con el mismo cursor que `GET /sales`.
 - **Refactor:** `short_payment`, `PRICE` y `SHORT` pasan de `test_exception_review.py` a `tests/sales/incident_support.py`, compartidos por B32 y B43 sin importar de otro módulo de test.
 - **Contrato:** `openapi.json` regenerado; README del backend actualizado.
+- **Ronda 2 (nits de Standards):** `ExceptionDetailResponse` hereda de `IncidentSummaryResponse` (en el JSON del detalle, `provider_transaction_id` y `resolved_at` pasan después de `created_at`; mismos campos y tipos); `sale_id` se compara con `is not None`; los tests construyen los eventos con `incident_event(**cambios)` y el TC01 afirma `msg_orphan` directamente.
 
 ## Trazabilidad UC → AC → TC
 
@@ -157,7 +158,11 @@ GET /exceptions -> 200
 
 ## Checks
 
-Pendiente del gate de la ronda 1.
+`uv run python -m quality.check` con `.env` exportado:
+
+- **Ronda 1, `db77389`:** 819 passed, 1 failed y 1 error. El fallo era real: el test de B20 que compara `exceptions[]` completo (corregido en `20cec0a`). El error fue el arranque intermitente de Compose en `test_local_data_survives_database_recreation_and_stays_out_of_test_server`, que pasó al repetirlo solo.
+- **Ronda 1, `dd8eb13`:** format, lint, types, hygiene, migrations, tests (821 passed) y api en PASS; evidence bloqueado solo por la review `PENDING`.
+- **Ronda 2:** pendiente del gate final.
 
 ## Umbral
 
@@ -171,4 +176,5 @@ AC PASS / AC aplicables = 3/3 = **100 %**.
 
 | Ronda | Revisión | Standards | Spec | Hallazgos |
 | --- | --- | --- | --- | --- |
-| 1 | `344b361` | pendiente | pendiente | — |
+| 1 | `344b361` → `dd8eb13` | APPROVE (en `dd8eb13`) con nits | REQUEST_CHANGES | Spec: VC01 sin el antes de `main` y checks sin registrar (corregidos en `dd8eb13`); paginación → #125. Standards: `is not None`, test que comparaba un literal consigo mismo, campos repetidos entre resúmenes y detalle, eventos de test construidos a mano (aplicados en la ronda 2) |
+| 2 | `dd6e567` | pendiente | pendiente | — |
