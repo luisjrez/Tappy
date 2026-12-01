@@ -90,7 +90,7 @@ Mismos datos sintéticos (recorrido de la API de 79 pasos sobre una base `tappy_
 | --- | --- | --- | --- |
 | Fechas de ventas, intentos, transferencias e incidencias | Hora local con zona y desfase | `2026-12-01T14:33:11.27…+00:00` → `2026-12-01 08:33:11 CST (-0600)` | Ajuste esperado |
 | Anchos de columna | Fechas legibles sin recortar | En el detalle, las fechas de intentos y transferencias siguen ocupando dos líneas, ahora por el desfase; nada se recorta | Ajuste esperado |
-| Estado del intento de la venta en revisión | Sin relación con B44 | `pending` antes, `expired` después: entre las capturas pasaron más de 15 minutos y abrir el detalle aplica el vencimiento del servidor (B21) | Estado distinto por el tiempo, no regresión |
+| Estado del intento de la venta en revisión | Sin relación con B44 | `pending` antes, `expired` después: entre las capturas pasaron más de 15 minutos y abrir el detalle aplica el vencimiento del lado del servidor | Estado distinto por el tiempo, no regresión |
 | Importes, estados, referencias y cuentas enmascaradas | Sin cambios | Iguales | Sin regresión |
 
 ## Checks
