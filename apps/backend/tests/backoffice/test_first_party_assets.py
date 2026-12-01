@@ -51,11 +51,20 @@ def panel_paths(client: TestClient, database_url: str) -> tuple[str, ...]:
     return (*PANEL_PAGES, f"/admin/sales/{sale['id']}", f"/admin/exceptions/{exception_id}")
 
 
+def fetched(client: TestClient, paths: tuple[str, ...]) -> dict[str, str]:
+    responses = {path: client.get(path) for path in paths}
+    assert {path: response.status_code for path, response in responses.items()} == dict.fromkeys(
+        paths, HTTPStatus.OK
+    )
+    assert all(response.url.path == path for path, response in responses.items())
+    return {path: response.text for path, response in responses.items()}
+
+
 def panel_pages(client: TestClient, database_url: str) -> dict[str, str]:
     private = panel_paths(client, database_url)
-    pages = {path: client.get(path).text for path in PUBLIC_PAGES}
+    pages = fetched(client, PUBLIC_PAGES)
     sign_in(client)
-    return pages | {path: client.get(path).text for path in private}
+    return pages | fetched(client, private)
 
 
 def test_the_panel_references_only_its_own_origin(
