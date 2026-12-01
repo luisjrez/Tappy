@@ -7,8 +7,8 @@ from fastapi.testclient import TestClient
 
 from tests.payments.pey_support import FakePey
 from tests.payments.webhook_support import Delivery, deliver, settings_for
+from tests.sales.incident_support import PRICE, SHORT, short_payment
 from tests.sales.support import ADMIN, OPERATOR_A, RECEIVER_A, bearer, start_client
-from tests.sales.test_exception_review import PRICE, SHORT, short_payment
 from tests.support import execute, scalar
 
 
@@ -64,7 +64,7 @@ def test_an_admin_lists_the_open_incidents_in_opening_order(
         "reason": "amount_mismatch",
         "sale_id": sale["id"],
         "sale_reference": sale["reference"],
-        "event_id": None,
+        "event_id": "msg_short",
         "expected_amount_cents": PRICE,
         "received_amount_cents": SHORT,
     }

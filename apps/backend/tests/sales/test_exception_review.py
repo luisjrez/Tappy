@@ -2,7 +2,6 @@ import json
 import uuid
 from collections.abc import Iterator
 from http import HTTPStatus
-from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
@@ -12,20 +11,9 @@ from tappy.platform.database import Database
 from tappy.sales.jobs import JobPolicy, JobRunner
 from tests.payments.pey_support import FakePey
 from tests.payments.webhook_support import Delivery, deliver, settings_for
-from tests.sales.support import (
-    ADMIN,
-    IDEMPOTENCY_HEADER,
-    OPERATOR_A,
-    RECEIVER_A,
-    bearer,
-    create_sale,
-    ready_merchant,
-    start_client,
-)
+from tests.sales.incident_support import SHORT, short_payment
+from tests.sales.support import ADMIN, OPERATOR_A, RECEIVER_A, bearer, start_client
 from tests.support import build_settings, execute, scalar
-
-PRICE = 30000
-SHORT = 25000
 
 
 @pytest.fixture
@@ -33,29 +21,6 @@ def client(migrated_database_url: str) -> Iterator[TestClient]:
     settings = settings_for(migrated_database_url)
     with start_client(settings, migrated_database_url, FakePey().provider()) as started:
         yield started
-
-
-def short_payment(client: TestClient, database_url: str) -> tuple[dict[str, Any], str]:
-    merchant = ready_merchant(client, database_url, "Tienda Demo A", OPERATOR_A)
-    operator_a = bearer(client, OPERATOR_A)
-    sale: dict[str, Any] = create_sale(client, operator_a, merchant, amount_cents=PRICE).json()
-    attempt = client.post(
-        f"/sales/{sale['id']}/attempts",
-        json={"method": "qr"},
-        headers={**operator_a, IDEMPOTENCY_HEADER: str(uuid.uuid4())},
-    ).json()
-    event = {
-        "type": "codi.qr.payment_received",
-        "amount": SHORT / 100,
-        "bankAccountId": RECEIVER_A["provider_account_id"],
-        "codiQrId": attempt["provider_request_id"],
-        "datePaid": 1795000000,
-        "transactionId": "TX-SHORT",
-        "metadata": {"tappy_attempt_id": attempt["id"]},
-    }
-    deliver(client, json.dumps(event).encode(), Delivery(message_id="msg_short"))
-    exception_id = str(scalar(database_url, "SELECT id FROM payment_exceptions"))
-    return sale, exception_id
 
 
 def money(database_url: str) -> tuple[object, ...]:

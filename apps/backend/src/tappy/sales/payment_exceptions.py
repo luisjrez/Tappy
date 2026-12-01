@@ -12,6 +12,7 @@ from tappy.sales.models import ExceptionReason, PaymentException, Sale
 class OpenException:
     id: str
     reason: ExceptionReason
+    sale_id: str | None
     sale_reference: str | None
     event_id: str | None
     expected_amount_cents: int | None
@@ -31,6 +32,7 @@ def open_exceptions(db: Session) -> list[OpenException]:
         OpenException(
             str(exception.id),
             exception.reason,
+            str(exception.sale_id) if exception.sale_id else None,
             reference,
             event_id,
             exception.expected_amount_cents,

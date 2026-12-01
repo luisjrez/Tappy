@@ -2364,6 +2364,70 @@
         }
       }
     },
+    "/exceptions": {
+      "get": {
+        "tags": [
+          "incidents"
+        ],
+        "summary": "Read Open",
+        "operationId": "read_open_exceptions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Administrator role required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error; the reference identifies the request in the server logs",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Reference of the request, also sent on every other answer",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/exceptions/{exception_id}": {
       "get": {
         "tags": [
@@ -3227,6 +3291,10 @@
       },
       "ExceptionResponse": {
         "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
           "reason": {
             "$ref": "#/components/schemas/ExceptionReason"
           },
@@ -3272,6 +3340,7 @@
         },
         "type": "object",
         "required": [
+          "id",
           "reason",
           "expected_amount_cents",
           "received_amount_cents",
@@ -3360,6 +3429,105 @@
           "inactive"
         ],
         "title": "IdentityStatus"
+      },
+      "IncidentListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/IncidentSummaryResponse"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "IncidentListResponse"
+      },
+      "IncidentSummaryResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/ExceptionReason"
+          },
+          "sale_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sale Id"
+          },
+          "sale_reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sale Reference"
+          },
+          "event_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Id"
+          },
+          "expected_amount_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Amount Cents"
+          },
+          "received_amount_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Received Amount Cents"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "reason",
+          "sale_id",
+          "sale_reference",
+          "event_id",
+          "expected_amount_cents",
+          "received_amount_cents",
+          "created_at"
+        ],
+        "title": "IncidentSummaryResponse"
       },
       "IssuanceCheckRequest": {
         "properties": {},
