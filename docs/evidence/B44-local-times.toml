@@ -7,8 +7,8 @@ modality = "comparison"
 evidence = "docs/evidence/B44-local-times.md#b44-vc01--antes-y-después-del-panel"
 
 [review]
-standards = "PENDING"
-spec = "PENDING"
+standards = "APPROVED"
+spec = "APPROVED"
 pending_findings = 0
 
 [[criteria]]
