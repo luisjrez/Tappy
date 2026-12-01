@@ -7,7 +7,7 @@ Ticket: [#124](https://github.com/luisjrez/Tappy/issues/124) · Origen: recorrid
 ## Revisiones y escenario
 
 - **Trazabilidad:** B45-UC01–UC03, B45-AC01–AC03 y B45-VC01. Superficie: back office en navegador y cabeceras HTTP.
-- **Modalidad:** comparación. Antes = `main` (HTML y cabeceras) y B44 `43f43fa`, la base inmediata del stack, para las capturas; los dos cargan `rsms.me`. Después = `c8befad` (B45 con la ronda 2 de B44 integrada). Candidato de la ronda 1: `9f948b9` (Red) + `8173f8f` (función). Ronda 2: `3d76b35` (tests y README). Apilado sobre B44.
+- **Modalidad:** comparación. Antes = `main` (HTML y cabeceras) y B44 `43f43fa`, la base inmediata del stack, para las capturas; los dos cargan `rsms.me`. Después = `c8befad` (B45 con la ronda 2 de B44 integrada). Candidato de la ronda 1: `9f948b9` (Red) + `8173f8f` (función). Ronda 2: `3d76b35` (tests y README) + `94687af` (nit de Spec: las páginas revisadas responden `200` sin redirigir). Apilado sobre B44.
 - **Entorno:** macOS, Postgres 18.6 aislado, Python 3.14.8 y el navegador de T3. Fecha: 2026-12-01.
 
 ## Diseño
@@ -141,7 +141,7 @@ La prueba «sin red externa» del ticket queda demostrada por construcción: el 
 
 ## Checks
 
-Pendiente del gate de la ronda 1 (corre después de aprobar B44, que está debajo en el stack).
+Pendiente del gate final sobre B45 con B44 final integrado.
 
 ## Umbral
 
@@ -156,4 +156,9 @@ AC PASS / AC aplicables = 3/3 = **100 %**.
 | Ronda | Revisión | Standards | Spec | Hallazgos |
 | --- | --- | --- | --- | --- |
 | 1 | `8173f8f` | REQUEST_CHANGES | REQUEST_CHANGES | Standards: README sin la política del panel; el test de CSP solo miraba tres directivas; notas: documentar `'unsafe-inline'` y que el middleware reemplaza otra CSP. Spec: TC01 sin los detalles de venta e incidencia; checks sin registrar. Corregidos en `3d76b35` (la sobrescritura se mantiene y se documenta) |
-| 2 | `3d76b35` | pendiente | pendiente | — |
+| 2 | `3d76b35` | APPROVE | APPROVE | Sin hallazgos. Nit de Spec aplicado en `94687af`: cada página revisada debe responder `200` en su propia URL, así un login o una página de error no pasan por la página real |
+
+## Estado final
+
+- **Revisión aprobada:** código `8173f8f`, tests `94687af`. Standards y Spec: APPROVE en la ronda 2, sin hallazgos abiertos.
+- **Umbral:** 3/3 = 100 %. Mutaciones: 8 de 8 detectadas.

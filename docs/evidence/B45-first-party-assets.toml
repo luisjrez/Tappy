@@ -1,5 +1,5 @@
 ticket = "B45"
-revision = "3d76b35"
+revision = "94687af"
 
 [vc01]
 status = "PASS"
@@ -7,8 +7,8 @@ modality = "comparison"
 evidence = "docs/evidence/B45-first-party-assets.md#b45-vc01--red-y-panel-antes-y-después"
 
 [review]
-standards = "PENDING"
-spec = "PENDING"
+standards = "APPROVED"
+spec = "APPROVED"
 pending_findings = 0
 
 [[criteria]]
