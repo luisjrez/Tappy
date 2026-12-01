@@ -1,0 +1,73 @@
+---
+import logo from "../../../../../landing/screens/logo.png";
+---
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <nav aria-label="Volver al inicio">
+      <a href="/" aria-label="Tappy, volver al inicio">
+        <img src={logo.src} width="106" height="31" alt="Tappy" />
+      </a>
+    </nav>
+    <p class="disclaimer">
+      Tappy no es un banco. Tappy no custodia fondos. El pago se autoriza desde
+      una institución bancaria compatible.
+    </p>
+    <p class="copyright">© 2026 Tappy</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--dark, #0e3328);
+    color: #e3eee7;
+    padding: 28px 20px;
+  }
+  .footer-inner {
+    max-width: 1200px;
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr) 160px;
+    align-items: center;
+    gap: 32px;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+  }
+  a:focus-visible {
+    outline: 2px solid var(--mint, #9ae6c0);
+    outline-offset: 4px;
+  }
+  img {
+    display: block;
+    filter: brightness(0) invert(1);
+  }
+  p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.65;
+  }
+  .disclaimer {
+    text-align: center;
+  }
+  .copyright {
+    text-align: right;
+  }
+  @media (max-width: 768px) {
+    .footer-inner {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+    }
+    .disclaimer,
+    .copyright {
+      text-align: left;
+    }
+  }
+  @media (max-width: 360px) {
+    .site-footer {
+      padding-inline: 16px;
+    }
+  }
+</style>
