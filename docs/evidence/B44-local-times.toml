@@ -1,0 +1,48 @@
+ticket = "B44"
+revision = "a96784e"
+
+[vc01]
+status = "PASS"
+modality = "comparison"
+evidence = "docs/evidence/B44-local-times.md#b44-vc01--antes-y-después-del-panel"
+
+[review]
+standards = "PENDING"
+spec = "PENDING"
+pending_findings = 0
+
+[[criteria]]
+id = "B44-AC01"
+use_cases = ["B44-UC01"]
+mandatory = true
+
+[[criteria.cases]]
+id = "B44-TC01"
+mode = "automated"
+tests = [
+    "tests/backoffice/test_local_times.py::test_sales_and_their_detail_show_local_times",
+]
+
+[[criteria]]
+id = "B44-AC02"
+use_cases = ["B44-UC02"]
+mandatory = true
+
+[[criteria.cases]]
+id = "B44-TC02"
+mode = "automated"
+tests = [
+    "tests/backoffice/test_local_times.py::test_incidents_and_their_notes_show_local_times",
+]
+
+[[criteria]]
+id = "B44-AC03"
+use_cases = ["B44-UC03"]
+mandatory = true
+
+[[criteria.cases]]
+id = "B44-TC03"
+mode = "automated"
+tests = [
+    "tests/backoffice/test_local_times.py::test_the_configured_zone_sets_the_day_and_a_missing_bank_time_keeps_its_notice",
+]
