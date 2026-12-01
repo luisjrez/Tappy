@@ -1,0 +1,117 @@
+---
+const questions = [
+  [
+    "¿Tappy guarda mi dinero?",
+    "No. El dinero llega a la cuenta bancaria receptora del comercio; Tappy no es una billetera.",
+  ],
+  [
+    "¿Ver un QR significa que ya recibí el pago?",
+    "No. La solicitud no confirma recepción; debes esperar la evidencia validada.",
+  ],
+  [
+    "¿Mi cliente necesita instalar Tappy?",
+    "No necesita registrarse en Tappy. Debe contar con un recorrido compatible en su institución bancaria.",
+  ],
+  [
+    "¿Puedo crear una cuenta ahora?",
+    "El alta pública aún no está disponible. Esta página explica la experiencia diseñada.",
+  ],
+  [
+    "¿Qué pasa si el estado no está confirmado?",
+    "No asumas recepción. Comprueba el estado antes de entregar; una captura del pagador no sustituye la validación.",
+  ],
+];
+---
+
+<section id="ayuda" class="faq" aria-labelledby="faq-title">
+  <div class="inner">
+    <header>
+      <p class="eyebrow">Ayuda</p>
+      <h2 id="faq-title">Tus dudas, claras.</h2>
+      <p>Conoce qué hace Tappy y qué corresponde a tu banco.</p>
+    </header>
+    <div class="questions">
+      {questions.map(([question, answer]) => (
+        <details>
+          <summary>{question}</summary>
+          <p>{answer}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+<style>
+  .faq {
+    padding: 96px 20px;
+    background: var(--surface, #fafaf8);
+    color: var(--text, #19221d);
+  }
+  .inner {
+    max-width: 1200px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: 1fr 1.35fr;
+    gap: 80px;
+  }
+  .eyebrow {
+    text-transform: uppercase;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--brand, #185c46);
+    margin: 0 0 20px;
+  }
+  h2 {
+    font-size: 48px;
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+    margin: 0 0 20px;
+  }
+  header > p:last-child {
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--text-muted, #47564d);
+  }
+  details {
+    border-bottom: 1px solid #cbd9cf;
+    padding: 0;
+  }
+  summary {
+    padding: 24px 32px 24px 0;
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.5;
+    min-height: 48px;
+  }
+  summary::marker {
+    color: var(--brand, #185c46);
+  }
+  summary:focus-visible {
+    outline: 2px solid #185c46;
+    outline-offset: 4px;
+  }
+  details p {
+    margin: 0 0 24px;
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--text-muted, #47564d);
+  }
+  @media (max-width: 768px) {
+    .inner {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    .faq {
+      padding: 64px 20px;
+    }
+    h2 {
+      font-size: 36px;
+    }
+  }
+  @media (max-width: 360px) {
+    .faq {
+      padding-inline: 16px;
+    }
+  }
+</style>
