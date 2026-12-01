@@ -13,6 +13,7 @@ from tappy.backoffice.auth import AdminAuthProvider
 from tappy.backoffice.exceptions import ExceptionsView
 from tappy.backoffice.merchants import MerchantsView
 from tappy.backoffice.operators import OperatorsView
+from tappy.backoffice.policy import FirstPartyOnly
 from tappy.backoffice.sales import SalesView
 from tappy.identity.passwords import PasswordPolicy
 from tappy.identity.recovery import RecoveryService
@@ -44,6 +45,7 @@ def mount_admin(
         auth_provider=AdminAuthProvider(database, clock, policy, recovery),
         secret_key=secret,
         middlewares=[
+            Middleware(FirstPartyOnly),
             Middleware(
                 SessionMiddleware,
                 secret_key=secret,
@@ -51,7 +53,7 @@ def mount_admin(
                 max_age=settings.session_max_lifetime_seconds,
                 same_site="strict",
                 https_only=settings.admin_secure_cookies,
-            )
+            ),
         ],
     )
     admin.templates.env.filters["local_time"] = partial(local_time, zone=settings.zone)
