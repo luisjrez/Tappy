@@ -114,4 +114,9 @@ AC PASS / AC aplicables = 3/3 = **100 %**.
 | Ronda | Revisión | Standards | Spec | Hallazgos |
 | --- | --- | --- | --- | --- |
 | 1 | `a96784e` | REQUEST_CHANGES | REQUEST_CHANGES | Standards: README sin la hora local del panel; copias de `csrf`/`sign_in` en los tests de incidencias y operadores; notas: desfase UTC, expiración con nombre, helper de evento. Spec: TC03 sin citar el caso de la zona por defecto; checks sin registrar. Corregidos en `43f43fa` salvo el helper de evento (justificado) |
-| 2 | `43f43fa` | pendiente | pendiente | — |
+| 2 | `43f43fa` | APPROVE | APPROVE | Sin hallazgos. Spec: el formato con desfase difiere del ejemplo del ticket (anotado en #123); registrar el gate final |
+
+## Estado final
+
+- **Revisión aprobada:** `43f43fa` (código). Standards y Spec: APPROVE en la ronda 2, sin hallazgos abiertos.
+- **Umbral:** 3/3 = 100 %. Mutaciones: 8 de 8 detectadas.
