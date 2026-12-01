@@ -1,18 +1,16 @@
-import Problem from "./Problem.astro";
+import SectionPreview from "../previews/SectionPreview.astro";
 
 export default {
-  title: "Secciones/Problema",
-  component: Problem,
-  parameters: {
-    layout: "fullscreen",
-    docs: {
-      description: {
-        component:
-          "L05 · #98 · Pen aboaM · Referencia: docs/design/landing/2026-11-25/aboaM.png. Copy corregido: comprobar recepción antes de entregar. Estado: pendiente de verificación integrada.",
-      },
-    },
+  title: "Secciones/Problem",
+  component: SectionPreview,
+  parameters: { layout: "fullscreen" },
+  args: {
+    section: "Problem",
+    reference: "aboaM",
+    ticket: "L05",
+    issue: 98,
+    referenceAnchor: "problema-y-pasos",
   },
 };
 
 export const Default = {};
-export const Narrow = { globals: { viewport: { value: "mobile1" } } };

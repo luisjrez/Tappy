@@ -1,15 +1,16 @@
-import Component from "./FinalCta.astro";
+import SectionPreview from "../previews/SectionPreview.astro";
+
 export default {
   title: "Secciones/FinalCta",
-  component: Component,
-  parameters: {
-    layout: "fullscreen",
-    docs: {
-      description: {
-        component:
-          "L08 #101 · Fo93N · Alternativa interna aprobada; implementación en revisión.",
-      },
-    },
+  component: SectionPreview,
+  parameters: { layout: "fullscreen" },
+  args: {
+    section: "FinalCta",
+    reference: "Fo93N",
+    ticket: "L08",
+    issue: 101,
+    referenceAnchor: "cta-final",
   },
 };
+
 export const Default = {};

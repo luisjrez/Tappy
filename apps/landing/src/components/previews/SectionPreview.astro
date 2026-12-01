@@ -1,0 +1,84 @@
+---
+import Header from "../sections/Header.astro";
+import Hero from "../sections/Hero.astro";
+import Problem from "../sections/Problem.astro";
+import HowItWorks from "../sections/HowItWorks.astro";
+import Benefits from "../sections/Benefits.astro";
+import Payer from "../sections/Payer.astro";
+import Faq from "../sections/Faq.astro";
+import FinalCta from "../sections/FinalCta.astro";
+import Footer from "../sections/Footer.astro";
+
+const components = {
+  Header,
+  Hero,
+  Problem,
+  HowItWorks,
+  Benefits,
+  Payer,
+  Faq,
+  FinalCta,
+  Footer,
+};
+interface Props {
+  section: keyof typeof components;
+  reference: string;
+  ticket: string;
+  issue: number;
+  referenceAnchor: string;
+}
+const { section, reference, ticket, issue, referenceAnchor } = Astro.props;
+const Component = components[section];
+const targets =
+  section === "Header"
+    ? ["como-funciona", "tus-cobros", "para-tu-cliente", "ayuda"]
+    : ["Hero", "FinalCta"].includes(section)
+      ? ["como-funciona"]
+      : [];
+const referenceUrl = `https://github.com/luisjrez/Tappy/blob/e93d8f14fb6316d6219e164916584852eaafc2e0/docs/planning/LANDING_DESIGN_REFERENCES.md#${referenceAnchor}`;
+---
+
+<div data-section-preview={section}>
+  <Component />
+</div>
+<aside aria-label="Referencia de implementación" class="reference">
+  <a href={referenceUrl}>Referencia Pen: {reference}</a>
+  <p>
+    <a href={`https://github.com/luisjrez/Tappy/issues/${issue}`}>
+      {ticket} · #{issue}
+    </a>{" "}
+    · Estado: implementación en revisión
+  </p>
+</aside>
+{targets.map((target) => (
+  <section
+    id={target}
+    tabindex="-1"
+    aria-label={`Destino de ejemplo: ${target}`}
+    class="example-target"
+  >
+    <h2>Destino de ejemplo: {target}</h2>
+    <p>En la landing, este enlace lleva a la sección correspondiente.</p>
+  </section>
+))}
+
+<style>
+  .reference,
+  .example-target {
+    padding: 24px;
+    background: var(--surface);
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+  .reference a {
+    color: var(--brand);
+    display: inline-block;
+    padding-block: 12px;
+  }
+  .reference p {
+    margin: 0;
+  }
+  .example-target {
+    border-top: 1px solid #cbd9cf;
+  }
+</style>
