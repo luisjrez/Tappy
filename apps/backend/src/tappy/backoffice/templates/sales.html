@@ -13,7 +13,7 @@
                 {% for sale in sales %}
                     <tr data-sale="{{ sale.id }}">
                         <td><a href="{{ sales_url }}/{{ sale.id }}">{{ sale.reference }}</a></td>
-                        <td>{{ sale.created_at.isoformat() }}</td>
+                        <td>{{ sale.created_at | local_time }}</td>
                         <td>{{ pesos(sale.amount_cents) }}</td>
                         <td>{{ pesos(sale.confirmed_amount_cents) }}</td>
                         <td>{{ sale.status }}</td>

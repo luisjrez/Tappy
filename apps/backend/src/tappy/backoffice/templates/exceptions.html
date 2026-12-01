@@ -10,7 +10,7 @@
                 <tbody>
                 {% for incident in exceptions %}
                     <tr data-incident="{{ incident.id }}">
-                        <td>{{ incident.created_at.isoformat() }}</td>
+                        <td>{{ incident.created_at | local_time }}</td>
                         <td>{{ incident.reason }}</td>
                         <td>{{ incident.sale_reference or "unassociated" }}</td>
                         <td>{{ pesos(incident.expected_amount_cents) if incident.expected_amount_cents is not none else "—" }}</td>

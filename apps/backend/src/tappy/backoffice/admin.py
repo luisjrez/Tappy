@@ -1,5 +1,8 @@
 import logging
+from datetime import datetime
+from functools import partial
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from fastapi import FastAPI
 from starlette.middleware import Middleware
@@ -21,6 +24,11 @@ from tappy.platform.database import Database
 PANEL_COOKIE = "tappy_admin_session"
 ADMIN_BASE_URL = "/admin"
 TEMPLATES_DIR = Path(__file__).parent / "templates"
+LOCAL_TIME = "%Y-%m-%d %H:%M:%S %Z"
+
+
+def local_time(value: datetime, zone: ZoneInfo) -> str:
+    return value.astimezone(zone).strftime(LOCAL_TIME)
 
 
 def mount_admin(
@@ -46,6 +54,7 @@ def mount_admin(
             )
         ],
     )
+    admin.templates.env.filters["local_time"] = partial(local_time, zone=settings.zone)
     admin.add_view(
         OperatorsView(database, clock, ADMIN_BASE_URL, PasswordPolicy.from_settings(settings))
     )
