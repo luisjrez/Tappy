@@ -88,7 +88,7 @@ Mismos datos sintéticos (recorrido de la API de 79 pasos sobre una base `tappy_
 | Diferencia | Esperado | Observado | Clasificación |
 | --- | --- | --- | --- |
 | Fechas de ventas, intentos, transferencias e incidencias | Hora local con zona | `2026-12-01T14:33:11.27…+00:00` → `2026-12-01 08:33:11 CST` | Ajuste esperado |
-| Anchos de columna | Columnas de fecha más angostas | Las fechas ya no parten en dos líneas | Ajuste esperado |
+| Anchos de columna | Columnas de fecha más angostas | En el detalle, las fechas de intentos y transferencias ya no se parten en dos líneas | Ajuste esperado |
 | Importes, estados, referencias y cuentas enmascaradas | Sin cambios | Iguales | Sin regresión |
 
 ## Checks
