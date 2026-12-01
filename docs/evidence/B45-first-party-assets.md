@@ -7,7 +7,7 @@ Ticket: [#124](https://github.com/luisjrez/Tappy/issues/124) · Origen: recorrid
 ## Revisiones y escenario
 
 - **Trazabilidad:** B45-UC01–UC03, B45-AC01–AC03 y B45-VC01. Superficie: back office en navegador y cabeceras HTTP.
-- **Modalidad:** comparación. Antes = `main` (HTML y cabeceras) y B44 `43f43fa`, la base inmediata del stack, para las capturas; los dos cargan `rsms.me`. Después = `c8befad` (B45 con la ronda 2 de B44 integrada). Candidato de la ronda 1: `9f948b9` (Red) + `8173f8f` (función). Apilado sobre B44.
+- **Modalidad:** comparación. Antes = `main` (HTML y cabeceras) y B44 `43f43fa`, la base inmediata del stack, para las capturas; los dos cargan `rsms.me`. Después = `c8befad` (B45 con la ronda 2 de B44 integrada). Candidato de la ronda 1: `9f948b9` (Red) + `8173f8f` (función). Ronda 2: `3d76b35` (tests y README). Apilado sobre B44.
 - **Entorno:** macOS, Postgres 18.6 aislado, Python 3.14.8 y el navegador de T3. Fecha: 2026-12-01.
 
 ## Diseño
@@ -17,14 +17,16 @@ Ticket: [#124](https://github.com/luisjrez/Tappy/issues/124) · Origen: recorrid
   `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; form-action 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'`.
   - `'unsafe-inline'` en scripts y estilos se mantiene porque las plantillas de Starlette Admin traen `<script>` y `<style>` en línea; quitarlo requiere nonces en plantillas de terceros (punto abierto). Aun así, ningún origen externo puede servir scripts, estilos, fuentes, imágenes ni recibir formularios, y el panel no se puede enmarcar.
   - `/password-reset` (B42) no pasa por el middleware del panel y conserva su CSP con nonce.
+  - El middleware reemplaza cualquier otra CSP de una página del panel: el panel tiene una sola política. Ninguna página del panel define la suya hoy.
+- **README:** la sección del back office documenta los recursos propios, la CSP y por qué se mantiene `'unsafe-inline'`.
 
 ## Trazabilidad UC → AC → TC
 
 | UC | AC | TC | Tests | Resultado |
 | --- | --- | --- | --- | --- |
-| B45-UC01 | B45-AC01 | B45-TC01 | `test_the_panel_references_only_its_own_origin`: login, recuperación, ventas e incidencias y sus hojas de estilo, sin URLs a otro origen en `href`, `src`, `@import` ni `url()` | PASS |
+| B45-UC01 | B45-AC01 | B45-TC01 | `test_the_panel_references_only_its_own_origin`: login, recuperación, lista y detalle de ventas, lista y detalle de incidencias (con una venta en revisión sembrada) y sus hojas de estilo, sin URLs a otro origen en `href`, `src`, `@import` ni `url()` | PASS |
 | B45-UC02 | B45-AC02 | B45-TC02 | `test_the_panel_uses_system_fonts_and_every_linked_asset_is_served`: pila del sistema y sin «Inter Var» en cada página; todos los recursos `/admin/static/` enlazados responden `200`. Manual: capturas y red en VC01 | PASS |
-| B45-UC03 | B45-AC03 | B45-TC03 | `test_panel_pages_restrict_styles_and_fonts_to_their_own_origin`: en las cuatro páginas `font-src 'self'`, `style-src 'self' …` y `frame-ancestors 'none'`; `/password-reset` mantiene su CSP con nonce | PASS |
+| B45-UC03 | B45-AC03 | B45-TC03 | `test_panel_pages_restrict_styles_and_fonts_to_their_own_origin`: en las seis páginas, ninguna directiva admite otra fuente que `'self'`, `'none'`, `'unsafe-inline'` o `data:`, con `default-src 'self'`, `font-src 'self'`, `style-src 'self' …` y `frame-ancestors 'none'`; `/password-reset` mantiene su CSP con nonce | PASS |
 
 ## TDD
 
@@ -49,23 +51,29 @@ FAILED tests/backoffice/test_first_party_assets.py::test_panel_pages_restrict_st
 
 **Green** (`8173f8f`): 3 passed en `test_first_party_assets.py`; 60 passed en `tests/backoffice`.
 
-**Mutaciones** sobre `8173f8f`, con `tests/backoffice/test_first_party_assets.py`:
+**Mutaciones** sobre `3d76b35`, con `tests/backoffice/test_first_party_assets.py` (M6–M8 se agregaron en la ronda 2):
 
 ```
-M1 plantilla base sin sobrescribir fuentes: 2 failed, 1 passed in 1.66s
+M1 plantilla base sin sobrescribir fuentes: 2 failed, 1 passed in 2.30s
     test_the_panel_references_only_its_own_origin
     test_the_panel_uses_system_fonts_and_every_linked_asset_is_served
-M2 sin política: 1 failed, 2 passed in 1.65s
+M2 sin política: 1 failed, 2 passed in 2.46s
     test_panel_pages_restrict_styles_and_fonts_to_their_own_origin
-M3 fuentes de cualquier origen: 1 failed, 2 passed in 1.71s
+M3 fuentes de cualquier origen: 1 failed, 2 passed in 2.41s
     test_panel_pages_restrict_styles_and_fonts_to_their_own_origin
-M4 estilos de cualquier origen: 1 failed, 2 passed in 1.74s
+M4 estilos de cualquier origen: 1 failed, 2 passed in 2.37s
     test_panel_pages_restrict_styles_and_fonts_to_their_own_origin
-M5 panel enmarcable: 1 failed, 2 passed in 1.78s
+M5 panel enmarcable: 1 failed, 2 passed in 2.46s
+    test_panel_pages_restrict_styles_and_fonts_to_their_own_origin
+M6 CDN en script-src: 1 failed, 2 passed in 2.40s
+    test_panel_pages_restrict_styles_and_fonts_to_their_own_origin
+M7 imágenes de terceros: 1 failed, 2 passed in 2.38s
+    test_panel_pages_restrict_styles_and_fonts_to_their_own_origin
+M8 default-src abierto: 1 failed, 2 passed in 2.40s
     test_panel_pages_restrict_styles_and_fonts_to_their_own_origin
 ```
 
-Las 5 se detectan.
+Las 8 se detectan.
 
 ## Aplicabilidad por superficie
 
@@ -147,4 +155,5 @@ AC PASS / AC aplicables = 3/3 = **100 %**.
 
 | Ronda | Revisión | Standards | Spec | Hallazgos |
 | --- | --- | --- | --- | --- |
-| 1 | `8173f8f` | pendiente | pendiente | — |
+| 1 | `8173f8f` | REQUEST_CHANGES | REQUEST_CHANGES | Standards: README sin la política del panel; el test de CSP solo miraba tres directivas; notas: documentar `'unsafe-inline'` y que el middleware reemplaza otra CSP. Spec: TC01 sin los detalles de venta e incidencia; checks sin registrar. Corregidos en `3d76b35` (la sobrescritura se mantiene y se documenta) |
+| 2 | `3d76b35` | pendiente | pendiente | — |
