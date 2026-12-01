@@ -141,7 +141,7 @@ La prueba «sin red externa» del ticket queda demostrada por construcción: el 
 
 ## Checks
 
-Pendiente del gate final sobre B45 con B44 final integrado.
+`uv run python -m quality.check` con `.env` exportado, sobre `a0c010a` (B45 con B44 final integrado): format, lint, types, hygiene, migrations, tests (827 passed), api y evidence en PASS; B45 APPROVED en `94687af`.
 
 ## Umbral
 
@@ -162,3 +162,4 @@ AC PASS / AC aplicables = 3/3 = **100 %**.
 
 - **Revisión aprobada:** código `8173f8f`, tests `94687af`. Standards y Spec: APPROVE en la ronda 2, sin hallazgos abiertos.
 - **Umbral:** 3/3 = 100 %. Mutaciones: 8 de 8 detectadas.
+- **Gate final:** los 8 pasos en PASS (827 tests).
