@@ -1,0 +1,136 @@
+# Evidencia — B45 Servir el back office sin recursos de terceros
+
+Ticket: [#124](https://github.com/luisjrez/Tappy/issues/124) · Origen: recorrido visual del 2026-12-01 · Protocolo: [TICKET_QUALITY_PROTOCOL](../planning/TICKET_QUALITY_PROTOCOL.md) · Manifiesto: [B45-first-party-assets.toml](B45-first-party-assets.toml)
+
+> Cambio solo del back office: plantilla base y cabecera CSP. Sin cambios en API ni datos. Datos sintéticos.
+
+## Revisiones y escenario
+
+- **Trazabilidad:** B45-UC01–UC03, B45-AC01–AC03 y B45-VC01. Superficie: back office en navegador y cabeceras HTTP.
+- **Modalidad:** comparación. Antes = `main` (HTML y cabeceras) y B44 `a96784e`, la base inmediata del stack, para las capturas; los dos cargan `rsms.me`. Candidato de la ronda 1: `9f948b9` (Red) + `8173f8f` (función). Apilado sobre B44.
+- **Entorno:** macOS, Postgres 18.6 aislado, Python 3.14.8 y el navegador de T3. Fecha: 2026-12-01.
+
+## Diseño
+
+- **Fuente:** `templates/base.html` del panel extiende `@core/base.html` de Starlette Admin y sustituye el bloque `fonts`, que hacía `@import` de `https://rsms.me/inter/inter.css`, por la pila tipográfica del sistema (`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, …`). Se eligió la fuente del sistema en lugar de alojar Inter: no agrega binarios ni licencias al repositorio.
+- **CSP:** `tappy.backoffice.policy.FirstPartyOnly`, un middleware ASGI del panel, agrega a cada respuesta de `/admin`:
+  `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; form-action 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'`.
+  - `'unsafe-inline'` en scripts y estilos se mantiene porque las plantillas de Starlette Admin traen `<script>` y `<style>` en línea; quitarlo requiere nonces en plantillas de terceros (punto abierto). Aun así, ningún origen externo puede servir scripts, estilos, fuentes, imágenes ni recibir formularios, y el panel no se puede enmarcar.
+  - `/password-reset` (B42) no pasa por el middleware del panel y conserva su CSP con nonce.
+
+## Trazabilidad UC → AC → TC
+
+| UC | AC | TC | Tests | Resultado |
+| --- | --- | --- | --- | --- |
+| B45-UC01 | B45-AC01 | B45-TC01 | `test_the_panel_references_only_its_own_origin`: login, recuperación, ventas e incidencias y sus hojas de estilo, sin URLs a otro origen en `href`, `src`, `@import` ni `url()` | PASS |
+| B45-UC02 | B45-AC02 | B45-TC02 | `test_the_panel_uses_system_fonts_and_every_linked_asset_is_served`: pila del sistema y sin «Inter Var» en cada página; todos los recursos `/admin/static/` enlazados responden `200`. Manual: capturas y red en VC01 | PASS |
+| B45-UC03 | B45-AC03 | B45-TC03 | `test_panel_pages_restrict_styles_and_fonts_to_their_own_origin`: en las cuatro páginas `font-src 'self'`, `style-src 'self' …` y `frame-ancestors 'none'`; `/password-reset` mantiene su CSP con nonce | PASS |
+
+## TDD
+
+**Red** sobre `9f948b9` (panel con B44):
+
+```
+E       AssertionError: assert [('/admin/log...r/inter.css')] == []
+E         
+E         Left contains 4 more items, first extra item: ('/admin/login', 'https://rsms.me/inter/inter.css')
+E         Use -v to get more diff
+E       assert False
+E        +  where False = all(<generator object test_the_panel_uses_system_fonts_and_every_linked_asset_is_served.<locals>.<genexpr> at 0x10dfcb5e0>)
+E           AssertionError: /admin/login
+E           assert None == "'self'"
+E            +  where None = <built-in method get of dict object at 0x10e632b40>('font-src')
+E            +    where <built-in method get of dict object at 0x10e632b40> = {}.get
+FAILED tests/backoffice/test_first_party_assets.py::test_the_panel_references_only_its_own_origin
+FAILED tests/backoffice/test_first_party_assets.py::test_the_panel_uses_system_fonts_and_every_linked_asset_is_served
+FAILED tests/backoffice/test_first_party_assets.py::test_panel_pages_restrict_styles_and_fonts_to_their_own_origin
+3 failed in 1.72s
+```
+
+**Green** (`8173f8f`): 3 passed en `test_first_party_assets.py`; 60 passed en `tests/backoffice`.
+
+**Mutaciones** sobre `8173f8f`, con `tests/backoffice/test_first_party_assets.py`:
+
+```
+M1 plantilla base sin sobrescribir fuentes: 2 failed, 1 passed in 1.66s
+    test_the_panel_references_only_its_own_origin
+    test_the_panel_uses_system_fonts_and_every_linked_asset_is_served
+M2 sin política: 1 failed, 2 passed in 1.65s
+    test_panel_pages_restrict_styles_and_fonts_to_their_own_origin
+M3 fuentes de cualquier origen: 1 failed, 2 passed in 1.71s
+    test_panel_pages_restrict_styles_and_fonts_to_their_own_origin
+M4 estilos de cualquier origen: 1 failed, 2 passed in 1.74s
+    test_panel_pages_restrict_styles_and_fonts_to_their_own_origin
+M5 panel enmarcable: 1 failed, 2 passed in 1.78s
+    test_panel_pages_restrict_styles_and_fonts_to_their_own_origin
+```
+
+Las 5 se detectan.
+
+## Aplicabilidad por superficie
+
+| Superficie | Aplica | Justificación |
+| --- | --- | --- |
+| Back office | Sí | Red, cabeceras y capturas abajo |
+| Página de restablecimiento (B42) | Sí, sin cambios | Su CSP con nonce se verifica en TC03 y abajo |
+| API y datos | No aplica | Sin cambios |
+
+## B45-VC01 — red y panel antes y después
+
+**Cabeceras y referencias externas del HTML:**
+
+```
+## main: GET /admin/login
+HTTP/1.1 200 OK
+content-type: text/html; charset=utf-8
+external references:
+https://rsms.me/inter/inter.css
+
+## b45: GET /admin/login
+HTTP/1.1 200 OK
+content-type: text/html; charset=utf-8
+content-security-policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; form-action 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'
+external references:
+(none)
+## b45: GET /password-reset
+HTTP/1.1 200 OK
+content-security-policy: default-src 'none'; script-src 'nonce-…'; style-src 'nonce-…'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
+```
+
+**Red en el navegador** (mismo panel, mismos datos sintéticos de `tappy_demo`):
+- Antes, con `main` y con B44: cada página pidió `https://rsms.me/inter/inter.css` y `https://rsms.me/inter/font-files/InterVariable.woff2`.
+- Después, con `8173f8f`: todas las peticiones fueron a `localhost:8010` y la consola quedó sin errores de CSP.
+
+**Comportamiento bajo la CSP** (después): el menú de usuario abre (JavaScript del panel) y el formulario de nota se envía con su token CSRF y muestra «Note added».
+
+| Vista | Antes (B44) | Después |
+| --- | --- | --- |
+| Detalle de venta en revisión | ![antes](B45/before-sale-review.png) | ![después](B45/after-sale-review.png) |
+| Menú de usuario | — | ![después](B45/after-user-menu.png) |
+| Nota en una incidencia | — | ![después](B45/after-incident-note.png) |
+
+| Diferencia | Esperado | Observado | Clasificación |
+| --- | --- | --- | --- |
+| Tipografía | Fuente del sistema en lugar de Inter | San Francisco (macOS) con métricas muy parecidas; nada recortado | Ajuste esperado |
+| Peticiones externas | Ninguna | Ninguna | Ajuste esperado |
+| Menús, formularios y mensajes | Igual que antes | Funcionan | Sin regresión |
+
+La prueba «sin red externa» del ticket queda demostrada por construcción: el panel ya no pide nada fuera de su origen (TC01 y la red observada), así que cortar internet no cambia lo que carga. No se desconectó la red de la máquina.
+
+## Checks
+
+Pendiente del gate de la ronda 1.
+
+## Umbral
+
+AC PASS / AC aplicables = 3/3 = **100 %**.
+
+## Puntos abiertos
+
+- Quitar `'unsafe-inline'` de `script-src` y `style-src` exige nonces o hashes en las plantillas de Starlette Admin.
+
+## Review Standards/Spec
+
+| Ronda | Revisión | Standards | Spec | Hallazgos |
+| --- | --- | --- | --- | --- |
+| 1 | `8173f8f` | pendiente | pendiente | — |

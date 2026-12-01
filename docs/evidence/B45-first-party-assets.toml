@@ -1,0 +1,48 @@
+ticket = "B45"
+revision = "8173f8f"
+
+[vc01]
+status = "PASS"
+modality = "comparison"
+evidence = "docs/evidence/B45-first-party-assets.md#b45-vc01--red-y-panel-antes-y-después"
+
+[review]
+standards = "PENDING"
+spec = "PENDING"
+pending_findings = 0
+
+[[criteria]]
+id = "B45-AC01"
+use_cases = ["B45-UC01"]
+mandatory = true
+
+[[criteria.cases]]
+id = "B45-TC01"
+mode = "automated"
+tests = [
+    "tests/backoffice/test_first_party_assets.py::test_the_panel_references_only_its_own_origin",
+]
+
+[[criteria]]
+id = "B45-AC02"
+use_cases = ["B45-UC02"]
+mandatory = true
+
+[[criteria.cases]]
+id = "B45-TC02"
+mode = "automated"
+tests = [
+    "tests/backoffice/test_first_party_assets.py::test_the_panel_uses_system_fonts_and_every_linked_asset_is_served",
+]
+
+[[criteria]]
+id = "B45-AC03"
+use_cases = ["B45-UC03"]
+mandatory = true
+
+[[criteria.cases]]
+id = "B45-TC03"
+mode = "automated"
+tests = [
+    "tests/backoffice/test_first_party_assets.py::test_panel_pages_restrict_styles_and_fonts_to_their_own_origin",
+]
