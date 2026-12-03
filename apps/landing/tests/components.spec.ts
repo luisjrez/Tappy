@@ -4,7 +4,9 @@ test("L13-TC02: CTA compartido tiene superficie operable y nombre accesible", as
   page,
 }) => {
   await page.goto("/");
-  const cta = page.getByRole("link", { name: "Cómo funciona", exact: true });
+  const cta = page
+    .locator(".hero")
+    .getByRole("link", { name: "Cómo funciona", exact: true });
   const box = await cta.boundingBox();
   expect(box?.height).toBeGreaterThanOrEqual(48);
   await cta.focus();

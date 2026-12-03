@@ -14,7 +14,10 @@ test("L02-TC02: contenido y navegación disponibles sin JavaScript", async ({
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "Cobra con claridad",
   );
-  await page.getByRole("link", { name: "Cómo funciona", exact: true }).click();
+  await page
+    .locator(".hero")
+    .getByRole("link", { name: "Cómo funciona", exact: true })
+    .click();
   await expect(page).toHaveURL(/#como-funciona$/);
   await expect(page.locator("#como-funciona")).toBeVisible();
 });
@@ -55,10 +58,10 @@ for (const viewport of [
 }
 
 for (const zoom of [1, 2]) {
-  test(`L02-VC01: reflow 320 CSS px y ampliación ${zoom * 100}%`, async ({
+  test(`L02-VC01: ${zoom === 1 ? "reflow 320 CSS px" : "ampliación CSS 200% en escritorio"}`, async ({
     page,
   }, testInfo) => {
-    await page.setViewportSize({ width: 320, height: 800 });
+    await page.setViewportSize({ width: zoom === 1 ? 320 : 1440, height: 800 });
     for (const route of ["/", "/ruta-inexistente"]) {
       await page.goto(route);
       await page.evaluate((factor) => {
@@ -72,10 +75,13 @@ for (const zoom of [1, 2]) {
         ),
       ).toBe(true);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-      const link = page.getByRole("link", {
-        name: route === "/" ? "Cómo funciona" : "Volver al inicio",
-        exact: true,
-      });
+      const link = (route === "/" ? page.locator(".hero") : page).getByRole(
+        "link",
+        {
+          name: route === "/" ? "Cómo funciona" : "Volver al inicio",
+          exact: true,
+        },
+      );
       await link.scrollIntoViewIfNeeded();
       await expect(link).toBeVisible();
       await page.screenshot({
