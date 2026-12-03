@@ -1,0 +1,652 @@
+---
+const days = ["L", "M", "M", "J", "V", "S", "D"];
+const bars = [40, 58, 34, 70, 50, 88, 64];
+---
+
+<section id="tus-cobros" class="benefits" aria-labelledby="benefits-title">
+  <div class="content">
+    <header class="intro">
+      <div>
+        <p class="eyebrow">Tus cobros, claros</p>
+        <h2 id="benefits-title">Así se verá el seguimiento de tus cobros.</h2>
+      </div>
+      <p>
+        Ejemplos ilustrativos de la experiencia diseñada; las funciones
+        disponibles se confirmarán al habilitar el acceso.
+      </p>
+    </header>
+    <div class="top-grid">
+      <article class="card summary">
+        <div class="summary-copy">
+          <p class="eyebrow">Resumen del negocio</p>
+          <h3>¿Cómo va la semana? Ya lo sabes.</h3>
+          <p>
+            Consulta lo recibido por día, semana y mes. Solo transferencias
+            confirmadas.
+          </p>
+          <div class="total">
+            <span>Ejemplo ilustrativo · esta semana</span>
+            <strong>$6,480.00</strong>
+          </div>
+          <div class="bars" aria-hidden="true">
+            {bars.map((height, i) => (
+              <div>
+                <span style={`height:${height}px`}></span>
+                <small>{days[i]}</small>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div class="phone summary-phone" aria-hidden="true">
+          <div class="phone-top">
+            <small>9:41</small>
+            <h4>Resumen</h4>
+            <div class="tabs">
+              Día <b>Semana</b> Mes
+            </div>
+            <small>Recibido · semana ilustrativa</small>
+            <strong>$6,480.00</strong>
+            <small>42 transferencias confirmadas</small>
+          </div>
+          <div class="phone-body">
+            <span>Sábado · tu mejor día</span>
+            <b class="day-amount">$1,450.00</b>
+            <div class="mini-bars">
+              {bars.map((height) => (
+                <i style={`height:${height}px`}></i>
+              ))}
+            </div>
+            <p class="row">
+              <span>Periodo</span>
+              <b>Semana</b>
+            </p>
+            <p class="row">
+              <span>Ver día por día</span>
+              <b>›</b>
+            </p>
+          </div>
+        </div>
+      </article>
+      <article class="card history">
+        <p class="eyebrow">Historial</p>
+        <h3>Confirmado o pendiente, sin adivinar.</h3>
+        <p>
+          Distingue cobros confirmados y pendientes. Cada estado cuenta una
+          historia diferente.
+        </p>
+        <div class="phone" aria-hidden="true">
+          <div class="phone-top">
+            <small>9:41</small>
+            <h4>Historial</h4>
+            <span>Cobros del comercio</span>
+          </div>
+          <div class="phone-body">
+            <b>Hoy</b>
+            <p class="transaction">
+              <span class="check">✓</span>
+              <span>
+                <b>Pago recibido</b>
+                <small>Recepción validada</small>
+              </span>
+              <strong>$450.00</strong>
+            </p>
+            <p class="transaction">
+              <span class="waiting">◷</span>
+              <span>
+                <b>Esperando pago</b>
+                <small>Sin recepción confirmada</small>
+              </span>
+              <strong>$120.00</strong>
+            </p>
+            <p class="transaction">
+              <span class="check">✓</span>
+              <span>
+                <b>Pago recibido</b>
+                <small>Recepción validada</small>
+              </span>
+              <strong>$300.00</strong>
+            </p>
+          </div>
+        </div>
+      </article>
+    </div>
+    <div class="bottom-grid">
+      <article class="card receipt">
+        <p class="eyebrow">Comprobantes</p>
+        <h3>Un registro de la recepción.</h3>
+        <p>Comprobantes: función diseñada, pendiente de disponibilidad.</p>
+        <div class="phone" aria-hidden="true">
+          <div class="phone-top receipt-top">
+            <small>9:41</small>
+            <b class="brand">◐ tappy</b>
+            <span class="received-icon">✓</span>
+            <b>Pago recibido</b>
+            <strong>$450.00</strong>
+            <span>Panadería Aurora</span>
+            <small>Ejemplo ilustrativo</small>
+          </div>
+          <div class="phone-body">
+            <p class="row">
+              Importe recibido <b>$450.00</b>
+            </p>
+            <p class="row">
+              Moneda <b>MXN</b>
+            </p>
+          </div>
+        </div>
+      </article>
+      <article class="card notices">
+        <p class="eyebrow">Avisos</p>
+        <h3>Información para dar seguimiento.</h3>
+        <p>Avisos: función diseñada, pendiente de disponibilidad.</p>
+        <div class="phone" aria-hidden="true">
+          <div class="phone-top">
+            <small>9:41</small>
+            <h4>Notificaciones</h4>
+            <span>Experiencia diseñada</span>
+          </div>
+          <div class="phone-body">
+            <b>Hoy</b>
+            <p class="notice">
+              <span class="check">✓</span>
+              <span>
+                <b>Pago recibido · $450.00</b>
+                <small>Recepción validada</small>
+              </span>
+            </p>
+            <p class="notice">
+              <span class="waiting">◷</span>
+              <span>
+                <b>Cobro pendiente · $120.00</b>
+                <small>Comprueba el estado antes de entregar.</small>
+              </span>
+            </p>
+            <p class="notice">
+              <span class="check">✓</span>
+              <span>
+                <b>Pago recibido · $300.00</b>
+                <small>Recepción validada</small>
+              </span>
+            </p>
+          </div>
+        </div>
+      </article>
+      <article class="card daily">
+        <p class="eyebrow">Día por día</p>
+        <h3>Lo recibido, en perspectiva.</h3>
+        <p>
+          Cuánto recibiste cada día y en cuántas transferencias confirmadas.
+        </p>
+        <div class="phone" aria-hidden="true">
+          <div class="phone-top">
+            <small>9:41</small>
+            <h4>Resumen</h4>
+            <small>Semana ilustrativa</small>
+            <strong>$6,480.00</strong>
+            <small>42 transferencias confirmadas</small>
+          </div>
+          <div class="phone-body">
+            {[
+              ["Lunes", "$720.00"],
+              ["Martes", "$640.00"],
+              ["Miércoles", "$880.00"],
+            ].map(([day, amount], i) => (
+              <div class="daily-row">
+                <p class="row">
+                  <b>{day}</b>
+                  <b>{amount}</b>
+                </p>
+                <span style={`width:${55 + i * 12}%`}></span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </article>
+    </div>
+    <p class="disclaimer">
+      Importes ficticios para ilustrar el diseño. Lo recibido no representa tu
+      saldo bancario ni tu utilidad.
+    </p>
+  </div>
+</section>
+<style>
+  .benefits {
+    background: var(--brand, #185c46);
+    color: white;
+    padding: 112px 20px;
+    position: relative;
+    isolation: isolate;
+  }
+  .benefits::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0.12;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M22 14v16M14 22h16' fill='none' stroke='%239ae6c0' stroke-width='2'/%3E%3C/svg%3E");
+  }
+  .content {
+    max-width: 1200px;
+    margin: auto;
+  }
+  .intro {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+    align-items: end;
+    margin-bottom: 56px;
+  }
+  .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.13em;
+    font-size: 12px;
+    line-height: 1.5;
+    font-weight: 700;
+    margin: 0 0 16px;
+  }
+  .intro .eyebrow {
+    color: #a0e5c5;
+  }
+  h2 {
+    font-size: 48px;
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+    margin: 0;
+  }
+  .intro > p {
+    font-size: 20px;
+    line-height: 1.55;
+    margin: 0;
+    color: #d1e9dc;
+  }
+  .top-grid {
+    display: grid;
+    grid-template-columns: 1.8fr 1fr;
+    gap: 24px;
+  }
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 54px;
+  }
+  .card {
+    border-radius: 28px;
+    padding: 36px;
+    background: white;
+    color: #19221d;
+    overflow: hidden;
+  }
+  .card > .eyebrow {
+    color: #185c46;
+  }
+  .card h3 {
+    font-size: 24px;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    margin: 0 0 16px;
+  }
+  .card p:not(.eyebrow) {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .card > p:not(.eyebrow) {
+    color: #47564d;
+    margin: 0 0 32px;
+  }
+  .summary {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 24px;
+    background: #10392d;
+    color: white;
+    border: 1px solid #7fb99c55;
+    padding: 40px 20px 0 40px;
+  }
+  .summary-copy > p:not(.eyebrow) {
+    color: #d4e9dd;
+  }
+  .summary .eyebrow {
+    color: #9ae6c0;
+  }
+  .summary h3 {
+    font-size: 30px;
+  }
+  .total {
+    margin-top: 70px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .total span {
+    font-size: 14px;
+  }
+  .total strong {
+    font-size: 44px;
+    letter-spacing: -0.03em;
+  }
+  .bars {
+    display: flex;
+    align-items: end;
+    gap: 12px;
+    margin: 36px 0 38px;
+  }
+  .bars > div {
+    flex: 1;
+    text-align: center;
+  }
+  .bars span {
+    display: block;
+    background: #2d8062;
+    border-radius: 18px 18px 0 0;
+  }
+  .bars > div:nth-child(6) span {
+    background: #9ae6c0;
+  }
+  .bars small {
+    display: block;
+    margin-top: 14px;
+    font-size: 11px;
+  }
+  .phone {
+    max-width: 280px;
+    margin: 32px auto -36px;
+    border: 9px solid #14221c;
+    border-bottom: 0;
+    border-radius: 44px 44px 0 0;
+    background: #fafbf8;
+    color: #19221d;
+    overflow: hidden;
+    text-align: left;
+  }
+  .summary-phone {
+    width: 100%;
+    margin: 0 0 0;
+    align-self: end;
+  }
+  .phone-top {
+    background: #185c46;
+    color: white;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .phone-top h4 {
+    font-size: 22px;
+    line-height: 1.2;
+    margin: 14px 0 0;
+    letter-spacing: -0.03em;
+  }
+  .phone-top small,
+  .phone-top > span {
+    font-size: 10px;
+  }
+  .phone-top strong {
+    font-size: 32px;
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+  }
+  .phone-body {
+    padding: 16px;
+    font-size: 11px;
+  }
+  .phone-body p {
+    margin: 14px 0;
+    font-size: 11px !important;
+  }
+  .phone-body > span {
+    font-size: 10px;
+  }
+  .tabs {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #ffffff22;
+    padding: 3px 6px;
+    border-radius: 6px;
+    font-size: 10px;
+  }
+  .tabs b {
+    background: white;
+    color: #10392d;
+    border-radius: 5px;
+    padding: 6px 16px;
+  }
+  .day-amount {
+    display: block;
+    color: #185c46;
+    font-size: 20px;
+    margin-top: 4px;
+  }
+  .mini-bars {
+    display: flex;
+    align-items: end;
+    gap: 4px;
+    margin: 26px 0 18px;
+  }
+  .mini-bars i {
+    flex: 1;
+    background: #cee4d9;
+    border-radius: 5px 5px 0 0;
+  }
+  .mini-bars i:nth-child(6) {
+    background: #185c46;
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    border-top: 1px solid #dce3dc;
+    padding-top: 12px;
+  }
+  .transaction {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #e1e5de;
+  }
+  .transaction > span:nth-child(2),
+  .notice > span:nth-child(2) {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .transaction strong {
+    margin-left: auto;
+    font-size: 10px;
+  }
+  .transaction small,
+  .notice small {
+    font-size: 9px;
+  }
+  .check {
+    color: #185c46;
+  }
+  .waiting {
+    color: #866015;
+  }
+  .receipt-top {
+    align-items: center;
+  }
+  .receipt-top > small:first-child {
+    align-self: start;
+  }
+  .brand {
+    font-size: 18px;
+    margin: 12px 0;
+  }
+  .received-icon {
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: white;
+    color: #185c46;
+    font-size: 28px !important;
+    margin: 6px 0;
+  }
+  .notices {
+    background: #fcf0d4;
+  }
+  .notices > .eyebrow {
+    color: #654611;
+  }
+  .notices .phone {
+    margin-top: 40px;
+  }
+  .notice {
+    display: flex;
+    gap: 8px;
+    border-bottom: 1px solid #e0e5dc;
+    padding-bottom: 14px;
+  }
+  .daily {
+    background: #9ae6c0;
+  }
+  .daily-row > span {
+    height: 4px;
+    background: #98c6ae;
+    display: block;
+  }
+  .disclaimer {
+    font-size: 13px;
+    line-height: 1.6;
+    color: #d4e9dd;
+    margin: 28px 0 0;
+  }
+  @media (max-width: 1100px) {
+    .summary {
+      grid-template-columns: 1fr 1fr;
+      padding-left: 24px;
+      gap: 12px;
+    }
+    .card {
+      padding: 28px;
+    }
+    .summary {
+      padding-bottom: 0;
+    }
+    .phone {
+      margin-bottom: -28px;
+    }
+    .summary-phone {
+      margin-bottom: 0;
+    }
+    .summary h3 {
+      font-size: 26px;
+    }
+    .total strong {
+      font-size: 36px;
+    }
+    .bars {
+      gap: 7px;
+    }
+    .bottom-grid {
+      gap: 18px;
+    }
+  }
+  @media (max-width: 800px) {
+    .benefits {
+      padding: 72px 20px;
+    }
+    .intro {
+      grid-template-columns: 1fr;
+      gap: 24px;
+      margin-bottom: 36px;
+    }
+    h2 {
+      font-size: 40px;
+      max-width: 600px;
+    }
+    .intro > p {
+      font-size: 18px;
+      max-width: 600px;
+    }
+    .top-grid,
+    .bottom-grid {
+      grid-template-columns: 1fr;
+    }
+    .bottom-grid {
+      margin-top: 24px;
+      gap: 24px;
+    }
+    .history .phone {
+      max-width: 300px;
+    }
+    .card {
+      padding: 32px;
+    }
+    .summary {
+      padding-bottom: 0;
+    }
+    .phone {
+      margin-bottom: -32px;
+    }
+    .summary-phone {
+      margin-bottom: 0;
+    }
+    .total {
+      margin-top: 40px;
+    }
+    .card > p:not(.eyebrow) {
+      max-width: 560px;
+    }
+    .bottom-grid .phone {
+      max-width: 280px;
+    }
+  }
+  @media (max-width: 480px) {
+    .benefits {
+      padding: 56px 16px;
+    }
+    .card {
+      padding: 26px;
+    }
+    .summary {
+      display: block;
+      padding-bottom: 0;
+    }
+    .summary-copy {
+      max-width: none;
+    }
+    .summary-phone {
+      max-width: 260px;
+      margin: 0 auto;
+    }
+    .total {
+      margin-top: 32px;
+    }
+    .bars {
+      max-width: 300px;
+      margin-bottom: 32px;
+    }
+    .phone {
+      margin-bottom: -26px;
+    }
+    .summary-phone {
+      margin-bottom: 0;
+    }
+    h2 {
+      font-size: 36px;
+    }
+    .card h3 {
+      font-size: 25px;
+    }
+    .summary h3 {
+      font-size: 28px;
+    }
+    .top-grid,
+    .bottom-grid {
+      gap: 20px;
+    }
+    .bottom-grid {
+      margin-top: 20px;
+    }
+    .total strong {
+      font-size: 40px;
+    }
+  }
+</style>
