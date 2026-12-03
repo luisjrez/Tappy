@@ -72,6 +72,7 @@ class TransferResponse(BaseModel):
 class ExceptionResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
+    id: str
     reason: ExceptionReason
     expected_amount_cents: int | None
     received_amount_cents: int | None
@@ -248,7 +249,7 @@ class RequestedReconciliationResponse(BaseModel):
     job: ReviewJobResponse
 
 
-class ExceptionDetailResponse(BaseModel):
+class IncidentSummaryResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: str
@@ -256,10 +257,17 @@ class ExceptionDetailResponse(BaseModel):
     sale_id: str | None
     sale_reference: str | None
     event_id: str | None
-    provider_transaction_id: str | None
     expected_amount_cents: int | None
     received_amount_cents: int | None
     created_at: datetime
+
+
+class IncidentListResponse(BaseModel):
+    items: list[IncidentSummaryResponse]
+
+
+class ExceptionDetailResponse(IncidentSummaryResponse):
+    provider_transaction_id: str | None
     resolved_at: datetime | None
     notes: list[NoteResponse]
     reconciliation: ReviewJobResponse | None

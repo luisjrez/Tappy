@@ -1,5 +1,8 @@
 import logging
+from datetime import datetime
+from functools import partial
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from fastapi import FastAPI
 from starlette.middleware import Middleware
@@ -10,6 +13,7 @@ from tappy.backoffice.auth import AdminAuthProvider
 from tappy.backoffice.exceptions import ExceptionsView
 from tappy.backoffice.merchants import MerchantsView
 from tappy.backoffice.operators import OperatorsView
+from tappy.backoffice.policy import FirstPartyOnly
 from tappy.backoffice.sales import SalesView
 from tappy.identity.passwords import PasswordPolicy
 from tappy.identity.recovery import RecoveryService
@@ -21,6 +25,11 @@ from tappy.platform.database import Database
 PANEL_COOKIE = "tappy_admin_session"
 ADMIN_BASE_URL = "/admin"
 TEMPLATES_DIR = Path(__file__).parent / "templates"
+LOCAL_TIME = "%Y-%m-%d %H:%M:%S %Z (%z)"
+
+
+def local_time(value: datetime, zone: ZoneInfo) -> str:
+    return value.astimezone(zone).strftime(LOCAL_TIME)
 
 
 def mount_admin(
@@ -36,6 +45,7 @@ def mount_admin(
         auth_provider=AdminAuthProvider(database, clock, policy, recovery),
         secret_key=secret,
         middlewares=[
+            Middleware(FirstPartyOnly),
             Middleware(
                 SessionMiddleware,
                 secret_key=secret,
@@ -43,9 +53,10 @@ def mount_admin(
                 max_age=settings.session_max_lifetime_seconds,
                 same_site="strict",
                 https_only=settings.admin_secure_cookies,
-            )
+            ),
         ],
     )
+    admin.templates.env.filters["local_time"] = partial(local_time, zone=settings.zone)
     admin.add_view(
         OperatorsView(database, clock, ADMIN_BASE_URL, PasswordPolicy.from_settings(settings))
     )

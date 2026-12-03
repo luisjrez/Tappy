@@ -1,0 +1,48 @@
+ticket = "B43"
+revision = "dd6e567"
+
+[vc01]
+status = "PASS"
+modality = "comparison"
+evidence = "docs/evidence/B43-incident-list.md#b43-vc01--contrato-y-api"
+
+[review]
+standards = "APPROVED"
+spec = "APPROVED"
+pending_findings = 0
+
+[[criteria]]
+id = "B43-AC01"
+use_cases = ["B43-UC01"]
+mandatory = true
+
+[[criteria.cases]]
+id = "B43-TC01"
+mode = "automated"
+tests = [
+    "tests/sales/test_incident_list.py::test_an_admin_lists_the_open_incidents_in_opening_order",
+]
+
+[[criteria]]
+id = "B43-AC02"
+use_cases = ["B43-UC02"]
+mandatory = true
+
+[[criteria.cases]]
+id = "B43-TC02"
+mode = "automated"
+tests = [
+    "tests/sales/test_incident_list.py::test_the_incident_id_of_a_sale_opens_the_same_incident",
+]
+
+[[criteria]]
+id = "B43-AC03"
+use_cases = ["B43-UC03"]
+mandatory = true
+
+[[criteria.cases]]
+id = "B43-TC03"
+mode = "automated"
+tests = [
+    "tests/sales/test_incident_list.py::test_operators_and_anonymous_callers_cannot_list_incidents",
+]

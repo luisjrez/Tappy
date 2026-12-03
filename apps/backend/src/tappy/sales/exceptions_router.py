@@ -14,8 +14,10 @@ from tappy.sales.errors import (
     NothingToReconcileError,
 )
 from tappy.sales.exception_review import add_note, read_exception, request_reconciliation
+from tappy.sales.payment_exceptions import open_exceptions
 from tappy.sales.schemas import (
     ExceptionDetailResponse,
+    IncidentListResponse,
     NoteRequest,
     NoteResponse,
     RequestedReconciliationResponse,
@@ -23,6 +25,11 @@ from tappy.sales.schemas import (
 
 router = APIRouter(prefix="/exceptions", tags=["incidents"], responses=ADMINISTRATOR)
 NOT_FOUND: dict[int | str, dict[str, Any]] = {HTTPStatus.NOT_FOUND: failure("Incident not found")}
+
+
+@router.get("")
+def read_open(_admin: CurrentAdmin, db: SessionDependency) -> IncidentListResponse:
+    return IncidentListResponse.model_validate({"items": open_exceptions(db)}, from_attributes=True)
 
 
 @router.get("/{exception_id}", responses=NOT_FOUND)

@@ -16,10 +16,10 @@
                     <dt class="col-3">Event</dt><dd class="col-9">{{ incident.event_id or "—" }}</dd>
                     <dt class="col-3">Expected (MXN)</dt><dd class="col-9">{{ pesos(incident.expected_amount_cents) if incident.expected_amount_cents is not none else "—" }}</dd>
                     <dt class="col-3">Received (MXN)</dt><dd class="col-9">{{ pesos(incident.received_amount_cents) if incident.received_amount_cents is not none else "—" }}</dd>
-                    <dt class="col-3">Opened</dt><dd class="col-9">{{ incident.created_at.isoformat() }}</dd>
-                    <dt class="col-3">Resolved</dt><dd class="col-9">{{ incident.resolved_at.isoformat() if incident.resolved_at else "open" }}</dd>
+                    <dt class="col-3">Opened</dt><dd class="col-9">{{ incident.created_at | local_time }}</dd>
+                    <dt class="col-3">Resolved</dt><dd class="col-9">{{ incident.resolved_at | local_time if incident.resolved_at else "open" }}</dd>
                     <dt class="col-3">Requested reconciliation</dt>
-                    <dd class="col-9">{% if incident.reconciliation %}{{ incident.reconciliation.status }} · next run {{ incident.reconciliation.run_at.isoformat() }} · tries {{ incident.reconciliation.tries }}{% else %}none{% endif %}</dd>
+                    <dd class="col-9">{% if incident.reconciliation %}{{ incident.reconciliation.status }} · next run {{ incident.reconciliation.run_at | local_time }} · tries {{ incident.reconciliation.tries }}{% else %}none{% endif %}</dd>
                 </dl>
                 <p class="text-secondary mb-0">Notes and reconciliation requests never change money or mark a sale received; only verified provider evidence does.</p>
             </div>
@@ -31,7 +31,7 @@
                     <thead><tr><th>When</th><th>Who</th><th>Note</th></tr></thead>
                     <tbody>
                     {% for note in incident.notes %}
-                        <tr><td>{{ note.created_at.isoformat() }}</td><td>{{ note.author }}</td><td>{{ note.text }}</td></tr>
+                        <tr><td>{{ note.created_at | local_time }}</td><td>{{ note.author }}</td><td>{{ note.text }}</td></tr>
                     {% else %}
                         <tr><td colspan="3">No notes yet.</td></tr>
                     {% endfor %}

@@ -127,6 +127,7 @@ class TransferView:
 
 @dataclass(frozen=True)
 class ExceptionView:
+    id: str
     reason: ExceptionReason
     expected_amount_cents: int | None
     received_amount_cents: int | None
@@ -305,6 +306,7 @@ def describe_sale(sale: Sale) -> SaleView:
         ],
         exceptions=[
             ExceptionView(
+                str(exception.id),
                 exception.reason,
                 exception.expected_amount_cents,
                 exception.received_amount_cents,
