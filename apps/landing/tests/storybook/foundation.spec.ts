@@ -26,7 +26,7 @@ test("L13-TC02: página y story renderizan la misma apariencia del CTA", async (
     "/iframe.html?id=fundamentos-actionlink--primary&viewMode=story",
   );
   const landingCta = page
-    .locator("main")
+    .locator(".hero")
     .getByRole("link", { name: "Cómo funciona", exact: true });
   const storyCta = story.getByRole("link", {
     name: "Cómo funciona",

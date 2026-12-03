@@ -1,6 +1,7 @@
 ---
 import "../styles/base.css";
-import ActionLink from "../components/ActionLink.astro";
+import Header from "../components/sections/Header.astro";
+import Hero from "../components/sections/Hero.astro";
 import Container from "../components/Container.astro";
 ---
 
@@ -12,19 +13,10 @@ import Container from "../components/Container.astro";
     <title>Tappy — Cobra fácil. Sigue creciendo.</title>
   </head>
   <body>
-    <header>
-      <a href="/" aria-label="Tappy, inicio">
-        Tappy
-      </a>
-    </header>
+    <Header />
     <main>
+      <Hero />
       <Container>
-        <h1>Cobra con claridad. Entrega cuando el pago esté confirmado.</h1>
-        <p>
-          Tappy está diseñado para ayudarte a solicitar cobros y consultar su
-          recepción. El dinero llega a la cuenta bancaria de tu comercio.
-        </p>
-        <ActionLink href="#como-funciona" label="Cómo funciona" />
         <section id="como-funciona" aria-labelledby="pasos">
           <h2 id="pasos">Del importe a la confirmación, paso a paso.</h2>
           <p>

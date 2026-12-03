@@ -1,0 +1,490 @@
+---
+import ActionLink from "../ActionLink.astro";
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <svg
+    class="waves"
+    viewBox="0 0 1440 1000"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+  >
+    {Array.from({ length: 22 }, (_, index) => (
+      <path
+        d={`M-100 ${index * 48 - 80} C320 ${index * 48 - 160}, 520 ${index * 48 + 170}, 900 ${index * 48 + 20} S1300 ${index * 48 - 130}, 1540 ${index * 48 - 20}`}
+      />
+    ))}
+  </svg>
+  <div class="hero-inner">
+    <div class="copy">
+      <p class="eyebrow">Cobros CoDi para micronegocios</p>
+      <h1 id="hero-title">
+        Cobra con claridad. Entrega cuando el pago esté confirmado.
+      </h1>
+      <p class="description">
+        Tappy está diseñado para ayudarte a solicitar cobros y consultar su
+        recepción. El dinero llega a la cuenta bancaria de tu comercio.
+      </p>
+      <ActionLink href="#como-funciona" label="Cómo funciona" />
+      <ul class="trust">
+        <li>Sin terminal</li>
+        <li>A tu cuenta bancaria</li>
+        <li>Tu cliente autoriza con su banco compatible</li>
+      </ul>
+    </div>
+    <figure
+      class="illustration"
+      aria-label="Ejemplo ilustrativo de la experiencia diseñada: cobros pendientes separados de pagos recibidos"
+    >
+      <div class="phone back" aria-hidden="true">
+        <div class="screen-top">
+          <span class="time">9:41</span>
+          <strong class="wordmark">◐ tappy</strong>
+          <b>Panadería Aurora</b>
+          <span>Recibido hoy</span>
+          <strong class="amount">$1,250.00</strong>
+          <small>8 transferencias confirmadas</small>
+        </div>
+        <div class="screen-body">
+          <p class="pending">◷ Cobros pendientes</p>
+          <div class="new-sale">Nuevo cobro</div>
+          <h3>Últimas operaciones</h3>
+          <p class="operation">
+            ✓ <b>Pago recibido</b>
+            <span>$300.00</span>
+          </p>
+          <p class="operation">
+            ◷ <b>Esperando pago</b>
+            <span>$150.00</span>
+          </p>
+          <p class="operation">
+            ✓ <b>Pago recibido</b>
+            <span>$80.00</span>
+          </p>
+        </div>
+      </div>
+      <div class="phone front" aria-hidden="true">
+        <div class="screen-top">
+          <span class="time">9:41</span>
+          <b class="received">✓ Pago recibido</b>
+          <strong class="amount">$300.00</strong>
+          <small>Evidencia de recepción validada</small>
+        </div>
+        <div class="receipt">
+          <div>
+            <small>Concepto</small>
+            <b>Pedido de pan</b>
+          </div>
+          <div>
+            <small>Moneda</small>
+            <b>MXN</b>
+          </div>
+          <div>
+            <small>Comercio</small>
+            <b>Panadería Aurora</b>
+          </div>
+          <div>
+            <small>Estado</small>
+            <b>Confirmado</b>
+          </div>
+        </div>
+        <div class="receipt-bottom">Dinero en tu cuenta bancaria</div>
+      </div>
+      <div class="notification" aria-hidden="true">
+        <span>✓</span>
+        <div>
+          <b>Pago recibido · $300.00</b>
+          <small>Recepción validada</small>
+        </div>
+      </div>
+      <div class="summary" aria-hidden="true">
+        <small>Hoy recibiste</small>
+        <strong>$1,250.00</strong>
+        <small>8 transferencias</small>
+      </div>
+      <figcaption>Ejemplo ilustrativo</figcaption>
+    </figure>
+  </div>
+</section>
+<style>
+  .hero {
+    position: relative;
+    background: var(--hero, #f1f6f2);
+    color: var(--text, #19221d);
+    overflow: hidden;
+  }
+  .waves {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: #9bc6b3;
+    stroke-width: 1;
+    opacity: 0.35;
+    pointer-events: none;
+  }
+  .hero-inner {
+    position: relative;
+    max-width: 1200px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    align-items: center;
+    padding: 72px 0 112px;
+  }
+  .eyebrow {
+    display: inline-block;
+    margin: 0 0 28px;
+    padding: 8px 14px;
+    border-radius: 50px;
+    background: #e4efe8;
+    color: var(--brand, #185c46);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  h1 {
+    font-size: clamp(40px, 4.15vw, 60px);
+    line-height: 1.04;
+    letter-spacing: -0.055em;
+    margin: 0 0 30px;
+    max-width: 570px;
+  }
+  .description {
+    font-size: 20px;
+    line-height: 1.55;
+    color: var(--text-muted, #47564d);
+    max-width: 520px;
+    margin: 0 0 34px;
+  }
+  .trust {
+    list-style: none;
+    padding: 0;
+    margin: 34px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 20px;
+    font-size: 12px;
+    color: var(--text-muted, #47564d);
+  }
+  .trust li::before {
+    content: "✓";
+    color: var(--brand, #185c46);
+    margin-right: 7px;
+  }
+  .illustration {
+    position: relative;
+    height: 660px;
+    margin: 0;
+  }
+  .phone {
+    position: absolute;
+    width: 278px;
+    height: 548px;
+    border: 12px solid #182b24;
+    border-radius: 52px;
+    background: #fafbf8;
+    box-shadow: 0 24px 45px #153b2933;
+    overflow: hidden;
+    font-size: 13px;
+  }
+  .back {
+    top: 35px;
+    left: 26px;
+    transform: rotate(-16deg);
+  }
+  .front {
+    top: 78px;
+    right: 4px;
+    transform: rotate(16deg);
+  }
+  .screen-top {
+    background: #185c46;
+    color: white;
+    padding: 18px 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .time {
+    font-size: 10px;
+    margin-bottom: 12px;
+  }
+  .wordmark {
+    font-size: 24px;
+    margin-bottom: 4px;
+  }
+  .amount {
+    font-size: 34px;
+    letter-spacing: -0.04em;
+  }
+  .screen-top small {
+    font-size: 10px;
+    color: #d3e8dc;
+  }
+  .screen-body {
+    padding: 16px;
+  }
+  .pending {
+    background: #eef0e9;
+    padding: 12px;
+    border-radius: 7px;
+    margin: 0 0 10px;
+    font-size: 11px;
+  }
+  .new-sale {
+    background: #185c46;
+    color: white;
+    padding: 12px;
+    text-align: center;
+    border-radius: 7px;
+  }
+  .screen-body h3 {
+    font-size: 14px;
+  }
+  .operation {
+    display: flex;
+    gap: 6px;
+    font-size: 10px;
+    padding-block: 14px;
+    border-bottom: 1px solid #dce5dc;
+  }
+  .operation span {
+    margin-left: auto;
+  }
+  .received {
+    margin-top: 4px;
+    font-size: 17px;
+  }
+  .receipt {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 24px 18px;
+    gap: 22px 10px;
+  }
+  .receipt div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .receipt small {
+    font-size: 10px;
+  }
+  .receipt b {
+    font-size: 11px;
+  }
+  .receipt-bottom {
+    position: absolute;
+    bottom: 32px;
+    left: 16px;
+    right: 16px;
+    border-radius: 7px;
+    padding: 12px 8px;
+    text-align: center;
+    color: #185c46;
+    background: #e8f1e9;
+    font-size: 10px;
+  }
+  .notification {
+    position: absolute;
+    left: 0;
+    bottom: 36px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: white;
+    border: 1px solid #dce5df;
+    border-radius: 20px;
+    box-shadow: 0 12px 28px #17362b22;
+    font-size: 13px;
+  }
+  .notification > span {
+    background: #185c46;
+    color: white;
+    border-radius: 50%;
+    padding: 8px 11px;
+  }
+  .notification small {
+    display: block;
+    margin-top: 4px;
+    color: #47564d;
+  }
+  .summary {
+    position: absolute;
+    right: -16px;
+    bottom: 110px;
+    background: #0e3328;
+    color: white;
+    padding: 18px;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .summary strong {
+    font-size: 24px;
+  }
+  .summary small {
+    font-size: 11px;
+    color: #c2dfd0;
+  }
+  figcaption {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    text-align: center;
+    font-size: 12px;
+    color: #47564d;
+  }
+  @media (max-width: 1280px) {
+    .hero-inner {
+      margin-inline: 32px;
+      gap: 16px;
+    }
+    .illustration {
+      transform: scale(0.88);
+      transform-origin: center;
+    }
+  }
+  @media (max-width: 900px) {
+    .hero-inner {
+      grid-template-columns: 1fr;
+      margin-inline: 20px;
+      padding: 40px 0 64px;
+      gap: 28px;
+    }
+    .copy {
+      max-width: 650px;
+    }
+    h1 {
+      max-width: 650px;
+    }
+    .illustration {
+      width: 560px;
+      max-width: 100%;
+      margin: auto;
+      transform: none;
+    }
+  }
+  @media (max-width: 600px) {
+    .description {
+      font-size: 18px;
+    }
+    .illustration {
+      width: 340px;
+      height: 420px;
+    }
+    .phone {
+      width: 190px;
+      height: 360px;
+      border-width: 8px;
+      border-radius: 36px;
+    }
+    .back {
+      top: 20px;
+      left: 8px;
+    }
+    .front {
+      top: 42px;
+      right: 4px;
+    }
+    .screen-top {
+      padding: 12px;
+      gap: 5px;
+    }
+    .time {
+      margin-bottom: 3px;
+    }
+    .wordmark {
+      font-size: 18px;
+    }
+    .amount {
+      font-size: 24px;
+    }
+    .screen-top b {
+      font-size: 11px;
+    }
+    .screen-top small {
+      font-size: 8px;
+    }
+    .screen-body {
+      padding: 10px;
+    }
+    .screen-body h3 {
+      font-size: 10px;
+    }
+    .pending,
+    .new-sale {
+      font-size: 8px;
+      padding: 8px;
+    }
+    .operation {
+      font-size: 7px;
+      padding-block: 8px;
+    }
+    .receipt {
+      padding: 16px 12px;
+      gap: 14px 5px;
+    }
+    .receipt small,
+    .receipt b {
+      font-size: 8px;
+    }
+    .receipt-bottom {
+      font-size: 8px;
+      padding: 8px;
+      bottom: 20px;
+    }
+    .notification {
+      bottom: 26px;
+      padding: 10px;
+      font-size: 9px;
+      gap: 7px;
+      border-radius: 14px;
+    }
+    .notification > span {
+      padding: 5px 7px;
+    }
+    .summary {
+      right: 0;
+      bottom: 70px;
+      padding: 12px;
+      border-radius: 14px;
+    }
+    .summary strong {
+      font-size: 17px;
+    }
+    .summary small {
+      font-size: 8px;
+    }
+  }
+  @media (max-width: 360px) {
+    .hero-inner {
+      margin-inline: 16px;
+    }
+    h1 {
+      font-size: 40px;
+    }
+    .illustration {
+      width: 288px;
+    }
+    .back {
+      left: 0;
+    }
+    .front {
+      right: 0;
+    }
+    .phone {
+      width: 172px;
+    }
+    .summary {
+      right: 0;
+    }
+    .trust {
+      font-size: 12px;
+    }
+  }
+</style>

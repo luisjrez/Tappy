@@ -1,0 +1,84 @@
+---
+import ActionLink from "../ActionLink.astro";
+import logo from "../../../../../landing/screens/logo.png";
+---
+
+<header class="site-header">
+  <a href="/" aria-label="Tappy, inicio">
+    <img src={logo.src} width="128" height="44" alt="Tappy" />
+  </a>
+  <nav aria-label="Navegación principal">
+    <a href="#como-funciona">Cómo funciona</a>
+    <a href="#tus-cobros">Tus cobros</a>
+    <a href="#para-tu-cliente">Para tu cliente</a>
+    <a href="#ayuda">Ayuda</a>
+  </nav>
+  <div class="header-action">
+    <ActionLink href="#como-funciona" label="Conoce Tappy" />
+  </div>
+</header>
+<style>
+  .site-header {
+    max-width: 1200px;
+    margin: auto;
+    padding: 32px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+  }
+  img {
+    display: block;
+    object-fit: contain;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+  }
+  nav a {
+    color: var(--text-muted, #47564d);
+    text-decoration: none;
+    font-size: 14px;
+    line-height: 24px;
+    min-height: 48px;
+    display: inline-flex;
+    align-items: center;
+  }
+  nav a:hover {
+    color: var(--brand, #185c46);
+  }
+  a:focus-visible {
+    outline: 2px solid var(--brand, #185c46);
+    outline-offset: 4px;
+  }
+  @media (max-width: 1280px) {
+    .site-header {
+      margin-inline: 32px;
+    }
+  }
+  @media (max-width: 900px) {
+    .site-header {
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-inline: 20px;
+      padding: 24px 0;
+    }
+    nav {
+      order: 3;
+      width: 100%;
+      gap: 8px 24px;
+    }
+    .header-action {
+      margin-left: auto;
+    }
+  }
+  @media (max-width: 360px) {
+    .site-header {
+      margin-inline: 16px;
+    }
+    .header-action {
+      display: none;
+    }
+  }
+</style>
