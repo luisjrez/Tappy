@@ -11,7 +11,7 @@ export default {
       },
     },
   },
-  args: { href: "/#como-funciona", label: "Cómo funciona" },
+  args: { href: "#como-funciona", label: "Cómo funciona" },
 };
 export const Primary = {};
 export const Secondary = { args: { variant: "secondary" } };
