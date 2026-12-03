@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 
 test("L13-TC01/03: catálogo contiene contenedor y referencias visibles", async ({
   page,
@@ -25,40 +25,48 @@ test("L13-TC02: página y story renderizan la misma apariencia del CTA", async (
   await story.goto(
     "/iframe.html?id=fundamentos-actionlink--primary&viewMode=story",
   );
-  const appearance = async (target: typeof page) =>
-    target
-      .getByRole("link", { name: "Cómo funciona", exact: true })
-      .evaluate((link) => {
-        const style = getComputedStyle(link);
-        return {
-          background: style.backgroundColor,
-          color: style.color,
-          font: style.fontFamily,
-          radius: style.borderRadius,
-          height: style.minHeight,
-          label: link.textContent?.trim(),
-        };
-      });
+  const landingCta = page
+    .locator("main")
+    .getByRole("link", { name: "Cómo funciona", exact: true });
+  const storyCta = story.getByRole("link", {
+    name: "Cómo funciona",
+    exact: true,
+  });
+  const appearance = async (target: Locator) =>
+    target.evaluate((link) => {
+      const style = getComputedStyle(link);
+      return {
+        background: style.backgroundColor,
+        color: style.color,
+        font: style.fontFamily,
+        radius: style.borderRadius,
+        height: style.minHeight,
+        label: link.textContent?.trim(),
+      };
+    });
   await page.evaluate(() => document.fonts.ready);
   await story.evaluate(() => document.fonts.ready);
-  expect(await appearance(page)).toEqual(await appearance(story));
+  expect(await appearance(landingCta)).toEqual(await appearance(storyCta));
   for (const [name, target] of [
-    ["landing", page],
-    ["storybook", story],
+    ["landing", landingCta],
+    ["storybook", storyCta],
   ] as const) {
-    await target
-      .getByRole("link", { name: "Cómo funciona", exact: true })
-      .screenshot({ path: testInfo.outputPath(`${name}-cta.png`) });
+    await target.screenshot({ path: testInfo.outputPath(`${name}-cta.png`) });
   }
   await page.close();
   await story.close();
 });
 
-for (const width of [320, 360, 768, 1440]) {
+for (const [width, height] of [
+  [320, 800],
+  [360, 800],
+  [768, 1024],
+  [1440, 900],
+]) {
   test(`L13-TC03: variantes y foco por teclado a ${width}`, async ({
     page,
   }, testInfo) => {
-    await page.setViewportSize({ width, height: 900 });
+    await page.setViewportSize({ width, height });
     for (const variant of ["primary", "secondary", "long-text"]) {
       await page.goto(
         `/iframe.html?id=fundamentos-actionlink--${variant}&viewMode=story`,
@@ -66,6 +74,19 @@ for (const width of [320, 360, 768, 1440]) {
       const cta = page.locator("a.action-link");
       await expect(cta).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({
+        path: testInfo.outputPath(`${variant}-${width}-normal.png`),
+        fullPage: true,
+      });
+      await cta.hover();
+      expect(await cta.evaluate((link) => getComputedStyle(link).filter)).toBe(
+        "brightness(0.9)",
+      );
+      await page.screenshot({
+        path: testInfo.outputPath(`${variant}-${width}-hover.png`),
+        fullPage: true,
+      });
+      await page.mouse.move(0, 0);
       await page.keyboard.press("Tab");
       await expect(cta).toBeFocused();
       expect(
@@ -80,12 +101,50 @@ for (const width of [320, 360, 768, 1440]) {
         ),
       ).toBe(true);
       await page.screenshot({
-        path: testInfo.outputPath(`${variant}-${width}.png`),
+        path: testInfo.outputPath(`${variant}-${width}-focus.png`),
         fullPage: true,
       });
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(
+        new RegExp(`iframe\\.html.*#como-funciona$`),
+      );
+      await expect(
+        page.getByRole("heading", { name: "Destino de ejemplo del enlace" }),
+      ).toBeInViewport();
+      await expect(page.locator("#como-funciona")).toBeFocused();
     }
   });
 }
+
+test("L13-VC01: ampliación CSS al 200% conserva CTA y destino operables", async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(
+    "/iframe.html?id=fundamentos-actionlink--long-text&viewMode=story",
+  );
+  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => {
+    document.documentElement.style.zoom = "2";
+  });
+  const cta = page.locator("a.action-link");
+  await expect(cta).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await page.keyboard.press("Tab");
+  await expect(cta).toBeFocused();
+  await page.screenshot({
+    path: testInfo.outputPath("long-text-css-zoom-200.png"),
+    fullPage: true,
+  });
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("heading", { name: "Destino de ejemplo del enlace" }),
+  ).toBeInViewport();
+});
 
 test("L13-TC01: contenedor estático sin assets fallidos", async ({
   page,
