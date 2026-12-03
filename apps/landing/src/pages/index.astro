@@ -1,5 +1,7 @@
 ---
 import "../styles/base.css";
+import ActionLink from "../components/ActionLink.astro";
+import Container from "../components/Container.astro";
 ---
 
 <!doctype html>
@@ -16,19 +18,21 @@ import "../styles/base.css";
       </a>
     </header>
     <main>
-      <h1>Cobra con claridad. Entrega cuando el pago esté confirmado.</h1>
-      <p>
-        Tappy está diseñado para ayudarte a solicitar cobros y consultar su
-        recepción. El dinero llega a la cuenta bancaria de tu comercio.
-      </p>
-      <a href="#como-funciona">Cómo funciona</a>
-      <section id="como-funciona" aria-labelledby="pasos">
-        <h2 id="pasos">Del importe a la confirmación, paso a paso.</h2>
+      <Container>
+        <h1>Cobra con claridad. Entrega cuando el pago esté confirmado.</h1>
         <p>
-          Captura el importe, genera la solicitud por un canal habilitado y
-          comprueba la recepción antes de entregar.
+          Tappy está diseñado para ayudarte a solicitar cobros y consultar su
+          recepción. El dinero llega a la cuenta bancaria de tu comercio.
         </p>
-      </section>
+        <ActionLink href="#como-funciona" label="Cómo funciona" />
+        <section id="como-funciona" aria-labelledby="pasos">
+          <h2 id="pasos">Del importe a la confirmación, paso a paso.</h2>
+          <p>
+            Captura el importe, genera la solicitud por un canal habilitado y
+            comprueba la recepción antes de entregar.
+          </p>
+        </section>
+      </Container>
     </main>
   </body>
 </html>
