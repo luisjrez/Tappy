@@ -21,6 +21,9 @@ for (const width of [360, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
-    await page.screenshot({ path: testInfo.outputPath(`hero-${width}.png`), fullPage: true });
+    await page.screenshot({
+      path: testInfo.outputPath(`hero-${width}.png`),
+      fullPage: true,
+    });
   });
 }

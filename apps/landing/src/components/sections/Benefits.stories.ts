@@ -1,18 +1,16 @@
-import Benefits from "./Benefits.astro";
+import SectionPreview from "../previews/SectionPreview.astro";
+
 export default {
-  title: "Secciones/Beneficios",
-  component: Benefits,
-  parameters: {
-    layout: "fullscreen",
-    docs: {
-      description: {
-        component:
-          "L06 · #99 · Pen W72wy (NvxvB, r8djG). Referencia: docs/design/landing/2026-11-25/W72wy.png. Estado: implementación inicial pendiente de comparación integrada. Importes ficticios; comprobantes y avisos pendientes de disponibilidad.",
-      },
-    },
+  title: "Secciones/Benefits",
+  component: SectionPreview,
+  parameters: { layout: "fullscreen" },
+  args: {
+    section: "Benefits",
+    reference: "W72wy",
+    ticket: "L06",
+    issue: 99,
+    referenceAnchor: "tus-cobros",
   },
 };
+
 export const Default = {};
-export const Narrow = {
-  globals: { viewport: { value: "mobile1", isRotated: false } },
-};

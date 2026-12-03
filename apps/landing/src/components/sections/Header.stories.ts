@@ -1,16 +1,16 @@
-import Header from "./Header.astro";
+import SectionPreview from "../previews/SectionPreview.astro";
 
 export default {
   title: "Secciones/Header",
-  component: Header,
-  parameters: {
-    layout: "fullscreen",
-    docs: {
-      description: {
-        component:
-          "L04 #97 · Pen v8LGy. Navegación por anclas de la página integrada.",
-      },
-    },
+  component: SectionPreview,
+  parameters: { layout: "fullscreen" },
+  args: {
+    section: "Header",
+    reference: "Q6PIC0 / v8LGy",
+    ticket: "L04",
+    issue: 97,
+    referenceAnchor: "header",
   },
 };
+
 export const Default = {};

@@ -1,14 +1,16 @@
-import Component from "./Payer.astro";
+import SectionPreview from "../previews/SectionPreview.astro";
+
 export default {
   title: "Secciones/Payer",
-  component: Component,
-  parameters: {
-    layout: "fullscreen",
-    docs: {
-      description: {
-        component: "L07 #100 · w2ypd · Implementación en revisión.",
-      },
-    },
+  component: SectionPreview,
+  parameters: { layout: "fullscreen" },
+  args: {
+    section: "Payer",
+    reference: "w2ypd",
+    ticket: "L07",
+    issue: 100,
+    referenceAnchor: "pagador-y-ayuda",
   },
 };
+
 export const Default = {};
