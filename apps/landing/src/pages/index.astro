@@ -2,7 +2,8 @@
 import "../styles/base.css";
 import Header from "../components/sections/Header.astro";
 import Hero from "../components/sections/Hero.astro";
-import Container from "../components/Container.astro";
+import Problem from "../components/sections/Problem.astro";
+import HowItWorks from "../components/sections/HowItWorks.astro";
 ---
 
 <!doctype html>
@@ -16,15 +17,8 @@ import Container from "../components/Container.astro";
     <Header />
     <main>
       <Hero />
-      <Container>
-        <section id="como-funciona" aria-labelledby="pasos">
-          <h2 id="pasos">Del importe a la confirmación, paso a paso.</h2>
-          <p>
-            Captura el importe, genera la solicitud por un canal habilitado y
-            comprueba la recepción antes de entregar.
-          </p>
-        </section>
-      </Container>
+      <Problem />
+      <HowItWorks />
     </main>
   </body>
 </html>
