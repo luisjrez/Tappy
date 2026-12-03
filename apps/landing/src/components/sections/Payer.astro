@@ -1,0 +1,375 @@
+<section id="para-tu-cliente" class="payer" aria-labelledby="payer-title">
+  <div class="inner">
+    <figure
+      class="phones"
+      aria-label="Ejemplo ilustrativo: solicitud pendiente y revisión de datos antes de autorizar"
+    >
+      <div class="phone help" aria-hidden="true">
+        <div class="top">
+          <small>9:41</small>
+          <p>Ayuda</p>
+          <h3>¿Qué es CoDi?</h3>
+          <p>
+            Una forma de solicitar un pago que se autoriza desde un banco
+            compatible.
+          </p>
+        </div>
+        <ol>
+          <li>El comercio genera la solicitud.</li>
+          <li>El pagador revisa y autoriza.</li>
+          <li>Se comprueba la recepción.</li>
+        </ol>
+        <p class="note">Una solicitud no confirma el pago.</p>
+      </div>
+      <div class="phone request" aria-hidden="true">
+        <div class="top">
+          <small>9:41</small>
+          <p>◷ Esperando pago</p>
+          <strong>$300.00</strong>
+          <p>Pedido de pan · MXN</p>
+        </div>
+        <div class="review">
+          <span class="scan">▦</span>
+          <h3>Revisa antes de autorizar</h3>
+          <p>Comercio de ejemplo</p>
+          <dl>
+            <dt>Importe</dt>
+            <dd>$300.00 MXN</dd>
+            <dt>Concepto</dt>
+            <dd>Pedido de pan</dd>
+          </dl>
+          <p class="note">Ejemplo sin operación bancaria</p>
+        </div>
+      </div>
+      <span class="bank-badge">Desde su banco compatible</span>
+      <span class="no-account">Sin registro en Tappy</span>
+      <figcaption>Ejemplo ilustrativo</figcaption>
+    </figure>
+    <div class="copy">
+      <p class="eyebrow">Para tu cliente</p>
+      <h2 id="payer-title">
+        Tu cliente revisa y autoriza desde su banco compatible.
+      </h2>
+      <p class="lead">
+        Puede revisar a quién le paga, cuánto y por qué, sin registrarse en
+        Tappy. La autorización ocurre en el recorrido de su institución
+        bancaria.
+      </p>
+      <ul>
+        <li>
+          <span>▦</span>
+          <div>
+            <h3>Recibe la solicitud</h3>
+            <p>
+              Por un canal habilitado para el recorrido bancario compatible.
+            </p>
+          </div>
+        </li>
+        <li>
+          <span>✓</span>
+          <div>
+            <h3>Revisa antes de pagar</h3>
+            <p>Beneficiario, importe y concepto claros antes de autorizar.</p>
+          </div>
+        </li>
+        <li>
+          <span>◎</span>
+          <div>
+            <h3>El comercio comprueba la recepción</h3>
+            <p>Solo la evidencia validada permite mostrar «Pago recibido».</p>
+          </div>
+        </li>
+      </ul>
+      <p class="compatibility">
+        La compatibilidad depende de la institución bancaria y del canal
+        habilitado.
+      </p>
+    </div>
+  </div>
+</section>
+<style>
+  .payer {
+    background: var(--payer, #f5f0e6);
+    padding: 100px 20px;
+    color: var(--text, #19221d);
+  }
+  .inner {
+    max-width: 1200px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 72px;
+    align-items: center;
+  }
+  .eyebrow {
+    text-transform: uppercase;
+    color: var(--brand, #185c46);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    margin: 0 0 24px;
+  }
+  h2 {
+    font-size: 48px;
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+    margin: 0 0 28px;
+  }
+  .lead {
+    font-size: 19px;
+    line-height: 1.6;
+    color: var(--text-muted, #47564d);
+  }
+  ul {
+    padding: 0;
+    list-style: none;
+    margin: 32px 0;
+  }
+  ul li {
+    border-top: 1px solid #d8dfd2;
+    display: flex;
+    gap: 16px;
+    padding: 22px 0;
+  }
+  ul li > span {
+    background: #185c46;
+    color: white;
+    flex: 0 0 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    font-size: 24px;
+  }
+  h3 {
+    font-size: 18px;
+    margin: 0 0 8px;
+  }
+  li p {
+    margin: 0;
+    color: #47564d;
+    line-height: 1.5;
+  }
+  .compatibility {
+    padding: 20px;
+    background: white;
+    border: 1px solid #d8dfd2;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #65511d;
+  }
+  .phones {
+    position: relative;
+    height: 650px;
+    margin: 0;
+  }
+  .phone {
+    position: absolute;
+    width: 270px;
+    height: 540px;
+    border: 10px solid #17271f;
+    border-radius: 44px;
+    overflow: hidden;
+    background: #fafbf8;
+    box-shadow: 0 24px 32px #173a2826;
+    font-size: 12px;
+  }
+  .help {
+    left: 8px;
+    top: 20px;
+    transform: rotate(-15deg);
+  }
+  .request {
+    right: 0;
+    top: 70px;
+    transform: rotate(15deg);
+  }
+  .top {
+    background: #185c46;
+    color: white;
+    padding: 22px 18px;
+  }
+  .top strong {
+    font-size: 34px;
+    letter-spacing: -0.03em;
+  }
+  .top p {
+    line-height: 1.5;
+  }
+  .top h3 {
+    font-size: 22px;
+  }
+  .phone ol {
+    padding: 24px 24px 12px 38px;
+  }
+  .phone li {
+    margin-bottom: 24px;
+    line-height: 1.5;
+  }
+  .note {
+    background: #fff1ce;
+    color: #68511b;
+    margin: 16px;
+    padding: 14px;
+    border-radius: 9px;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+  .review {
+    text-align: center;
+    padding: 16px;
+  }
+  .review h3 {
+    font-size: 16px;
+  }
+  .scan {
+    font-size: 60px;
+    color: #185c46;
+    line-height: 1.2;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    text-align: left;
+    gap: 12px;
+    font-size: 11px;
+  }
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+  .bank-badge,
+  .no-account {
+    position: absolute;
+    padding: 14px 18px;
+    border-radius: 40px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 6px 20px #18382820;
+  }
+  .bank-badge {
+    top: 0;
+    left: 0;
+    background: white;
+    color: #185c46;
+  }
+  .no-account {
+    bottom: 64px;
+    right: 0;
+    background: #185c46;
+    color: white;
+  }
+  figcaption {
+    position: absolute;
+    bottom: 0;
+    text-align: center;
+    width: 100%;
+    font-size: 12px;
+    color: #47564d;
+  }
+  @media (max-width: 1000px) {
+    .inner {
+      gap: 32px;
+    }
+    .phone {
+      width: 230px;
+    }
+    .phones {
+      transform: scale(0.9);
+    }
+    h2 {
+      font-size: 40px;
+    }
+  }
+  @media (max-width: 768px) {
+    .inner {
+      grid-template-columns: 1fr;
+    }
+    .copy {
+      grid-row: 1;
+    }
+    .payer {
+      padding: 64px 20px;
+    }
+    .phones {
+      width: 520px;
+      max-width: 100%;
+      margin: auto;
+      transform: none;
+    }
+    h2 {
+      font-size: 36px;
+    }
+  }
+  @media (max-width: 540px) {
+    .phones {
+      height: 460px;
+      width: calc(100% - 48px);
+      max-width: 310px;
+    }
+    .phone {
+      width: 182px;
+      height: 370px;
+      border-width: 7px;
+      border-radius: 32px;
+      font-size: 9px;
+    }
+    .top {
+      padding: 14px;
+    }
+    .top h3 {
+      font-size: 15px;
+    }
+    .top strong {
+      font-size: 25px;
+    }
+    .phone ol {
+      padding: 16px 14px 6px 25px;
+    }
+    .phone li {
+      margin-bottom: 12px;
+    }
+    .note {
+      font-size: 8px;
+      padding: 8px;
+      margin: 8px;
+    }
+    .help {
+      left: 4px;
+      transform: rotate(-8deg);
+    }
+    .request {
+      right: 0;
+      top: 60px;
+      transform: rotate(8deg);
+    }
+    .bank-badge,
+    .no-account {
+      font-size: 10px;
+      padding: 10px;
+    }
+    .review {
+      padding: 10px;
+    }
+    .review h3 {
+      font-size: 12px;
+    }
+    .scan {
+      font-size: 40px;
+    }
+    dl {
+      font-size: 8px;
+      gap: 8px;
+    }
+    .no-account {
+      bottom: 30px;
+    }
+    .lead {
+      font-size: 18px;
+    }
+    .payer {
+      padding-inline: 16px;
+    }
+  }
+</style>
