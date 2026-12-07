@@ -1,4 +1,10 @@
 ---
+import { Image } from "astro:assets";
+import screen0 from "../../assets/resumen-semanal.png";
+import screen1 from "../../assets/historial.png";
+import screen2 from "../../assets/comprobante.png";
+import screen3 from "../../assets/notificaciones.png";
+import screen4 from "../../assets/resumen-mensual.png";
 const days = ["L", "M", "M", "J", "V", "S", "D"];
 const bars = [40, 58, 34, 70, 50, 88, 64];
 ---
@@ -38,33 +44,14 @@ const bars = [40, 58, 34, 70, 50, 88, 64];
           </div>
         </div>
         <div class="phone summary-phone" aria-hidden="true">
-          <div class="phone-top">
-            <small>9:41</small>
-            <h4>Resumen</h4>
-            <div class="tabs">
-              Día <b>Semana</b> Mes
-            </div>
-            <small>Recibido · semana ilustrativa</small>
-            <strong>$6,480.00</strong>
-            <small>42 transferencias confirmadas</small>
-          </div>
-          <div class="phone-body">
-            <span>Sábado · tu mejor día</span>
-            <b class="day-amount">$1,450.00</b>
-            <div class="mini-bars">
-              {bars.map((height) => (
-                <i style={`height:${height}px`}></i>
-              ))}
-            </div>
-            <p class="row">
-              <span>Periodo</span>
-              <b>Semana</b>
-            </p>
-            <p class="row">
-              <span>Ver día por día</span>
-              <b>›</b>
-            </p>
-          </div>
+          <Image
+            src={screen0}
+            alt=""
+            widths={[240, 480, 800]}
+            sizes="(max-width: 600px) 180px, 300px"
+            loading="lazy"
+            class="design-screen"
+          />
         </div>
       </article>
       <article class="card history">
@@ -75,38 +62,14 @@ const bars = [40, 58, 34, 70, 50, 88, 64];
           historia diferente.
         </p>
         <div class="phone" aria-hidden="true">
-          <div class="phone-top">
-            <small>9:41</small>
-            <h4>Historial</h4>
-            <span>Cobros del comercio</span>
-          </div>
-          <div class="phone-body">
-            <b>Hoy</b>
-            <p class="transaction">
-              <span class="check">✓</span>
-              <span>
-                <b>Pago recibido</b>
-                <small>Recepción validada</small>
-              </span>
-              <strong>$450.00</strong>
-            </p>
-            <p class="transaction">
-              <span class="waiting">◷</span>
-              <span>
-                <b>Esperando pago</b>
-                <small>Sin recepción confirmada</small>
-              </span>
-              <strong>$120.00</strong>
-            </p>
-            <p class="transaction">
-              <span class="check">✓</span>
-              <span>
-                <b>Pago recibido</b>
-                <small>Recepción validada</small>
-              </span>
-              <strong>$300.00</strong>
-            </p>
-          </div>
+          <Image
+            src={screen1}
+            alt=""
+            widths={[240, 480, 800]}
+            sizes="(max-width: 600px) 180px, 300px"
+            loading="lazy"
+            class="design-screen"
+          />
         </div>
       </article>
     </div>
@@ -116,23 +79,14 @@ const bars = [40, 58, 34, 70, 50, 88, 64];
         <h3>Un registro de la recepción.</h3>
         <p>Comprobantes: función diseñada, pendiente de disponibilidad.</p>
         <div class="phone" aria-hidden="true">
-          <div class="phone-top receipt-top">
-            <small>9:41</small>
-            <b class="brand">◐ tappy</b>
-            <span class="received-icon">✓</span>
-            <b>Pago recibido</b>
-            <strong>$450.00</strong>
-            <span>Panadería Aurora</span>
-            <small>Ejemplo ilustrativo</small>
-          </div>
-          <div class="phone-body">
-            <p class="row">
-              Importe recibido <b>$450.00</b>
-            </p>
-            <p class="row">
-              Moneda <b>MXN</b>
-            </p>
-          </div>
+          <Image
+            src={screen2}
+            alt=""
+            widths={[240, 480, 800]}
+            sizes="(max-width: 600px) 180px, 300px"
+            loading="lazy"
+            class="design-screen"
+          />
         </div>
       </article>
       <article class="card notices">
@@ -140,35 +94,14 @@ const bars = [40, 58, 34, 70, 50, 88, 64];
         <h3>Información para dar seguimiento.</h3>
         <p>Avisos: función diseñada, pendiente de disponibilidad.</p>
         <div class="phone" aria-hidden="true">
-          <div class="phone-top">
-            <small>9:41</small>
-            <h4>Notificaciones</h4>
-            <span>Experiencia diseñada</span>
-          </div>
-          <div class="phone-body">
-            <b>Hoy</b>
-            <p class="notice">
-              <span class="check">✓</span>
-              <span>
-                <b>Pago recibido · $450.00</b>
-                <small>Recepción validada</small>
-              </span>
-            </p>
-            <p class="notice">
-              <span class="waiting">◷</span>
-              <span>
-                <b>Cobro pendiente · $120.00</b>
-                <small>Comprueba el estado antes de entregar.</small>
-              </span>
-            </p>
-            <p class="notice">
-              <span class="check">✓</span>
-              <span>
-                <b>Pago recibido · $300.00</b>
-                <small>Recepción validada</small>
-              </span>
-            </p>
-          </div>
+          <Image
+            src={screen3}
+            alt=""
+            widths={[240, 480, 800]}
+            sizes="(max-width: 600px) 180px, 300px"
+            loading="lazy"
+            class="design-screen"
+          />
         </div>
       </article>
       <article class="card daily">
@@ -178,28 +111,14 @@ const bars = [40, 58, 34, 70, 50, 88, 64];
           Cuánto recibiste cada día y en cuántas transferencias confirmadas.
         </p>
         <div class="phone" aria-hidden="true">
-          <div class="phone-top">
-            <small>9:41</small>
-            <h4>Resumen</h4>
-            <small>Semana ilustrativa</small>
-            <strong>$6,480.00</strong>
-            <small>42 transferencias confirmadas</small>
-          </div>
-          <div class="phone-body">
-            {[
-              ["Lunes", "$720.00"],
-              ["Martes", "$640.00"],
-              ["Miércoles", "$880.00"],
-            ].map(([day, amount], i) => (
-              <div class="daily-row">
-                <p class="row">
-                  <b>{day}</b>
-                  <b>{amount}</b>
-                </p>
-                <span style={`width:${55 + i * 12}%`}></span>
-              </div>
-            ))}
-          </div>
+          <Image
+            src={screen4}
+            alt=""
+            widths={[240, 480, 800]}
+            sizes="(max-width: 600px) 180px, 300px"
+            loading="lazy"
+            class="design-screen"
+          />
         </div>
       </article>
     </div>
@@ -210,6 +129,12 @@ const bars = [40, 58, 34, 70, 50, 88, 64];
   </div>
 </section>
 <style>
+  .phone :global(.design-screen) {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: none;
+  }
   .benefits {
     background: var(--brand, #185c46);
     color: white;
