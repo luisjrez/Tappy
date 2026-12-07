@@ -3,6 +3,7 @@ import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./tests",
+  snapshotPathTemplate: "{testDir}/visual-baselines/{arg}{ext}",
   testMatch: "**/*.spec.ts",
   testIgnore: "**/storybook/**",
   metadata: {

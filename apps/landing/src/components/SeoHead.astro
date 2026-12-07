@@ -1,0 +1,28 @@
+---
+import { site } from "../lib/site";
+import icon from "../assets/app-icon.png";
+---
+
+<title>{site.title}</title>
+<meta name="description" content={site.description} />
+<meta
+  name="robots"
+  content={site.indexable ? "index, follow" : "noindex, nofollow"}
+/>
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="es_MX" />
+<meta property="og:title" content={site.title} />
+<meta property="og:description" content={site.description} />
+<meta property="og:site_name" content="Tappy" />
+<link rel="icon" type="image/png" href={icon.src} />
+{site.canonical && (
+  <>
+    <link rel="canonical" href={site.canonical} />
+    <meta property="og:url" content={site.canonical} />
+    <meta
+      property="og:image"
+      content={new URL(icon.src, site.canonical).href}
+    />
+    <meta property="og:image:alt" content="Tappy" />
+  </>
+)}

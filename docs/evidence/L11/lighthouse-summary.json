@@ -1,0 +1,36 @@
+{
+  "runs": [
+    {
+      "run": "run-1",
+      "performance": 100,
+      "lcp_ms": 755.8792000000001,
+      "cls": 0,
+      "version": "13.7.0",
+      "formFactor": "mobile",
+      "throttling": "simulate"
+    },
+    {
+      "run": "run-2",
+      "performance": 100,
+      "lcp_ms": 752.9975999999999,
+      "cls": 0.03504053953746102,
+      "version": "13.7.0",
+      "formFactor": "mobile",
+      "throttling": "simulate"
+    },
+    {
+      "run": "run-3",
+      "performance": 100,
+      "lcp_ms": 752.277,
+      "cls": 0.03504053953746102,
+      "version": "13.7.0",
+      "formFactor": "mobile",
+      "throttling": "simulate"
+    }
+  ],
+  "median": {
+    "performance": 100,
+    "lcp_ms": 752.9975999999999,
+    "cls": 0.03504053953746102
+  }
+}
