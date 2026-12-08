@@ -25,16 +25,16 @@ const view = (kind: ChargeViewKind): ChargeView => ({
   canRetry: kind === 'retry_available',
 });
 
-const openSaleViews: Record<string, ChargeViewKind> = {
-  wait_for_qr: 'preparing',
-  show_qr: 'waiting_payment',
-  wait_for_verification: 'verifying',
-  verify_before_retry: 'verifying',
-  hide_qr: 'refreshing',
-  new_attempt: 'retry_available',
-};
+const openSaleViews = new Map<string, ChargeViewKind>([
+  ['wait_for_qr', 'preparing'],
+  ['show_qr', 'waiting_payment'],
+  ['wait_for_verification', 'verifying'],
+  ['verify_before_retry', 'verifying'],
+  ['hide_qr', 'refreshing'],
+  ['new_attempt', 'retry_available'],
+]);
 
-export const handledNextActions = [...Object.keys(openSaleViews), 'none'];
+export const handledNextActions = [...openSaleViews.keys(), 'none'];
 
 export const outOfCoreNextActions = [
   'wait_for_request',
@@ -53,7 +53,7 @@ export const toChargeView = ({ saleStatus, nextAction }: ChargeState): ChargeVie
     return view('under_review');
   }
   if (saleStatus === 'open') {
-    return view(openSaleViews[nextAction] ?? 'unknown');
+    return view(openSaleViews.get(nextAction) ?? 'unknown');
   }
   return view('unknown');
 };
