@@ -135,3 +135,77 @@ B01 es la frontera inicial sin bloqueos internos. Resolver un incremento con su 
 | L10 — Validar accesibilidad y fidelidad responsive | [#104](https://github.com/luisjrez/Tappy/issues/104) | [L06](https://github.com/luisjrez/Tappy/issues/99), [L07](https://github.com/luisjrez/Tappy/issues/100), [L08](https://github.com/luisjrez/Tappy/issues/101), [L09](https://github.com/luisjrez/Tappy/issues/102), [L14](https://github.com/luisjrez/Tappy/issues/103) |
 | L11 — Preparar metadatos y presupuesto de rendimiento | [#105](https://github.com/luisjrez/Tappy/issues/105) | [L06](https://github.com/luisjrez/Tappy/issues/99), [L09](https://github.com/luisjrez/Tappy/issues/102) |
 | L12 — Verificar entrega y preparar publicación | [#106](https://github.com/luisjrez/Tappy/issues/106) | [L03](https://github.com/luisjrez/Tappy/issues/95), [L10](https://github.com/luisjrez/Tappy/issues/104), [L11](https://github.com/luisjrez/Tappy/issues/105) |
+
+# Mobile Tappy — mapa publicado
+
+Publicación autorizada por el usuario y verificada el 2026-12-08: **7 historias, 27 subtareas, 27 relaciones padre/hijo y 45 bloqueos nativos** (incluidos requisitos externos #112, #113 y #119). Todos los issues abiertos al publicar; implementación, AC/TC/VC NOT_RUN. GitHub es la fuente del estado vivo.
+
+[Plan aprobado](MOBILE_TICKETS_DRAFT.md) · [Referencias preliminares de diseño](MOBILE_DESIGN_REFERENCES.md) · [Protocolo](TICKET_QUALITY_PROTOCOL.md).
+
+Los cuerpos incluyen alcance, UC/AC/TC, evidencia, contrato de calidad y referencias a archivos fijadas al commit `9fa31f316bc9396ad46d79ed872c791389b046e5`, publicado en la rama `t3/mobile-app-issue-draft`. Se verificaron por lectura API título, cuerpo completo, etiquetas, estado, cada sub-issue y cada bloqueo. La comprobación de publicación no es evidencia funcional ni aprobación visual.
+
+M01/M21/M27: ready-for-human. M24/M25: needs-info por contratos/canales pendientes. Otras subtareas: ready-for-agent, siempre sujetas a bloqueos. M22–M27: scope:additional; no bloquean el núcleo. M21/M22/M24/M25 conservan external-dependency. M25 exige además el futuro ticket de implementación de la decisión #119 antes de habilitar enlace.
+
+## [[MW1] Base Expo, referencias y catálogo nativo](https://github.com/luisjrez/Tappy/issues/140)
+
+| Subtarea | Issue | Bloqueada por |
+| --- | --- | --- |
+| [M01] Consolidar flujos, referencia visual y alcance | [#147](https://github.com/luisjrez/Tappy/issues/147) | Sin bloqueos internos |
+| [M02] Arrancar Expo en iOS y Android | [#148](https://github.com/luisjrez/Tappy/issues/148) | [#147](https://github.com/luisjrez/Tappy/issues/147) |
+| [M03] Verificar mobile en CI y conservar evidencia | [#149](https://github.com/luisjrez/Tappy/issues/149) | [#148](https://github.com/luisjrez/Tappy/issues/148) |
+| [M04] Habilitar Storybook con componentes nativos reales | [#150](https://github.com/luisjrez/Tappy/issues/150) | [#148](https://github.com/luisjrez/Tappy/issues/148), [#149](https://github.com/luisjrez/Tappy/issues/149) |
+
+## [[MW2] Acceso seguro, comercio y ayuda](https://github.com/luisjrez/Tappy/issues/141)
+
+| Subtarea | Issue | Bloqueada por |
+| --- | --- | --- |
+| [M05] Iniciar sesión como operador autorizado | [#151](https://github.com/luisjrez/Tappy/issues/151) | [#150](https://github.com/luisjrez/Tappy/issues/150) |
+| [M06] Restaurar, renovar y cerrar sesión sin filtrar datos | [#152](https://github.com/luisjrez/Tappy/issues/152) | [#151](https://github.com/luisjrez/Tappy/issues/151) |
+| [M07] Consultar comercio y receptor habilitado | [#153](https://github.com/luisjrez/Tappy/issues/153) | [#152](https://github.com/luisjrez/Tappy/issues/152) |
+| [M16] Ofrecer ayuda, perfil mínimo y contacto útil | [#162](https://github.com/luisjrez/Tappy/issues/162) | [#153](https://github.com/luisjrez/Tappy/issues/153) |
+
+## [[MW3] Crear y recuperar cobros QR](https://github.com/luisjrez/Tappy/issues/142)
+
+| Subtarea | Issue | Bloqueada por |
+| --- | --- | --- |
+| [M08] Capturar y crear un cobro con revisión previa | [#154](https://github.com/luisjrez/Tappy/issues/154) | [#153](https://github.com/luisjrez/Tappy/issues/153) |
+| [M09] Presentar un intento QR y seguir su estado | [#155](https://github.com/luisjrez/Tappy/issues/155) | [#154](https://github.com/luisjrez/Tappy/issues/154) |
+| [M10] Recuperar cobro tras pérdida de red o cierre | [#156](https://github.com/luisjrez/Tappy/issues/156) | [#155](https://github.com/luisjrez/Tappy/issues/155) |
+| [M11] Vencer y reintentar sin duplicar la venta | [#157](https://github.com/luisjrez/Tappy/issues/157) | [#156](https://github.com/luisjrez/Tappy/issues/156) |
+
+## [[MW4] Consultar cobros y recibido](https://github.com/luisjrez/Tappy/issues/143)
+
+| Subtarea | Issue | Bloqueada por |
+| --- | --- | --- |
+| [M12] Consultar detalle de cobro y sus incidencias | [#158](https://github.com/luisjrez/Tappy/issues/158) | [#155](https://github.com/luisjrez/Tappy/issues/155) |
+| [M13] Recorrer historial paginado y filtrar estados | [#159](https://github.com/luisjrez/Tappy/issues/159) | [#158](https://github.com/luisjrez/Tappy/issues/158) |
+| [M14] Consultar recibido por día, semana y mes | [#160](https://github.com/luisjrez/Tappy/issues/160) | [#153](https://github.com/luisjrez/Tappy/issues/153) |
+| [M15] Integrar Inicio y navegación cotidiana | [#161](https://github.com/luisjrez/Tappy/issues/161) | [#154](https://github.com/luisjrez/Tappy/issues/154), [#159](https://github.com/luisjrez/Tappy/issues/159), [#160](https://github.com/luisjrez/Tappy/issues/160) |
+
+## [[MW5] Calidad y distribución controlada](https://github.com/luisjrez/Tappy/issues/144)
+
+| Subtarea | Issue | Bloqueada por |
+| --- | --- | --- |
+| [M17] Completar catálogo y detectar regresiones visuales | [#163](https://github.com/luisjrez/Tappy/issues/163) | [#150](https://github.com/luisjrez/Tappy/issues/150), [#157](https://github.com/luisjrez/Tappy/issues/157), [#159](https://github.com/luisjrez/Tappy/issues/159), [#160](https://github.com/luisjrez/Tappy/issues/160), [#161](https://github.com/luisjrez/Tappy/issues/161), [#162](https://github.com/luisjrez/Tappy/issues/162) |
+| [M18] Validar accesibilidad y adaptación en ambas plataformas | [#164](https://github.com/luisjrez/Tappy/issues/164) | [#163](https://github.com/luisjrez/Tappy/issues/163) |
+| [M19] Verificar recorrido integrado y fallos críticos | [#165](https://github.com/luisjrez/Tappy/issues/165) | [#149](https://github.com/luisjrez/Tappy/issues/149), [#157](https://github.com/luisjrez/Tappy/issues/157), [#161](https://github.com/luisjrez/Tappy/issues/161), [#162](https://github.com/luisjrez/Tappy/issues/162) |
+| [M20] Preparar builds instalables para evaluación controlada | [#166](https://github.com/luisjrez/Tappy/issues/166) | [#164](https://github.com/luisjrez/Tappy/issues/164), [#165](https://github.com/luisjrez/Tappy/issues/165) |
+
+## [[MW6] Verificar recepción bancaria real desde mobile](https://github.com/luisjrez/Tappy/issues/145)
+
+| Subtarea | Issue | Bloqueada por |
+| --- | --- | --- |
+| [M21] Validar QR bancario real desde la app | [#167](https://github.com/luisjrez/Tappy/issues/167) | [#166](https://github.com/luisjrez/Tappy/issues/166), [#112](https://github.com/luisjrez/Tappy/issues/112) |
+
+## [[MW7] Ampliaciones del núcleo móvil](https://github.com/luisjrez/Tappy/issues/146)
+
+| Subtarea | Issue | Bloqueada por |
+| --- | --- | --- |
+| [M22] Recuperar contraseña desde mobile | [#168](https://github.com/luisjrez/Tappy/issues/168) | [#152](https://github.com/luisjrez/Tappy/issues/152), [#113](https://github.com/luisjrez/Tappy/issues/113) |
+| [M23] Compartir comprobante de recepción verificada | [#169](https://github.com/luisjrez/Tappy/issues/169) | [#158](https://github.com/luisjrez/Tappy/issues/158) |
+| [M24] Solicitar cobro al celular y recuperar resultado | [#170](https://github.com/luisjrez/Tappy/issues/170) | [#157](https://github.com/luisjrez/Tappy/issues/157), [#158](https://github.com/luisjrez/Tappy/issues/158), [#112](https://github.com/luisjrez/Tappy/issues/112) |
+| [M25] Compartir enlace oficial con retorno seguro | [#171](https://github.com/luisjrez/Tappy/issues/171) | [#157](https://github.com/luisjrez/Tappy/issues/157), [#158](https://github.com/luisjrez/Tappy/issues/158), [#119](https://github.com/luisjrez/Tappy/issues/119), [#112](https://github.com/luisjrez/Tappy/issues/112) |
+| [M26] Ofrecer demostración separada de la operación bancaria | [#172](https://github.com/luisjrez/Tappy/issues/172) | [#165](https://github.com/luisjrez/Tappy/issues/165) |
+| [M27] Definir avisos y preferencias antes de implementarlos | [#173](https://github.com/luisjrez/Tappy/issues/173) | [#147](https://github.com/luisjrez/Tappy/issues/147) |
+
+Frontera inicial: M01 (#147), consolidación de diseño y alcance, requiere intervención humana. La aprobación del backlog permite publicar las tareas; no resuelve decisiones de diseño, firma, acceso bancario ni autoriza pagos reales.

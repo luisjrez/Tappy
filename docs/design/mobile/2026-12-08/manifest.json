@@ -1,0 +1,266 @@
+{
+  "source": "tappy-design.pen",
+  "source_sha256": "174cafe01c1d374d63c3be7f6aa42cfb16456398a4e23941aa089a5f35f4fe11",
+  "export_date": "2026-12-08",
+  "scale": 1,
+  "repository_base": "28b0467f94c89ad3d5fc5143838854ade04467ba",
+  "purpose": "Referencia de diseño M01; no baseline de implementación aprobada",
+  "images": [
+    {
+      "node_id": "uqqpF",
+      "screen": "00·01 Bienvenida",
+      "file": "uqqpF.png",
+      "width": 403,
+      "height": 1193,
+      "sha256": "be22895cc6ebf0e972e7795f575297d4d9d986d4f4e2885520f25e21e07b42ee"
+    },
+    {
+      "node_id": "xrhyV",
+      "screen": "00·01b Bienvenida deslizando",
+      "file": "xrhyV.png",
+      "width": 403,
+      "height": 1173,
+      "sha256": "915c2b495eef1c8cf79d2a48d8d065ca35423ed62a43f3929d5993e72ec833c7"
+    },
+    {
+      "node_id": "XEVzA",
+      "screen": "00·02 Datos del negocio",
+      "file": "XEVzA.png",
+      "width": 403,
+      "height": 1151,
+      "sha256": "96025968b508169e89b069c148a81488b5916b2babd5b47e761d3230af8af86d"
+    },
+    {
+      "node_id": "nQAtZ",
+      "screen": "00·03 Conectar cuenta",
+      "file": "nQAtZ.png",
+      "width": 403,
+      "height": 1151,
+      "sha256": "9901bef3a2301776963692743c048bd4cd853da76d8fd239fdd47c9a32feb4d8"
+    },
+    {
+      "node_id": "cPkoS",
+      "screen": "00·04 Listo",
+      "file": "cPkoS.png",
+      "width": 403,
+      "height": 1129,
+      "sha256": "56100c4eb6a10327bbf8b16c147f46ee634592e0432b6633388aeb12fbb8ffe0"
+    },
+    {
+      "node_id": "sNbJ1",
+      "screen": "01·01 Inicio",
+      "file": "sNbJ1.png",
+      "width": 403,
+      "height": 1129,
+      "sha256": "75ce17c5209b2b79f354236dc96489ffdaf62ba3640c3795006f85120025980b"
+    },
+    {
+      "node_id": "dxLYq",
+      "screen": "01·02 Nuevo cobro",
+      "file": "dxLYq.png",
+      "width": 403,
+      "height": 1173,
+      "sha256": "588af3039f3d99fa09c7b55c1dbf6e818d0f3f8894586cf10ddd0339d375d960"
+    },
+    {
+      "node_id": "xKUeP",
+      "screen": "01·03 Elige cómo cobrar",
+      "file": "xKUeP.png",
+      "width": 403,
+      "height": 1173,
+      "sha256": "3f3711d89e3982d62a05f831341b1979f05addee7420a5bfd0461191fd312468"
+    },
+    {
+      "node_id": "d74BU",
+      "screen": "01·04 Esperando pago",
+      "file": "d74BU.png",
+      "width": 403,
+      "height": 1173,
+      "sha256": "f3e57e5945c7c411675a5dc27c2e8c288b4c6d13435d3bb32cb7cb307b2fffcb"
+    },
+    {
+      "node_id": "w4V6v",
+      "screen": "01·04b Cambiar método",
+      "file": "w4V6v.png",
+      "width": 403,
+      "height": 1151,
+      "sha256": "687180ea70d74bad43e42cfd2a7a7d82523651ef83b812bfc38ccdae9409e853"
+    },
+    {
+      "node_id": "N0Qhon",
+      "screen": "01·05 Pago recibido",
+      "file": "N0Qhon.png",
+      "width": 403,
+      "height": 1171,
+      "sha256": "c7618a47fa0afc72601e72ab9ff84e8c3daab0303542157c577b4277cc69dc08"
+    },
+    {
+      "node_id": "HCyuX",
+      "screen": "01·06 Solicitud vencida",
+      "file": "HCyuX.png",
+      "width": 403,
+      "height": 1151,
+      "sha256": "dc54a14e1311cae690ef89460ce8f1ace26d6567620e8367b97b33b2b0be1c5a"
+    },
+    {
+      "node_id": "PBvYy",
+      "screen": "02·01 Historial",
+      "file": "PBvYy.png",
+      "width": 403,
+      "height": 1153,
+      "sha256": "3a50a763a2ff3f85d297b9672a6881b0568470c3acd1f16da5d1144becf25acc"
+    },
+    {
+      "node_id": "rodSe",
+      "screen": "02·01b Filtrar",
+      "file": "rodSe.png",
+      "width": 403,
+      "height": 1109,
+      "sha256": "d313354ef7da0a88d9a31a4e65455bf239f4480c1d1bd27395fb2804043c1d8f"
+    },
+    {
+      "node_id": "SNREi",
+      "screen": "02·02 Pago confirmado",
+      "file": "SNREi.png",
+      "width": 403,
+      "height": 1153,
+      "sha256": "88778a3177f7b7b47b68f86b4d7998020b324ea847b434aea6fe80c4ce2e7e1b"
+    },
+    {
+      "node_id": "gfLAe",
+      "screen": "02·03 Solicitud pendiente",
+      "file": "gfLAe.png",
+      "width": 403,
+      "height": 1131,
+      "sha256": "e961864c13c33f5c096285b7435da7731e9b420d3b5119cc0cb85c00ed054f51"
+    },
+    {
+      "node_id": "ATSJK",
+      "screen": "02·03b Más opciones",
+      "file": "ATSJK.png",
+      "width": 403,
+      "height": 1109,
+      "sha256": "146e44ab6af35048dcc9f7a6d44410b4f5589f5c3f5d70ab016438470ba15246"
+    },
+    {
+      "node_id": "sFFgq",
+      "screen": "02·04 Comprobante",
+      "file": "sFFgq.png",
+      "width": 403,
+      "height": 1217,
+      "sha256": "6287c056f86d65ec622c0822712289a01ddf1f862ed61014adc5d76fb15d0d43"
+    },
+    {
+      "node_id": "wjxuh",
+      "screen": "03·01 Resumen semanal",
+      "file": "wjxuh.png",
+      "width": 403,
+      "height": 1173,
+      "sha256": "3872dfd94eefab3bacdc0aa3184f2442015f2946ec42e2f4eb69e3bb3397d7c7"
+    },
+    {
+      "node_id": "YTaeM",
+      "screen": "03·02 Día por día",
+      "file": "YTaeM.png",
+      "width": 403,
+      "height": 1131,
+      "sha256": "5e94c95f656dfeec53fe03b563a404cf68f8ae0fd5f5f2dcffe6baf5160c5e22"
+    },
+    {
+      "node_id": "fYZ42",
+      "screen": "03·03 Resumen mensual",
+      "file": "fYZ42.png",
+      "width": 403,
+      "height": 1151,
+      "sha256": "9471bc46a4c990d862818934b5aff41d428404c4312a99771a09be509497e582"
+    },
+    {
+      "node_id": "x1TGmD",
+      "screen": "03·04 Día sin cobros",
+      "file": "x1TGmD.png",
+      "width": 403,
+      "height": 1151,
+      "sha256": "a73620ce389bc018e6098b4b3c1f19faa2939ef1e1f1628296b03d761f7275b2"
+    },
+    {
+      "node_id": "bUwl0",
+      "screen": "04·01 Ayuda",
+      "file": "bUwl0.png",
+      "width": 403,
+      "height": 1131,
+      "sha256": "4f0b8babba6ed8532adc4c252199aa7e1b7b58e420beefa5cf8379252190c644"
+    },
+    {
+      "node_id": "vIY5A",
+      "screen": "04·02 Qué es CoDi",
+      "file": "vIY5A.png",
+      "width": 403,
+      "height": 1131,
+      "sha256": "7034778f3cf38792e2c501ad4b04bcfd81ed144bac51232bc16bd77af3c6210e"
+    },
+    {
+      "node_id": "b5gsJX",
+      "screen": "04·03 Sin conexión",
+      "file": "b5gsJX.png",
+      "width": 403,
+      "height": 1173,
+      "sha256": "780d7af007f2786d1f37dbac353d19e33dee3c6f8ef2a4024b1636f541feaca8"
+    },
+    {
+      "node_id": "VxV3b",
+      "screen": "04·04 Pago rechazado",
+      "file": "VxV3b.png",
+      "width": 403,
+      "height": 1151,
+      "sha256": "66bf35254c0d1a9270ed5a4279efc5da36a26611cfb863e67f11d387f5e88e1d"
+    },
+    {
+      "node_id": "i5teZ",
+      "screen": "05·01 Notificaciones",
+      "file": "i5teZ.png",
+      "width": 403,
+      "height": 1173,
+      "sha256": "caa9085bd41494b769b6cd7a682e24cca80e4962961a009f47fb8918ddf9180a"
+    },
+    {
+      "node_id": "vXrLa",
+      "screen": "05·02 Sin notificaciones",
+      "file": "vXrLa.png",
+      "width": 403,
+      "height": 1131,
+      "sha256": "a16169adbb6096794e6da33818459a0f4efbdd0b8e78f383996ffc07000372ad"
+    },
+    {
+      "node_id": "ENMkn",
+      "screen": "05·03 Perfil",
+      "file": "ENMkn.png",
+      "width": 403,
+      "height": 1173,
+      "sha256": "fa95d1ab83e799f2dac2bcd49ee67d86579ce44a8df08aaeeb3f869591f8cc6e"
+    },
+    {
+      "node_id": "fzR5o",
+      "screen": "05·04 Avisos",
+      "file": "fzR5o.png",
+      "width": 403,
+      "height": 1129,
+      "sha256": "3efb8ff27b3e382136161caeabd40a6e3ee0bb3561e1e650a659f1762c210171"
+    },
+    {
+      "node_id": "H8ej9",
+      "screen": "Mapa de la app",
+      "file": "H8ej9.png",
+      "width": 2900,
+      "height": 467,
+      "sha256": "181d54603e1a2906a3e9cfe93b328d4954dc68cde2d7405abcfe28f23d2d794a"
+    },
+    {
+      "node_id": "t6qZh6",
+      "screen": "Design System",
+      "file": "t6qZh6.png",
+      "width": 1837,
+      "height": 8192,
+      "sha256": "820d0efde3686750a75adc1fbeecf12b110cebb3c8ebd50ee4bfe453a7713b61"
+    }
+  ]
+}
