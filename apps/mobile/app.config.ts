@@ -1,11 +1,11 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
-import { parseEnvironment } from './src/config/environment.ts';
+import { type EnvironmentName, parseEnvironment } from './src/config/environment.ts';
 
-const identifiers = {
+const identifiers: Record<EnvironmentName, { name: string; bundle: string }> = {
   development: { name: 'Tappy Dev', bundle: 'mx.tappy.mobile.dev' },
   preview: { name: 'Tappy Prueba', bundle: 'mx.tappy.mobile.preview' },
-} as const;
+};
 
 export default ({ config }: ConfigContext): ExpoConfig => {
   const result = parseEnvironment(process.env);
