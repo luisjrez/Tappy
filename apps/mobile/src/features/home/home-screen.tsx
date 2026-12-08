@@ -15,7 +15,9 @@ export const HomeScreen = () => {
   }
   const leave = async () => {
     await signOut();
-    router.dismissAll();
+    if (router.canDismiss()) {
+      router.dismissAll();
+    }
     router.replace('/');
   };
   const handleSignOut = () => {
