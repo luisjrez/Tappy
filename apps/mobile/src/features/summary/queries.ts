@@ -4,10 +4,12 @@ import { ApiProblem } from '@/api/problem';
 import { readPeriodSummary, type SummaryQuery } from '@/api/summary';
 import { useSession } from '@/session/session-context';
 
+export const summaryKey: readonly string[] = ['summary'];
+
 export const usePeriodSummary = (query: SummaryQuery) => {
   const { apiUrl, authorizedCall } = useSession();
   return useQuery({
-    queryKey: ['summary', query.merchantId, query.period, query.date],
+    queryKey: [...summaryKey, query.merchantId, query.period, query.date],
     enabled: query.merchantId !== '',
     queryFn: async () => {
       if (apiUrl === null) {

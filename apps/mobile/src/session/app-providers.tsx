@@ -1,6 +1,8 @@
 import { type QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 
+import { SelectedMerchantProvider } from '@/features/merchant/selected-merchant';
+
 import { SessionProvider } from './session-context';
 import type { SessionManager } from './session-manager';
 
@@ -21,7 +23,7 @@ export const AppProviders = ({
 }: AppProvidersProps) => (
   <QueryClientProvider client={queryClient}>
     <SessionProvider manager={manager} apiUrl={apiUrl} storageScope={storageScope}>
-      {children}
+      <SelectedMerchantProvider>{children}</SelectedMerchantProvider>
     </SessionProvider>
   </QueryClientProvider>
 );

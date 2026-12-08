@@ -1,12 +1,11 @@
-import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import type { SaleRow } from '@/api/history';
 import { AppButton } from '@/components/app-button';
-import { StatusBadge } from '@/components/status-badge';
-import { formatMXN, spokenMXN } from '@/domain/money';
-import { saleStatusPresentation } from '@/domain/sale-status';
+import { SaleRowItem } from '@/components/sale-row';
+import type { Merchant } from '@/domain/merchant-selection';
+import { MerchantGate } from '@/features/merchant/merchant-gate';
 import { RestoringScreen } from '@/features/session/session-status-screen';
 import { useSession } from '@/session/session-context';
 import { fonts, radius, space, textScale } from '@/theme/tokens';
@@ -22,14 +21,6 @@ const filters: Filter[] = [
   { key: 'paid', label: 'Pagados', status: 'paid' },
   { key: 'review', label: 'En revisión', status: 'review' },
 ];
-
-const timeFormatter = new Intl.DateTimeFormat('es-MX', {
-  timeZone: 'America/Mexico_City',
-  day: 'numeric',
-  month: 'short',
-  hour: 'numeric',
-  minute: '2-digit',
-});
 
 const FilterChip = ({
   filter,
@@ -63,52 +54,11 @@ const FilterChip = ({
   );
 };
 
-const HistoryRow = ({ row, onOpen }: { row: SaleRow; onOpen: (id: string) => void }) => {
-  const colors = useColors();
-  const open = () => onOpen(row.id);
-  const when = timeFormatter.format(new Date(row.createdAt));
-  return (
-    <Pressable
-      testID={`history-row-${row.id}`}
-      accessibilityRole="button"
-      accessibilityLabel={`${spokenMXN(row.amountCents)}, ${saleStatusPresentation(row.status).label}, ${when}`}
-      onPress={open}
-      style={[styles.row, { borderColor: colors.border, backgroundColor: colors.surface }]}
-    >
-      <View style={styles.rowText}>
-        <Text
-          maxFontSizeMultiplier={textScale.body}
-          style={[styles.amount, { color: colors.textPrimary }]}
-        >
-          {formatMXN(row.amountCents)}
-        </Text>
-        <Text
-          maxFontSizeMultiplier={textScale.body}
-          style={[styles.meta, { color: colors.textSecondary }]}
-        >
-          {`${row.concept ?? row.reference} · ${when}`}
-        </Text>
-      </View>
-      <StatusBadge testID={`history-status-${row.id}`} status={row.status} />
-    </Pressable>
-  );
-};
-
-export const HistoryScreen = () => {
+const HistoryContent = ({ merchantId }: { merchantId: string }) => {
   const colors = useColors();
   const router = useRouter();
-  const { merchantId } = useLocalSearchParams();
-  const merchant = typeof merchantId === 'string' ? merchantId : '';
-  const { state } = useSession();
   const [filter, setFilter] = useState<Filter>(filters[0]);
-  const history = useHistory(merchant, filter.status);
-
-  if (state.status === 'restoring') {
-    return <RestoringScreen />;
-  }
-  if (state.status !== 'signed_in') {
-    return <Redirect href="/" />;
-  }
+  const history = useHistory(merchantId, filter.status);
 
   const rows = history.data ? uniqueRows(history.data.pages) : [];
   const openSale = (saleId: string) =>
@@ -165,7 +115,13 @@ export const HistoryScreen = () => {
         </Text>
       ) : null}
       {rows.map((row) => (
-        <HistoryRow key={row.id} row={row} onOpen={openSale} />
+        <SaleRowItem
+          key={row.id}
+          testID={`history-row-${row.id}`}
+          statusTestID={`history-status-${row.id}`}
+          row={row}
+          onOpen={openSale}
+        />
       ))}
       {history.hasNextPage ? (
         <AppButton
@@ -180,6 +136,21 @@ export const HistoryScreen = () => {
   );
 };
 
+const renderHistory = (merchant: Merchant) => (
+  <HistoryContent key={merchant.id} merchantId={merchant.id} />
+);
+
+export const HistoryScreen = () => {
+  const { state } = useSession();
+  if (state.status === 'restoring') {
+    return <RestoringScreen />;
+  }
+  if (state.status !== 'signed_in') {
+    return <Redirect href="/" />;
+  }
+  return <MerchantGate>{renderHistory}</MerchantGate>;
+};
+
 const styles = StyleSheet.create({
   content: { padding: space[24], gap: space[12] },
   section: { gap: space[12] },
@@ -192,15 +163,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   chipLabel: { fontFamily: fonts.semibold, fontSize: 15 },
-  row: {
-    borderWidth: 1,
-    borderRadius: radius.md,
-    padding: space[12],
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[12],
-  },
-  rowText: { flex: 1, gap: space[4] },
-  amount: { fontFamily: fonts.semibold, fontSize: 17, fontVariant: ['tabular-nums'] },
   meta: { fontFamily: fonts.regular, fontSize: 15 },
 });

@@ -12,6 +12,8 @@ import {
 import { problemKind } from '@/api/problem';
 import { AppButton } from '@/components/app-button';
 import type { PeriodKind } from '@/domain/calendar-date';
+import type { Merchant } from '@/domain/merchant-selection';
+import { MerchantGate } from '@/features/merchant/merchant-gate';
 import { RestoringScreen } from '@/features/session/session-status-screen';
 import { useSession } from '@/session/session-context';
 import { fonts, space, textScale } from '@/theme/tokens';
@@ -24,27 +26,17 @@ import { DayList, PeriodTabs, periodOptions, SummaryTotals } from './summary-par
 const initialPeriod = (value: unknown): PeriodKind =>
   periodOptions.find((option) => option.kind === value)?.kind ?? 'day';
 
-export const SummaryScreen = () => {
+type SummaryContentProps = { merchantId: string; initialKind: PeriodKind };
+
+const SummaryContent = ({ merchantId, initialKind }: SummaryContentProps) => {
   const colors = useColors();
-  const params = useLocalSearchParams();
-  const merchant = typeof params.merchantId === 'string' ? params.merchantId : '';
-  const { state } = useSession();
-  const [cursor, setCursor] = useState<PeriodCursor>(() =>
-    currentPeriod(initialPeriod(params.period)),
-  );
+  const [cursor, setCursor] = useState<PeriodCursor>(() => currentPeriod(initialKind));
   const [refreshing, setRefreshing] = useState(false);
   const summary = usePeriodSummary({
-    merchantId: merchant,
+    merchantId,
     period: cursor.period,
     date: cursor.date,
   });
-
-  if (state.status === 'restoring') {
-    return <RestoringScreen />;
-  }
-  if (state.status !== 'signed_in') {
-    return <Redirect href="/" />;
-  }
 
   const selectPeriod = (kind: PeriodKind) => setCursor(currentPeriod(kind));
   const retry = () => {
@@ -131,6 +123,22 @@ export const SummaryScreen = () => {
       ) : null}
     </ScrollView>
   );
+};
+
+export const SummaryScreen = () => {
+  const params = useLocalSearchParams();
+  const { state } = useSession();
+  const initialKind = initialPeriod(params.period);
+  const renderSummary = (merchant: Merchant) => (
+    <SummaryContent key={merchant.id} merchantId={merchant.id} initialKind={initialKind} />
+  );
+  if (state.status === 'restoring') {
+    return <RestoringScreen />;
+  }
+  if (state.status !== 'signed_in') {
+    return <Redirect href="/" />;
+  }
+  return <MerchantGate>{renderSummary}</MerchantGate>;
 };
 
 const styles = StyleSheet.create({

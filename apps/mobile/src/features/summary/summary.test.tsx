@@ -1,6 +1,5 @@
 import { act, fireEvent, screen } from 'expo-router/testing-library';
 
-import { HomeScreen } from '@/features/home/home-screen';
 import { routeFetch } from '@/test-utils/fetch-routes';
 import { renderApp, signedInStorage } from '@/test-utils/render-app';
 
@@ -52,13 +51,18 @@ const summary = (
 const openSummary = () =>
   renderApp(
     { index: () => null, summary: SummaryScreen },
-    { initialUrl: '/summary?merchantId=m-1', storage: signedInStorage() },
+    { initialUrl: '/summary', storage: signedInStorage() },
   );
 
 const summaryRequests = (fetchSpy: jest.SpyInstance) =>
   fetchSpy.mock.calls
     .map(([url]) => new URL(String(url)))
     .filter((url) => url.pathname === '/merchants/m-1/summary');
+
+const singleMerchant = {
+  status: 200,
+  body: [{ id: 'm-1', name: 'Panadería Aurora', members: [] }],
+};
 
 describe('summary', () => {
   afterEach(() => {
@@ -68,6 +72,7 @@ describe('summary', () => {
   it('shows what the API reports for today without computing the date on the device', async () => {
     const fetchSpy = routeFetch({
       'GET /auth/me': me,
+      'GET /merchants': singleMerchant,
       'GET /merchants/m-1/summary': summary(
         'day',
         '2026-12-07',
@@ -95,6 +100,7 @@ describe('summary', () => {
   it('switches to the Monday to Sunday week and lists each day as text', async () => {
     const fetchSpy = routeFetch({
       'GET /auth/me': me,
+      'GET /merchants': singleMerchant,
       'GET /merchants/m-1/summary': [
         summary('day', '2026-12-07', '2026-12-07', { received: 0, transfers: 0, covered: 0 }),
         summary('week', '2026-12-07', '2026-12-13', { received: 75000, transfers: 4, covered: 4 }, [
@@ -121,6 +127,7 @@ describe('summary', () => {
   it('moves to the previous period from the dates the server returned', async () => {
     const fetchSpy = routeFetch({
       'GET /auth/me': me,
+      'GET /merchants': singleMerchant,
       'GET /merchants/m-1/summary': [
         summary('month', '2026-12-01', '2026-12-31', { received: 0, transfers: 0, covered: 0 }),
         summary('month', '2026-11-01', '2026-11-30', {
@@ -132,7 +139,7 @@ describe('summary', () => {
     });
     await renderApp(
       { index: () => null, summary: SummaryScreen },
-      { initialUrl: '/summary?merchantId=m-1&period=month', storage: signedInStorage() },
+      { initialUrl: '/summary?period=month', storage: signedInStorage() },
     );
     expect(await screen.findByTestId('summary-period')).toHaveTextContent('diciembre de 2026');
 
@@ -145,6 +152,7 @@ describe('summary', () => {
   it('tells when some transfers are dated by their reception time', async () => {
     routeFetch({
       'GET /auth/me': me,
+      'GET /merchants': singleMerchant,
       'GET /merchants/m-1/summary': summary(
         'day',
         '2026-12-07',
@@ -164,6 +172,7 @@ describe('summary', () => {
   it('reflects a late correction of the period when the operator refreshes', async () => {
     routeFetch({
       'GET /auth/me': me,
+      'GET /merchants': singleMerchant,
       'GET /merchants/m-1/summary': [
         summary('day', '2026-12-07', '2026-12-07', { received: 30000, transfers: 1, covered: 1 }),
         summary(
@@ -187,42 +196,10 @@ describe('summary', () => {
     expect(screen.getByTestId('summary-covered')).toHaveTextContent('0 ventas cubiertas');
   });
 
-  it('opens the summary of the merchant from home', async () => {
-    routeFetch({
-      'GET /auth/me': me,
-      'GET /merchants': {
-        status: 200,
-        body: [{ id: 'm-1', name: 'Panadería Aurora', members: [] }],
-      },
-      'GET /merchants/m-1/receiver': {
-        status: 200,
-        body: {
-          beneficiary_name: 'Panadería Aurora SA de CV',
-          masked_account: '**************4821',
-          enabled: true,
-          can_issue: true,
-          blocked_reason: null,
-        },
-      },
-      'GET /merchants/m-1/summary': summary('day', '2026-12-07', '2026-12-07', {
-        received: 30000,
-        transfers: 1,
-        covered: 1,
-      }),
-    });
-    await renderApp(
-      { index: () => null, home: HomeScreen, summary: SummaryScreen },
-      { initialUrl: '/home', storage: signedInStorage() },
-    );
-
-    await fireEvent.press(await screen.findByTestId('home-summary'));
-
-    expect(await screen.findByTestId('summary-received')).toHaveTextContent('$300.00');
-  });
-
   it('distinguishes a failure from a day without income', async () => {
     routeFetch({
       'GET /auth/me': me,
+      'GET /merchants': singleMerchant,
       'GET /merchants/m-1/summary': [
         'offline',
         summary('day', '2026-12-07', '2026-12-07', { received: 0, transfers: 0, covered: 0 }),

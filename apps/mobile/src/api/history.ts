@@ -20,6 +20,7 @@ export type HistoryQuery = {
   merchantId: string;
   status: string | null;
   cursor: string | null;
+  limit?: number;
 };
 
 const parseRow = (value: unknown): SaleRow | null => {
@@ -47,7 +48,7 @@ export const listSales = async (
 ): Promise<HistoryResult> => {
   const params = new URLSearchParams({
     merchant_id: query.merchantId,
-    limit: String(HISTORY_PAGE_SIZE),
+    limit: String(query.limit ?? HISTORY_PAGE_SIZE),
   });
   if (query.status !== null) {
     params.set('status', query.status);
