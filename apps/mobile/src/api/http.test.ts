@@ -87,4 +87,21 @@ describe('requestJson', () => {
       kind: 'network',
     });
   });
+
+  it('gives up on a request that never answers and reports it as a network failure', async () => {
+    jest.spyOn(global, 'fetch').mockImplementation(
+      (_input, init) =>
+        new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => reject(new Error('aborted')));
+        }),
+    );
+
+    const result = await requestJson(
+      'https://api.example.test',
+      { method: 'GET', path: '/x' },
+      { timeoutMs: 50 },
+    );
+
+    expect(result).toEqual({ ok: false, kind: 'network' });
+  });
 });

@@ -1,14 +1,11 @@
-import { useQueryClient } from '@tanstack/react-query';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
-import { useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text } from 'react-native';
 
-import { requestQrAttempt } from '@/api/attempts';
+import { problemKind } from '@/api/problem';
 import type { SaleSummary } from '@/api/sales';
 import { chargeStateOf } from '@/charge/charge-state';
 import { AppButton } from '@/components/app-button';
 import { StatusBadge } from '@/components/status-badge';
-import { createIdempotencyKey } from '@/domain/idempotency';
 import { RestoringScreen } from '@/features/session/session-status-screen';
 import { useSession } from '@/session/session-context';
 import { fonts, space, textScale } from '@/theme/tokens';
@@ -25,9 +22,14 @@ import {
   Verifying,
   WaitingPayment,
 } from './charge-states';
-import { quotaWaitSeconds, saleKey, useSale } from './queries';
+import { quotaWaitSeconds, useSale } from './queries';
+import { useQrAttempt } from './use-qr-attempt';
 
-type QrRequest = { kind: 'idle' } | { kind: 'requesting' } | { kind: 'uncertain' };
+const updatedFormatter = new Intl.DateTimeFormat('es-MX', {
+  hour: 'numeric',
+  minute: '2-digit',
+  second: '2-digit',
+});
 
 const ChargeBody = ({ sale }: { sale: SaleSummary }) => {
   const state = chargeStateOf(sale);
@@ -59,13 +61,11 @@ const ChargeBody = ({ sale }: { sale: SaleSummary }) => {
 export const ChargeDetailScreen = () => {
   const colors = useColors();
   const router = useRouter();
-  const queryClient = useQueryClient();
   const { saleId } = useLocalSearchParams();
   const id = typeof saleId === 'string' ? saleId : '';
-  const { state, apiUrl, authorizedCall } = useSession();
+  const { state } = useSession();
   const sale = useSale(id);
-  const [qrRequest, setQrRequest] = useState<QrRequest>({ kind: 'idle' });
-  const qrKey = useRef<string | null>(null);
+  const { request: qrRequest, requestQr: handleRequestQr } = useQrAttempt(id, sale.data);
 
   if (state.status === 'restoring') {
     return <RestoringScreen />;
@@ -74,33 +74,12 @@ export const ChargeDetailScreen = () => {
     return <Redirect href="/" />;
   }
 
-  const requestQr = async () => {
-    if (apiUrl === null || qrRequest.kind === 'requesting') {
-      return;
-    }
-    qrKey.current ??= createIdempotencyKey();
-    const key = qrKey.current;
-    setQrRequest({ kind: 'requesting' });
-    try {
-      const result = await authorizedCall((token) => requestQrAttempt(apiUrl, token, id, key));
-      const settled = result.ok || result.kind === 'conflict' || result.kind === 'provider';
-      if (settled) {
-        qrKey.current = null;
-      }
-      setQrRequest(settled ? { kind: 'idle' } : { kind: 'uncertain' });
-    } catch {
-      setQrRequest({ kind: 'uncertain' });
-    }
-    await queryClient.invalidateQueries({ queryKey: saleKey(id) });
-  };
-  const handleRequestQr = () => {
-    void requestQr();
-  };
   const goHome = () => router.replace('/home');
   const retry = () => {
     void sale.refetch();
   };
   const quotaSeconds = quotaWaitSeconds(sale.error);
+  const unchecked = sale.data !== undefined && problemKind(sale.error) === 'network';
   const canRequestQr = sale.data !== undefined && chargeStateOf(sale.data) === 'no_attempt';
 
   return (
@@ -120,6 +99,14 @@ export const ChargeDetailScreen = () => {
           </Text>
           <AppButton testID="charge-detail-retry" label="Reintentar" onPress={retry} />
         </>
+      ) : null}
+      {unchecked ? (
+        <OutcomeMessage
+          testID="charge-unchecked"
+          title="Sin comprobar"
+          message={`No hay conexión. Última actualización: ${updatedFormatter.format(new Date(sale.dataUpdatedAt))}. No entregues el pedido hasta ver «Pago recibido».`}
+          tone="warning"
+        />
       ) : null}
       {quotaSeconds !== null && sale.data !== undefined ? (
         <QuotaNotice seconds={quotaSeconds} />
