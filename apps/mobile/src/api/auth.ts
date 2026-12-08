@@ -68,7 +68,21 @@ export const fetchIdentity = async (
   return identity === null ? malformed : { ok: true, identity };
 };
 
-export const logout = async (baseUrl: string, accessToken: string): Promise<boolean> => {
+export type LogoutResult = 'revoked' | 'unreachable';
+
+export const logout = async (baseUrl: string, accessToken: string): Promise<LogoutResult> => {
   const result = await requestJson(baseUrl, { method: 'POST', path: '/auth/logout', accessToken });
-  return result.ok;
+  return result.ok || result.kind === 'unauthenticated' ? 'revoked' : 'unreachable';
 };
+
+export const refreshSession = async (
+  baseUrl: string,
+  refreshToken: string,
+): Promise<SessionResult> =>
+  toSessionResult(
+    await requestJson(baseUrl, {
+      method: 'POST',
+      path: '/auth/refresh',
+      body: { refresh_token: refreshToken },
+    }),
+  );

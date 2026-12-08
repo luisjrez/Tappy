@@ -1,6 +1,6 @@
 import { appEnvironment } from '@/config/runtime';
-import { WelcomeScreen } from '@/features/welcome/welcome-screen';
+import { EntryScreen } from '@/features/session/entry-screen';
 
 export default function Index() {
-  return <WelcomeScreen environment={appEnvironment()} />;
+  return <EntryScreen environment={appEnvironment()} />;
 }

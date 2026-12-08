@@ -37,7 +37,7 @@ export const LoginScreen = ({ apiUrl }: { apiUrl: string }) => {
       setFeedback(result.feedback);
       return;
     }
-    signIn({ session: result.session, identity: result.identity });
+    await signIn({ session: result.session, identity: result.identity });
     router.replace('/home');
   };
 

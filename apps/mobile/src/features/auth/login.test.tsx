@@ -1,6 +1,10 @@
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 
+import type { ReactNode } from 'react';
+
 import { SessionProvider } from '@/session/session-context';
+import { createSessionManager } from '@/session/session-manager';
+import { memorySessionStorage } from '@/test-utils/memory-session-storage';
 
 import { HomeScreen } from '../home/home-screen';
 import { LoginScreen } from './login-screen';
@@ -25,17 +29,30 @@ const operator = {
   status: 'active',
 };
 
-const renderLogin = () =>
-  renderRouter(
+const createProviders = () => {
+  const manager = createSessionManager({
+    apiUrl,
+    storage: memorySessionStorage(),
+    now: () => new Date(),
+  });
+  return ({ children }: { children: ReactNode }) => (
+    <SessionProvider manager={manager}>{children}</SessionProvider>
+  );
+};
+
+const renderLogin = () => {
+  const Providers = createProviders();
+  return renderRouter(
     {
       index: () => (
-        <SessionProvider>
+        <Providers>
           <LoginScreen apiUrl={apiUrl} />
-        </SessionProvider>
+        </Providers>
       ),
     },
     { initialUrl: '/' },
   );
+};
 
 const renderApp = () =>
   renderRouter(
@@ -43,7 +60,7 @@ const renderApp = () =>
       login: () => <LoginScreen apiUrl={apiUrl} />,
       home: () => <HomeScreen />,
     },
-    { initialUrl: '/login', wrapper: SessionProvider },
+    { initialUrl: '/login', wrapper: createProviders() },
   );
 
 const fillAndSubmit = async (email: string, password: string) => {
@@ -154,7 +171,7 @@ describe('home', () => {
   it('sends a visitor without session back to the welcome', async () => {
     await renderRouter(
       { index: () => null, home: () => <HomeScreen /> },
-      { initialUrl: '/home', wrapper: SessionProvider },
+      { initialUrl: '/home', wrapper: createProviders() },
     );
 
     expect(screen).toHavePathname('/');
