@@ -1,5 +1,7 @@
 import type { SaleRequestBody } from '@/charge/pending-sale';
-import { isRecord, numberField, stringField } from '@/lib/guards';
+import { booleanField, isRecord, numberField, stringField } from '@/lib/guards';
+
+import { type Attempt, parseAttempt } from './attempts';
 
 import { type ApiFailure, requestJson } from './http';
 
@@ -11,6 +13,8 @@ export type SaleSummary = {
   status: string;
   beneficiaryName: string;
   maskedAccount: string;
+  covered: boolean;
+  latestAttempt: Attempt | null;
 };
 
 type Malformed = { ok: false; kind: 'malformed' };
@@ -26,6 +30,13 @@ export const parseSaleSummary = (value: unknown): SaleSummary | null => {
   const beneficiaryName = stringField(value, 'beneficiary_name');
   const maskedAccount = stringField(value, 'masked_account');
   const concept = isRecord(value) ? value.concept : undefined;
+  const covered = booleanField(value, 'covered') ?? false;
+  const rawAttempts = isRecord(value) ? value.attempts : undefined;
+  const attempts = Array.isArray(rawAttempts) ? rawAttempts.map(parseAttempt) : [];
+  if (attempts.some((attempt) => attempt === null)) {
+    return null;
+  }
+  const latestAttempt = attempts.at(-1) ?? null;
   if (
     !id ||
     !reference ||
@@ -37,7 +48,17 @@ export const parseSaleSummary = (value: unknown): SaleSummary | null => {
   ) {
     return null;
   }
-  return { id, reference, amountCents, concept, status, beneficiaryName, maskedAccount };
+  return {
+    id,
+    reference,
+    amountCents,
+    concept,
+    status,
+    beneficiaryName,
+    maskedAccount,
+    covered,
+    latestAttempt,
+  };
 };
 
 export const createSale = async (

@@ -15,6 +15,7 @@ import { appEnvironment } from '@/config/runtime';
 import { secureSessionStorage } from '@/session/secure-session-storage';
 import { AppProviders } from '@/session/app-providers';
 import { createSessionManager } from '@/session/session-manager';
+import { followAppFocus } from '@/lib/react-query-native';
 import { useColors } from '@/theme/use-colors';
 
 SplashScreen.preventAutoHideAsync();
@@ -43,6 +44,8 @@ export default function RootLayout() {
     Inter_700Bold,
   });
   const ready = loaded || error !== null;
+
+  useEffect(followAppFocus, []);
 
   useEffect(() => {
     if (ready) {
