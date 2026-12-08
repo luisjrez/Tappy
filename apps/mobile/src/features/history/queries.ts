@@ -1,6 +1,6 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { type InfiniteData, useInfiniteQuery } from '@tanstack/react-query';
 
-import { listSales, type SaleRow } from '@/api/history';
+import { type HistoryPage, listSales, type SaleRow } from '@/api/history';
 import { ApiProblem } from '@/api/problem';
 import { useSession } from '@/session/session-context';
 
@@ -27,7 +27,13 @@ const firstPage: string | null = null;
 
 export const useHistory = (merchantId: string, status: string | null) => {
   const { apiUrl, authorizedCall } = useSession();
-  return useInfiniteQuery({
+  return useInfiniteQuery<
+    HistoryPage,
+    Error,
+    InfiniteData<HistoryPage, string | null>,
+    readonly unknown[],
+    string | null
+  >({
     queryKey: historyKey(merchantId, status),
     enabled: merchantId !== '',
     initialPageParam: firstPage,
