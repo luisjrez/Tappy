@@ -18,7 +18,9 @@ export type SessionState =
 type SessionValue = {
   state: SessionState;
   apiUrl: string | null;
+  storageScope: string;
   authorizedToken: () => Promise<string>;
+  expireSession: () => Promise<void>;
   authorizedCall: <R extends { ok: boolean }>(call: (token: string) => Promise<R>) => Promise<R>;
   signIn: (signedIn: SignedIn) => Promise<void>;
   signOut: () => Promise<void>;
@@ -43,10 +45,16 @@ const toSessionState = (restored: RestoreResult): SessionState => {
 type SessionProviderProps = {
   manager: SessionManager | null;
   apiUrl: string | null;
+  storageScope: string;
   children: ReactNode;
 };
 
-export const SessionProvider = ({ manager, apiUrl, children }: SessionProviderProps) => {
+export const SessionProvider = ({
+  manager,
+  apiUrl,
+  storageScope,
+  children,
+}: SessionProviderProps) => {
   const queryClient = useQueryClient();
   const [state, setState] = useState<SessionState>(
     manager === null ? signedOut : { status: 'restoring' },
@@ -96,7 +104,9 @@ export const SessionProvider = ({ manager, apiUrl, children }: SessionProviderPr
     return {
       state,
       apiUrl,
+      storageScope,
       authorizedToken,
+      expireSession: () => endSession('expired'),
       authorizedCall: async (call) => {
         const result = await call(await authorizedToken());
         if (!result.ok && 'kind' in result && result.kind === 'unauthenticated') {
@@ -120,7 +130,7 @@ export const SessionProvider = ({ manager, apiUrl, children }: SessionProviderPr
         setAttempt((previous) => previous + 1);
       },
     };
-  }, [apiUrl, manager, queryClient, state]);
+  }, [apiUrl, manager, queryClient, state, storageScope]);
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 };

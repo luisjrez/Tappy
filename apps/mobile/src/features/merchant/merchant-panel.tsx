@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
@@ -32,6 +33,9 @@ const LoadFailure = ({ testID, onRetry }: { testID: string; onRetry: () => void 
 
 const ReceiverCard = ({ merchant }: { merchant: Merchant }) => {
   const colors = useColors();
+  const router = useRouter();
+  const startCharge = () =>
+    router.push({ pathname: '/charge/new', params: { merchantId: merchant.id } });
   const receiver = useReceiver(merchant.id);
   const removed =
     problemKind(receiver.error) === 'not_found' || problemKind(receiver.error) === 'forbidden';
@@ -76,6 +80,9 @@ const ReceiverCard = ({ merchant }: { merchant: Merchant }) => {
         </Text>
         <Body>{status.message}</Body>
       </View>
+      {status.canCharge ? (
+        <AppButton testID="home-new-charge" label="Nuevo cobro" onPress={startCharge} />
+      ) : null}
     </View>
   );
 };
