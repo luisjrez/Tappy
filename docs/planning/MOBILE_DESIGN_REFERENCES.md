@@ -1,6 +1,6 @@
 # Mobile — índice preliminar de referencias de diseño
 
-Fecha: 2026-12-08. Estado: inventario estructural local, **sin inspección visual ni aprobación de diseño**. Complementa [borrador de tickets](MOBILE_TICKETS_DRAFT.md).
+Fecha: 2026-12-08. Estado: inventario estructural local, **sin inspección visual ni aprobación de diseño**. Complementa [borrador de tickets](MOBILE_TICKETS_DRAFT.md). **Sustituido por la [consolidación M01](MOBILE_M01_CONSOLIDATION.md)**, que fija node IDs, decisiones por pantalla y [referencias exportadas](../design/mobile/2026-12-08/README.md).
 
 Fuente: [tappy-design.pen](../../tappy-design.pen). SHA-256 leído: `174cafe01c1d374d63c3be7f6aa42cfb16456398a4e23941aa089a5f35f4fe11`. Los IDs siguientes existen como frames de primer nivel en esta copia; no se inventan permalinks Pen ni se presentan como capturas verificadas. M01 debe inspeccionar visualmente, exportar referencias y fijar node IDs de pantallas/estados antes de implementar.
 
