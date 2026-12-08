@@ -34,7 +34,7 @@ jobs:
       - run: npm run format:check
       - run: npm run lint
       - run: npm run check
-      - run: npm test -- --grep-invert "^L14:"
+      - run: npm test -- --grep-invert "L14:"
       - run: npm run test:storybook
       - if: always()
         uses: actions/upload-artifact@v7

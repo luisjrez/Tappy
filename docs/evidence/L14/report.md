@@ -25,3 +25,9 @@ Green local: `npm test -- tests/l14.visual.spec.ts`, Node22.23.4/npm10.9.2, macO
 ![Referencia macOS del hero](ci-platform/macos-hero.png)
 ![Captura Linux del mismo hero](ci-platform/linux-hero.png)
 ![Diferencias entre plataformas](ci-platform/platform-diff.png)
+
+### Ajuste del selector de pruebas en CI
+
+[Run47967081124](https://github.com/luisjrez/Tappy/actions/runs/47967081124), commit18f6418: el job `visual` macos-15 pasó los tres snapshots originales. El job Ubuntu aún ejecutó50 tests: `--grep-invert "^L14:"` no coincidía porque Playwright aplica el patrón al título completo, incluido el archivo. Reproducción local con `--list`:50 tests. Se elimina el anclaje inicial; `--grep-invert "L14:" --list` selecciona47 tests en10 archivos. El job visual sigue seleccionando explícitamente l14.visual.spec.ts. No se omite ningún test del workflow ni se modifican screenshots/tolerancias.
+
+Green local del selector corregido:47/47 PASS en9.3s con Node22.23.4/npm10.9.2. Review Standards/Spec: cambio de un patrón, cobertura total47+3 conservada y evidencia remota del job visual en18f6418; nueva confirmación CI pendiente. Sin cambios de producto.
