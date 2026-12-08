@@ -28,3 +28,8 @@ export const TextoLargo: Story = {
   args: { label: 'Entrega el pedido solo cuando veas «Pago recibido» en esta pantalla' },
   parameters: { state: 'long text' },
 };
+
+export const Inverso: Story = {
+  args: { label: 'Iniciar sesión', variant: 'inverse' },
+  parameters: { state: 'inverse on brand surface' },
+};

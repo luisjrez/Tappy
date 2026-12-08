@@ -10,6 +10,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { SessionProvider } from '@/session/session-context';
 import { useColors } from '@/theme/use-colors';
 
 SplashScreen.preventAutoHideAsync();
@@ -34,7 +35,7 @@ export default function RootLayout() {
     return null;
   }
   return (
-    <>
+    <SessionProvider>
       <StatusBar style="auto" />
       <Stack
         screenOptions={{
@@ -43,10 +44,12 @@ export default function RootLayout() {
           contentStyle: { backgroundColor: colors.canvas },
         }}
       >
-        <Stack.Screen name="index" options={{ headerShown: false, title: 'Inicio' }} />
+        <Stack.Screen name="index" options={{ headerShown: false, title: 'Bienvenida' }} />
         <Stack.Screen name="help" options={{ title: 'Ayuda' }} />
         <Stack.Screen name="storybook" options={{ headerShown: false }} />
+        <Stack.Screen name="login" options={{ title: 'Entrar' }} />
+        <Stack.Screen name="home" options={{ title: 'Inicio', headerBackVisible: false }} />
       </Stack>
-    </>
+    </SessionProvider>
   );
 }

@@ -1,4 +1,5 @@
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { Text } from 'react-native';
 
 import type { AppEnvironment } from '@/config/environment';
 
@@ -17,6 +18,7 @@ const renderApp = (environment: AppEnvironment | null) =>
     {
       index: () => <WelcomeScreen environment={environment} />,
       help: () => <HelpScreen />,
+      login: () => <Text testID="login-route">login</Text>,
     },
     { initialUrl: '/' },
   );
@@ -65,5 +67,14 @@ describe('welcome', () => {
     expect(screen.getByTestId('help-screen')).not.toHaveTextContent(
       /enlace|celular de tu cliente|NFC/,
     );
+  });
+
+  it('starts the operator sign in from the welcome', async () => {
+    await renderApp(preview);
+
+    await fireEvent.press(screen.getByTestId('welcome-login-button'));
+
+    expect(await screen.findByTestId('login-route')).toBeOnTheScreen();
+    expect(screen).toHavePathname('/login');
   });
 });
