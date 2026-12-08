@@ -39,6 +39,9 @@ describe('createSale', () => {
         covered: false,
         confirmedAmountCents: 0,
         latestAttempt: null,
+        attemptCount: 0,
+        transfers: [],
+        exceptions: [],
       },
     });
     const [url, init] = fetchSpy.mock.calls[0];

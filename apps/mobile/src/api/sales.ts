@@ -5,6 +5,85 @@ import { type Attempt, parseAttempt } from './attempts';
 
 import { type ApiFailure, requestJson } from './http';
 
+export type Transfer = {
+  amountCents: number;
+  occurredAt: string | null;
+  datedBy: string;
+  receivedAt: string;
+};
+
+export type SaleException = {
+  id: string;
+  reason: string;
+  expectedAmountCents: number | null;
+  receivedAmountCents: number | null;
+  createdAt: string;
+  resolvedAt: string | null;
+};
+
+const nullable = <T>(
+  source: unknown,
+  key: string,
+  guard: (value: unknown) => value is T,
+): T | null | undefined => {
+  const value = isRecord(source) ? source[key] : undefined;
+  if (value === null) {
+    return null;
+  }
+  return guard(value) ? value : undefined;
+};
+
+const isString = (value: unknown): value is string => typeof value === 'string';
+
+const isInteger = (value: unknown): value is number => Number.isInteger(value);
+
+const parseTransfer = (value: unknown): Transfer | null => {
+  const amountCents = numberField(value, 'amount_cents');
+  const occurredAt = nullable(value, 'occurred_at', isString);
+  const datedBy = stringField(value, 'dated_by');
+  const receivedAt = stringField(value, 'received_at');
+  if (amountCents === undefined || occurredAt === undefined || !datedBy || !receivedAt) {
+    return null;
+  }
+  return { amountCents, occurredAt, datedBy, receivedAt };
+};
+
+const parseException = (value: unknown): SaleException | null => {
+  const id = stringField(value, 'id');
+  const reason = stringField(value, 'reason');
+  const expectedAmountCents = nullable(value, 'expected_amount_cents', isInteger);
+  const receivedAmountCents = nullable(value, 'received_amount_cents', isInteger);
+  const createdAt = stringField(value, 'created_at');
+  const resolvedAt = nullable(value, 'resolved_at', isString);
+  if (
+    !id ||
+    !reason ||
+    expectedAmountCents === undefined ||
+    receivedAmountCents === undefined ||
+    !createdAt ||
+    resolvedAt === undefined
+  ) {
+    return null;
+  }
+  return { id, reason, expectedAmountCents, receivedAmountCents, createdAt, resolvedAt };
+};
+
+const parseList = <T>(
+  source: unknown,
+  key: string,
+  parse: (value: unknown) => T | null,
+): T[] | null => {
+  const raw = isRecord(source) ? source[key] : undefined;
+  if (raw === undefined) {
+    return [];
+  }
+  if (!Array.isArray(raw)) {
+    return null;
+  }
+  const items = raw.map(parse);
+  return items.every((item): item is T => item !== null) ? items : null;
+};
+
 export type SaleSummary = {
   id: string;
   reference: string;
@@ -16,6 +95,9 @@ export type SaleSummary = {
   covered: boolean;
   confirmedAmountCents: number;
   latestAttempt: Attempt | null;
+  attemptCount: number;
+  transfers: Transfer[];
+  exceptions: SaleException[];
 };
 
 type Malformed = { ok: false; kind: 'malformed' };
@@ -39,6 +121,11 @@ export const parseSaleSummary = (value: unknown): SaleSummary | null => {
     return null;
   }
   const latestAttempt = attempts.at(-1) ?? null;
+  const transfers = parseList(value, 'transfers', parseTransfer);
+  const exceptions = parseList(value, 'exceptions', parseException);
+  if (transfers === null || exceptions === null) {
+    return null;
+  }
   if (
     !id ||
     !reference ||
@@ -61,6 +148,9 @@ export const parseSaleSummary = (value: unknown): SaleSummary | null => {
     covered,
     confirmedAmountCents,
     latestAttempt,
+    attemptCount: attempts.length,
+    transfers,
+    exceptions,
   };
 };
 

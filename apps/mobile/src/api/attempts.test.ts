@@ -66,3 +66,47 @@ describe('attempts api', () => {
     expect(result.ok && result.sale.latestAttempt).toBeNull();
   });
 });
+
+describe('sale detail parsing', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('reads transfers and exceptions of a sale', async () => {
+    const paid = contractExample('sale-paid.json');
+    const body = paid.body;
+    const withException =
+      typeof body === 'object' && body !== null
+        ? {
+            ...body,
+            status: 'review',
+            exceptions: [
+              {
+                id: 'exc-1',
+                reason: 'amount_mismatch',
+                expected_amount_cents: 30000,
+                received_amount_cents: 29000,
+                created_at: '2026-11-30T18:05:00Z',
+                resolved_at: null,
+              },
+            ],
+          }
+        : body;
+    respond({ status: 200, body: withException });
+
+    const result = await readSale(apiUrl, 'token', 'sale-1');
+
+    expect(result.ok && result.sale.transfers.length).toBe(1);
+    expect(result.ok && result.sale.transfers[0].amountCents).toBe(30000);
+    expect(result.ok && result.sale.exceptions).toEqual([
+      {
+        id: 'exc-1',
+        reason: 'amount_mismatch',
+        expectedAmountCents: 30000,
+        receivedAmountCents: 29000,
+        createdAt: '2026-11-30T18:05:00Z',
+        resolvedAt: null,
+      },
+    ]);
+  });
+});
