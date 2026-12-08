@@ -1,6 +1,6 @@
 # Mobile Tappy — primer borrador local de historias y subtareas
 
-Fecha: 8 de diciembre de 2026. Estado: **v1 — aprobado por el usuario para publicar las 7 historias y 27 subtareas. Publicación en preparación.** Todos los UC/AC/TC/VC de mobile están NOT_RUN. Esta tarea solo prepara documentación; no implementa la app ni autoriza pagos, despliegues o distribución pública.
+Fecha: 8 de diciembre de 2026. Estado: **v1 — aprobado por el usuario para publicar las 7 historias y 27 subtareas. Publicado: 7 historias y 27 subtareas; ver [mapa y relaciones verificadas](GITHUB_BACKLOG.md#mobile-tappy--mapa-publicado).** Todos los UC/AC/TC/VC de mobile están NOT_RUN. Esta tarea solo prepara documentación; no implementa la app ni autoriza pagos, despliegues o distribución pública.
 
 ## Alcance y decisiones propuestas
 
@@ -664,6 +664,6 @@ Propuestas que esta versión deja visibles para decidir:
 
 ## Publicación autorizada
 
-El usuario aprobó explícitamente crear las 7 historias y 27 subtareas el 2026-12-08. Publicar en orden de dependencias, con referencias fijadas a revisión, contrato común completo, sub-issues y bloqueos nativos verificados. El mapa GITHUB_BACKLOG registrará los números reales tras verificar la publicación.
+El usuario aprobó explícitamente crear las 7 historias y 27 subtareas el 2026-12-08. Publicar en orden de dependencias, con referencias fijadas a revisión, contrato común completo, sub-issues y bloqueos nativos verificados. El [mapa GITHUB_BACKLOG](GITHUB_BACKLOG.md#mobile-tappy--mapa-publicado) registra los números reales y relaciones verificados por lectura de la API de GitHub.
 
 M01/M21/M27 requieren intervención humana; M24/M25 conservan needs-info por contrato/canal pendiente. M22/M23/M26 quedan especificados para agente, con bloqueos y alcance adicional. La publicación no aprueba implementación, contratación, distribución ni pruebas bancarias. Todos los AC/TC/VC siguen NOT_RUN.
