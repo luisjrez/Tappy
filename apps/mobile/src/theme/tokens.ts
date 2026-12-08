@@ -1,0 +1,65 @@
+export type ColorTokens = {
+  canvas: string;
+  surface: string;
+  subtle: string;
+  textPrimary: string;
+  textSecondary: string;
+  border: string;
+  brand: string;
+  onBrand: string;
+  success: string;
+  warning: string;
+  error: string;
+  focus: string;
+};
+
+export const lightColors: ColorTokens = {
+  canvas: '#FAFAF8',
+  surface: '#FFFFFF',
+  subtle: '#F2F4F0',
+  textPrimary: '#19221D',
+  textSecondary: '#47564D',
+  border: '#D5DDD5',
+  brand: '#185C46',
+  onBrand: '#FFFFFF',
+  success: '#236949',
+  warning: '#77551B',
+  error: '#9A3737',
+  focus: '#245DC7',
+};
+
+export const darkColors: ColorTokens = {
+  canvas: '#111513',
+  surface: '#1A201D',
+  subtle: '#252C28',
+  textPrimary: '#F4F7F3',
+  textSecondary: '#C0CBC3',
+  border: '#45524A',
+  brand: '#9AE6C0',
+  onBrand: '#102018',
+  success: '#8FE0B0',
+  warning: '#F2D28A',
+  error: '#FFAAA3',
+  focus: '#A9C6FF',
+};
+
+export const brandSurface = {
+  background: '#185C46',
+  text: '#FFFFFF',
+};
+
+export const textScale = {
+  display: 1.5,
+  body: 2,
+};
+
+export const fonts = {
+  regular: 'Inter_400Regular',
+  medium: 'Inter_500Medium',
+  semibold: 'Inter_600SemiBold',
+  bold: 'Inter_700Bold',
+};
+
+export const space = { 4: 4, 8: 8, 12: 12, 16: 16, 20: 20, 24: 24, 32: 32, 48: 48 };
+
+export const radius = { sm: 8, md: 12, lg: 16, pill: 999 };
