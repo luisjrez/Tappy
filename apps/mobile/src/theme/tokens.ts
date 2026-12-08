@@ -43,6 +43,16 @@ export const darkColors: ColorTokens = {
   focus: '#A9C6FF',
 };
 
+export const brandSurface = {
+  background: '#185C46',
+  text: '#FFFFFF',
+};
+
+export const textScale = {
+  display: 1.5,
+  body: 2,
+};
+
 export const fonts = {
   regular: 'Inter_400Regular',
   medium: 'Inter_500Medium',

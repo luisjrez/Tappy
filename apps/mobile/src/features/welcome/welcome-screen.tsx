@@ -4,32 +4,30 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EnvironmentBadge } from '@/components/environment-badge';
 import type { AppEnvironment } from '@/config/environment';
-import { fonts, radius, space } from '@/theme/tokens';
-import { useColors } from '@/theme/use-colors';
+import { brandSurface, fonts, radius, space, textScale } from '@/theme/tokens';
 
 export const WelcomeScreen = ({ environment }: { environment: AppEnvironment | null }) => {
-  const colors = useColors();
   const router = useRouter();
   const openHelp = () => router.push('/help');
   return (
-    <SafeAreaView style={[styles.screen, { backgroundColor: colors.brand }]}>
+    <SafeAreaView style={[styles.screen, { backgroundColor: brandSurface.background }]}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={[styles.wordmark, { color: colors.onBrand }]}>tappy</Text>
+        <Text maxFontSizeMultiplier={textScale.display} style={[styles.wordmark, { color: brandSurface.text }]}>tappy</Text>
         <EnvironmentBadge environment={environment} />
         <View style={styles.copy}>
-          <Text accessibilityRole="header" style={[styles.title, { color: colors.onBrand }]}>
+          <Text accessibilityRole="header" maxFontSizeMultiplier={textScale.display} style={[styles.title, { color: brandSurface.text }]}>
             Cobra con CoDi desde tu celular
           </Text>
-          <Text style={[styles.body, { color: colors.onBrand }]}>
+          <Text maxFontSizeMultiplier={textScale.body} style={[styles.body, { color: brandSurface.text }]}>
             Muestra un QR y tu cliente paga desde la app de su banco. Sin terminal y sin tarjetas.
           </Text>
         </View>
         <Pressable
           accessibilityRole="button"
           onPress={openHelp}
-          style={[styles.action, { borderColor: colors.onBrand }]}
+          style={[styles.action, { borderColor: brandSurface.text }]}
         >
-          <Text style={[styles.actionText, { color: colors.onBrand }]}>¿Cómo funciona?</Text>
+          <Text maxFontSizeMultiplier={textScale.body} style={[styles.actionText, { color: brandSurface.text }]}>¿Cómo funciona?</Text>
         </Pressable>
       </ScrollView>
     </SafeAreaView>

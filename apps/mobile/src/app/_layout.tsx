@@ -38,7 +38,7 @@ export default function RootLayout() {
           contentStyle: { backgroundColor: colors.canvas },
         }}
       >
-        <Stack.Screen name="index" options={{ headerShown: false }} />
+        <Stack.Screen name="index" options={{ headerShown: false, title: 'Inicio' }} />
         <Stack.Screen name="help" options={{ title: 'Ayuda' }} />
       </Stack>
     </>

@@ -1,6 +1,6 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { fonts, radius, space } from '@/theme/tokens';
+import { fonts, radius, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
 
 const steps = [
@@ -17,24 +17,24 @@ export const HelpScreen = () => {
       contentContainerStyle={styles.content}
       contentInsetAdjustmentBehavior="automatic"
     >
-      <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>
+      <Text accessibilityRole="header" maxFontSizeMultiplier={textScale.display} style={[styles.title, { color: colors.textPrimary }]}>
         ¿Qué es CoDi?
       </Text>
-      <Text style={[styles.body, { color: colors.textSecondary }]}>
+      <Text maxFontSizeMultiplier={textScale.body} style={[styles.body, { color: colors.textSecondary }]}>
         Una forma de cobrar del Banco de México: tu cliente paga desde la app de su banco.
       </Text>
       {steps.map((step, index) => (
         <View key={step.title} style={styles.step} accessible>
           <View style={[styles.number, { backgroundColor: colors.subtle }]}>
-            <Text style={[styles.numberText, { color: colors.textPrimary }]}>{index + 1}</Text>
+            <Text maxFontSizeMultiplier={textScale.body} style={[styles.numberText, { color: colors.textPrimary }]}>{index + 1}</Text>
           </View>
           <View style={styles.stepCopy}>
-            <Text style={[styles.stepTitle, { color: colors.textPrimary }]}>{step.title}</Text>
-            <Text style={[styles.body, { color: colors.textSecondary }]}>{step.detail}</Text>
+            <Text maxFontSizeMultiplier={textScale.body} style={[styles.stepTitle, { color: colors.textPrimary }]}>{step.title}</Text>
+            <Text maxFontSizeMultiplier={textScale.body} style={[styles.body, { color: colors.textSecondary }]}>{step.detail}</Text>
           </View>
         </View>
       ))}
-      <Text style={[styles.body, { color: colors.textSecondary }]}>
+      <Text maxFontSizeMultiplier={textScale.body} style={[styles.body, { color: colors.textSecondary }]}>
         No todos los bancos tienen CoDi activo. Si tu cliente no lo encuentra, puede pagar de otra forma.
       </Text>
     </ScrollView>
@@ -47,8 +47,10 @@ const styles = StyleSheet.create({
   body: { fontFamily: fonts.regular, fontSize: 17, lineHeight: 24 },
   step: { flexDirection: 'row', gap: space[16] },
   number: {
-    width: 36,
-    height: 36,
+    minWidth: 36,
+    minHeight: 36,
+    paddingHorizontal: space[8],
+    alignSelf: 'flex-start',
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',

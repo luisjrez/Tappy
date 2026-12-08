@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { AppEnvironment } from '@/config/environment';
-import { fonts, radius, space } from '@/theme/tokens';
+import { fonts, radius, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
 
 const messageFor = (environment: AppEnvironment | null): string => {
@@ -16,7 +16,7 @@ export const EnvironmentBadge = ({ environment }: { environment: AppEnvironment 
   const tone = environment === null ? colors.error : colors.warning;
   return (
     <View style={[styles.badge, { borderColor: tone, backgroundColor: colors.surface }]}>
-      <Text style={[styles.text, { color: tone }]}>{messageFor(environment)}</Text>
+      <Text maxFontSizeMultiplier={textScale.body} style={[styles.text, { color: tone }]}>{messageFor(environment)}</Text>
     </View>
   );
 };
