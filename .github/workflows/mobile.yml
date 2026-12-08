@@ -82,6 +82,7 @@ jobs:
           disable-animations: true
           working-directory: apps/mobile
           script: |
+            adb shell settings put global hide_error_dialogs 1
             adb install -r android/app/build/outputs/apk/release/app-release.apk
             maestro test e2e/smoke.yaml --env APP_ID=$APP_ID --format junit --output reports/android-smoke.xml --test-output-dir reports/android
       - if: always()
@@ -94,7 +95,7 @@ jobs:
 
   ios-smoke:
     needs: checks
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 60
     defaults:
       run:
@@ -110,6 +111,8 @@ jobs:
       - run: npx expo prebuild --platform ios
       - name: Build for simulator
         run: |
+          set -o pipefail
+          xcodebuild -version
           xcodebuild -workspace ios/TappyDev.xcworkspace -scheme TappyDev -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO | tail -n 40
@@ -117,6 +120,7 @@ jobs:
       - run: echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
       - name: Run smoke on a booted simulator
         run: |
+          set -o pipefail
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r,v in d.items() if 'iOS' in r for x in v if x['name'].startswith('iPhone')))")
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b
