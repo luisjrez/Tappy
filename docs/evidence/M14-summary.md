@@ -35,6 +35,6 @@ Ticket: [#160](https://github.com/luisjrez/Tappy/issues/160) · Historia: [MW4 #
 
 ## Notas
 
-- El gesto de jalar para actualizar no se pudo reproducir con el driver de dispositivos (tampoco disparó en el detalle del cobro, cuyo refresh se verificó a mano en M11). El comportamiento queda cubierto por la prueba automatizada y usa el mismo `RefreshControl` nativo que el detalle.
+- Jalar para actualizar: en la primera pasada el gesto no disparaba porque Metro corría con `CI=1`, que no observa archivos y servía un bundle anterior al cambio. Verificado después en iOS con Metro reiniciado: el gesto pide de nuevo `GET …/summary?period=day` (ver [M16](M16-help-profile.md#notas)).
 - El aviso de transferencias fechadas por recepción no se vio en dispositivo: los datos sintéticos no tienen transferencias sin hora de pago. Queda cubierto por prueba automatizada y story.
 - Completitud: 3/3 AC en PASS (100 %).
