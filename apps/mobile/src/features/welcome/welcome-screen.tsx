@@ -12,13 +12,25 @@ export const WelcomeScreen = ({ environment }: { environment: AppEnvironment | n
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: brandSurface.background }]}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text maxFontSizeMultiplier={textScale.display} style={[styles.wordmark, { color: brandSurface.text }]}>tappy</Text>
+        <Text
+          maxFontSizeMultiplier={textScale.display}
+          style={[styles.wordmark, { color: brandSurface.text }]}
+        >
+          tappy
+        </Text>
         <EnvironmentBadge environment={environment} />
         <View style={styles.copy}>
-          <Text accessibilityRole="header" maxFontSizeMultiplier={textScale.display} style={[styles.title, { color: brandSurface.text }]}>
+          <Text
+            accessibilityRole="header"
+            maxFontSizeMultiplier={textScale.display}
+            style={[styles.title, { color: brandSurface.text }]}
+          >
             Cobra con CoDi desde tu celular
           </Text>
-          <Text maxFontSizeMultiplier={textScale.body} style={[styles.body, { color: brandSurface.text }]}>
+          <Text
+            maxFontSizeMultiplier={textScale.body}
+            style={[styles.body, { color: brandSurface.text }]}
+          >
             Muestra un QR y tu cliente paga desde la app de su banco. Sin terminal y sin tarjetas.
           </Text>
         </View>
@@ -27,7 +39,12 @@ export const WelcomeScreen = ({ environment }: { environment: AppEnvironment | n
           onPress={openHelp}
           style={[styles.action, { borderColor: brandSurface.text }]}
         >
-          <Text maxFontSizeMultiplier={textScale.body} style={[styles.actionText, { color: brandSurface.text }]}>¿Cómo funciona?</Text>
+          <Text
+            maxFontSizeMultiplier={textScale.body}
+            style={[styles.actionText, { color: brandSurface.text }]}
+          >
+            ¿Cómo funciona?
+          </Text>
         </Pressable>
       </ScrollView>
     </SafeAreaView>
@@ -39,8 +56,8 @@ const styles = StyleSheet.create({
   content: { flexGrow: 1, padding: space[24], gap: space[24], justifyContent: 'flex-end' },
   wordmark: { fontFamily: fonts.bold, fontSize: 28 },
   copy: { gap: space[12] },
-  title: { fontFamily: fonts.bold, fontSize: 34, lineHeight: 40 },
-  body: { fontFamily: fonts.regular, fontSize: 17, lineHeight: 24 },
+  title: { fontFamily: fonts.bold, fontSize: 34 },
+  body: { fontFamily: fonts.regular, fontSize: 17 },
   action: {
     minHeight: 56,
     borderWidth: 1.5,
