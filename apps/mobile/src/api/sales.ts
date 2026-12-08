@@ -14,6 +14,7 @@ export type SaleSummary = {
   beneficiaryName: string;
   maskedAccount: string;
   covered: boolean;
+  confirmedAmountCents: number;
   latestAttempt: Attempt | null;
 };
 
@@ -31,6 +32,7 @@ export const parseSaleSummary = (value: unknown): SaleSummary | null => {
   const maskedAccount = stringField(value, 'masked_account');
   const concept = isRecord(value) ? value.concept : undefined;
   const covered = booleanField(value, 'covered') ?? false;
+  const confirmedAmountCents = numberField(value, 'confirmed_amount_cents') ?? 0;
   const rawAttempts = isRecord(value) ? value.attempts : undefined;
   const attempts = Array.isArray(rawAttempts) ? rawAttempts.map(parseAttempt) : [];
   if (attempts.some((attempt) => attempt === null)) {
@@ -57,6 +59,7 @@ export const parseSaleSummary = (value: unknown): SaleSummary | null => {
     beneficiaryName,
     maskedAccount,
     covered,
+    confirmedAmountCents,
     latestAttempt,
   };
 };
