@@ -20,7 +20,7 @@ export type RestoreResult =
 export type TokenResult =
   { ok: true; token: string } | { ok: false; reason: 'sign_in_required' | 'network' };
 
-export type SignOutResult = 'revoked' | 'local_only';
+export type SignOutResult = 'revoked' | 'local_only' | 'expired';
 
 type SessionManagerOptions = {
   apiUrl: string;
@@ -160,7 +160,7 @@ export const createSessionManager = ({ apiUrl, storage, now }: SessionManagerOpt
     return outcome === 'revoked' ? 'revoked' : 'local_only';
   };
 
-  return { restore, accessToken, signOut, remember };
+  return { restore, accessToken, signOut, remember, expire: forget };
 };
 
 export type SessionManager = ReturnType<typeof createSessionManager>;

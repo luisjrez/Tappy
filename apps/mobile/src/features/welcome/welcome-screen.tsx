@@ -10,6 +10,7 @@ import { brandSurface, fonts, space, textScale } from '@/theme/tokens';
 
 const signOutNotices: Record<SignOutResult, string> = {
   revoked: 'Cerraste sesión.',
+  expired: 'Tu sesión terminó. Vuelve a iniciar sesión.',
   local_only:
     'Saliste en este teléfono, pero no pudimos avisar al servidor. Tu sesión se cerrará sola cuando venza.',
 };

@@ -1,7 +1,12 @@
 import { Redirect, useRouter } from 'expo-router';
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import { useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { RefreshControl, ScrollView, StyleSheet, Text } from 'react-native';
 
 import { AppButton } from '@/components/app-button';
+import { MerchantPanel } from '@/features/merchant/merchant-panel';
+import { merchantsKey } from '@/features/merchant/queries';
+import { RestoringScreen } from '@/features/session/session-status-screen';
 import { useSession } from '@/session/session-context';
 import { fonts, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
@@ -10,6 +15,11 @@ export const HomeScreen = () => {
   const colors = useColors();
   const router = useRouter();
   const { state, signOut } = useSession();
+  const queryClient = useQueryClient();
+  const [refreshing, setRefreshing] = useState(false);
+  if (state.status === 'restoring') {
+    return <RestoringScreen />;
+  }
   if (state.status !== 'signed_in') {
     return <Redirect href="/" />;
   }
@@ -23,12 +33,28 @@ export const HomeScreen = () => {
   const handleSignOut = () => {
     void leave();
   };
+  const reload = async () => {
+    setRefreshing(true);
+    await queryClient.invalidateQueries({ queryKey: merchantsKey });
+    setRefreshing(false);
+  };
+  const handleRefresh = () => {
+    void reload();
+  };
   return (
     <ScrollView
       testID="home-screen"
       style={{ backgroundColor: colors.canvas }}
       contentContainerStyle={styles.content}
       contentInsetAdjustmentBehavior="automatic"
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={handleRefresh}
+          tintColor={colors.brand}
+          colors={[colors.brand]}
+        />
+      }
     >
       <Text
         accessibilityRole="header"
@@ -44,6 +70,7 @@ export const HomeScreen = () => {
       >
         Entraste como operador: {state.identity.email}
       </Text>
+      <MerchantPanel />
       <AppButton
         testID="home-sign-out"
         label="Cerrar sesión"

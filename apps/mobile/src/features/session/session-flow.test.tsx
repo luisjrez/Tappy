@@ -1,19 +1,18 @@
-import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
-import type { ReactNode } from 'react';
+import { fireEvent, screen } from 'expo-router/testing-library';
 
 import type { AppEnvironment } from '@/config/environment';
 import { LoginScreen } from '@/features/auth/login-screen';
 import { HomeScreen } from '@/features/home/home-screen';
-import { SessionProvider } from '@/session/session-context';
-import { createSessionManager } from '@/session/session-manager';
 import {
   memorySessionStorage,
   type MemorySessionStorage,
 } from '@/test-utils/memory-session-storage';
+import { routeFetch } from '@/test-utils/fetch-routes';
+import { renderApp, testApiUrl } from '@/test-utils/render-app';
 
 import { EntryScreen } from './entry-screen';
 
-const apiUrl = 'https://api.example.test';
+const apiUrl = testApiUrl;
 const environment: AppEnvironment = {
   name: 'development',
   apiUrl,
@@ -53,20 +52,15 @@ const answer = (status: number, body?: unknown) =>
     headers: { 'Content-Type': 'application/json' },
   });
 
-const renderApp = (storage: MemorySessionStorage) => {
-  const manager = createSessionManager({ apiUrl, storage, now: () => new Date() });
-  const Wrapper = ({ children }: { children: ReactNode }) => (
-    <SessionProvider manager={manager}>{children}</SessionProvider>
-  );
-  return renderRouter(
+const openApp = (storage: MemorySessionStorage) =>
+  renderApp(
     {
       index: () => <EntryScreen environment={environment} />,
       login: () => <LoginScreen apiUrl={apiUrl} />,
       home: () => <HomeScreen />,
     },
-    { initialUrl: '/', wrapper: Wrapper },
+    { initialUrl: '/', storage },
   );
-};
 
 describe('session flow', () => {
   afterEach(() => {
@@ -80,7 +74,7 @@ describe('session flow', () => {
         confirm = resolve;
       }),
     );
-    await renderApp(memorySessionStorage(storedA));
+    await openApp(memorySessionStorage(storedA));
 
     expect(screen.getByTestId('session-restoring')).toBeOnTheScreen();
     expect(screen.queryByText(/operadora\.a/)).toBeNull();
@@ -97,7 +91,7 @@ describe('session flow', () => {
       .spyOn(global, 'fetch')
       .mockRejectedValueOnce(new TypeError('Network request failed'))
       .mockResolvedValueOnce(answer(200, identityA));
-    await renderApp(memorySessionStorage(storedA));
+    await openApp(memorySessionStorage(storedA));
 
     expect(await screen.findByTestId('session-unverified')).toBeOnTheScreen();
     expect(screen.queryByText(/operadora\.a/)).toBeNull();
@@ -109,11 +103,12 @@ describe('session flow', () => {
 
   it('revokes the session online, forgets it and says so', async () => {
     const storage = memorySessionStorage(storedA);
-    jest
-      .spyOn(global, 'fetch')
-      .mockResolvedValueOnce(answer(200, identityA))
-      .mockResolvedValueOnce(answer(204));
-    await renderApp(storage);
+    routeFetch({
+      'GET /auth/me': { status: 200, body: identityA },
+      'GET /merchants': { status: 200, body: [] },
+      'POST /auth/logout': { status: 204 },
+    });
+    await openApp(storage);
 
     await fireEvent.press(await screen.findByTestId('home-sign-out'));
 
@@ -124,11 +119,12 @@ describe('session flow', () => {
 
   it('signs out locally offline and does not claim the server revoked it', async () => {
     const storage = memorySessionStorage(storedA);
-    jest
-      .spyOn(global, 'fetch')
-      .mockResolvedValueOnce(answer(200, identityA))
-      .mockRejectedValueOnce(new TypeError('Network request failed'));
-    await renderApp(storage);
+    routeFetch({
+      'GET /auth/me': { status: 200, body: identityA },
+      'GET /merchants': { status: 200, body: [] },
+      'POST /auth/logout': 'offline',
+    });
+    await openApp(storage);
 
     await fireEvent.press(await screen.findByTestId('home-sign-out'));
 
@@ -140,13 +136,16 @@ describe('session flow', () => {
 
   it('never shows operator A to operator B after switching accounts', async () => {
     const storage = memorySessionStorage(storedA);
-    jest
-      .spyOn(global, 'fetch')
-      .mockResolvedValueOnce(answer(200, identityA))
-      .mockResolvedValueOnce(answer(204))
-      .mockResolvedValueOnce(answer(200, sessionB))
-      .mockResolvedValueOnce(answer(200, identityB));
-    await renderApp(storage);
+    routeFetch({
+      'GET /auth/me': [
+        { status: 200, body: identityA },
+        { status: 200, body: identityB },
+      ],
+      'GET /merchants': { status: 200, body: [] },
+      'POST /auth/logout': { status: 204 },
+      'POST /auth/login': { status: 200, body: sessionB },
+    });
+    await openApp(storage);
 
     await fireEvent.press(await screen.findByTestId('home-sign-out'));
     await fireEvent.press(await screen.findByTestId('welcome-login-button'));
