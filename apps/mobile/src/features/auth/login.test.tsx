@@ -35,9 +35,10 @@ const createProviders = () => {
     storage: memorySessionStorage(),
     now: () => new Date(),
   });
-  return ({ children }: { children: ReactNode }) => (
+  const Providers = ({ children }: { children: ReactNode }) => (
     <SessionProvider manager={manager}>{children}</SessionProvider>
   );
+  return Providers;
 };
 
 const renderLogin = () => {
