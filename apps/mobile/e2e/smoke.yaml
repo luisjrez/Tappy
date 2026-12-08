@@ -4,12 +4,21 @@ name: M02 smoke — welcome and local help
 - launchApp:
     clearState: true
 - extendedWaitUntil:
-    visible: 'Cobra con CoDi desde tu celular'
+    visible:
+      id: welcome-title
     timeout: 60000
-- assertVisible: 'Muestra un QR y tu cliente paga desde la app de su banco. Sin terminal y sin tarjetas.'
+- assertVisible:
+    id: welcome-body
+- assertVisible:
+    id: environment-badge-text
 - takeScreenshot: welcome
-- tapOn: '¿Cómo funciona?'
-- assertVisible: '¿Qué es CoDi?'
-- assertVisible: '.*Tu cliente escanea el QR desde la app de su banco.*'
+- tapOn:
+    id: welcome-help-button
+- assertVisible:
+    id: help-title
+- assertVisible:
+    id: help-step-2
+- assertVisible:
+    id: help-compatibility
 - assertNotVisible: '.*NFC.*'
 - takeScreenshot: help
