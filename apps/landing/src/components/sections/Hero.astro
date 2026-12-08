@@ -1,4 +1,7 @@
 ---
+import { Image } from "astro:assets";
+import screen0 from "../../assets/inicio.png";
+import screen1 from "../../assets/pago-recibido.png";
 import ActionLink from "../ActionLink.astro";
 ---
 
@@ -37,58 +40,24 @@ import ActionLink from "../ActionLink.astro";
       aria-label="Ejemplo ilustrativo de la experiencia diseñada: cobros pendientes separados de pagos recibidos"
     >
       <div class="phone back" aria-hidden="true">
-        <div class="screen-top">
-          <span class="time">9:41</span>
-          <strong class="wordmark">◐ tappy</strong>
-          <b>Panadería Aurora</b>
-          <span>Recibido hoy</span>
-          <strong class="amount">$1,250.00</strong>
-          <small>8 transferencias confirmadas</small>
-        </div>
-        <div class="screen-body">
-          <p class="pending">◷ Cobros pendientes</p>
-          <div class="new-sale">Nuevo cobro</div>
-          <h3>Últimas operaciones</h3>
-          <p class="operation">
-            ✓ <b>Pago recibido</b>
-            <span>$300.00</span>
-          </p>
-          <p class="operation">
-            ◷ <b>Esperando pago</b>
-            <span>$150.00</span>
-          </p>
-          <p class="operation">
-            ✓ <b>Pago recibido</b>
-            <span>$80.00</span>
-          </p>
-        </div>
+        <Image
+          src={screen0}
+          alt=""
+          widths={[240, 480, 800]}
+          sizes="(max-width: 600px) 180px, 300px"
+          loading="lazy"
+          class="design-screen"
+        />
       </div>
       <div class="phone front" aria-hidden="true">
-        <div class="screen-top">
-          <span class="time">9:41</span>
-          <b class="received">✓ Pago recibido</b>
-          <strong class="amount">$300.00</strong>
-          <small>Evidencia de recepción validada</small>
-        </div>
-        <div class="receipt">
-          <div>
-            <small>Concepto</small>
-            <b>Pedido de pan</b>
-          </div>
-          <div>
-            <small>Moneda</small>
-            <b>MXN</b>
-          </div>
-          <div>
-            <small>Comercio</small>
-            <b>Panadería Aurora</b>
-          </div>
-          <div>
-            <small>Estado</small>
-            <b>Confirmado</b>
-          </div>
-        </div>
-        <div class="receipt-bottom">Dinero en tu cuenta bancaria</div>
+        <Image
+          src={screen1}
+          alt=""
+          widths={[240, 480, 800]}
+          sizes="(max-width: 600px) 180px, 300px"
+          loading="lazy"
+          class="design-screen"
+        />
       </div>
       <div class="notification" aria-hidden="true">
         <span>✓</span>
@@ -107,6 +76,12 @@ import ActionLink from "../ActionLink.astro";
   </div>
 </section>
 <style>
+  .phone :global(.design-screen) {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: none;
+  }
   .hero {
     position: relative;
     background: var(--hero, #f1f6f2);

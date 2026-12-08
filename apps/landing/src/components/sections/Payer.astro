@@ -1,3 +1,9 @@
+---
+import { Image } from "astro:assets";
+import screen0 from "../../assets/que-es-codi.png";
+import screen1 from "../../assets/esperando-pago.png";
+---
+
 <section id="para-tu-cliente" class="payer" aria-labelledby="payer-title">
   <div class="inner">
     <figure
@@ -5,41 +11,24 @@
       aria-label="Ejemplo ilustrativo: solicitud pendiente y revisión de datos antes de autorizar"
     >
       <div class="phone help" aria-hidden="true">
-        <div class="top">
-          <small>9:41</small>
-          <p>Ayuda</p>
-          <h3>¿Qué es CoDi?</h3>
-          <p>
-            Una forma de solicitar un pago que se autoriza desde un banco
-            compatible.
-          </p>
-        </div>
-        <ol>
-          <li>El comercio genera la solicitud.</li>
-          <li>El pagador revisa y autoriza.</li>
-          <li>Se comprueba la recepción.</li>
-        </ol>
-        <p class="note">Una solicitud no confirma el pago.</p>
+        <Image
+          src={screen0}
+          alt=""
+          widths={[240, 480, 800]}
+          sizes="(max-width: 600px) 180px, 300px"
+          loading="lazy"
+          class="design-screen"
+        />
       </div>
       <div class="phone request" aria-hidden="true">
-        <div class="top">
-          <small>9:41</small>
-          <p>◷ Esperando pago</p>
-          <strong>$300.00</strong>
-          <p>Pedido de pan · MXN</p>
-        </div>
-        <div class="review">
-          <span class="scan">▦</span>
-          <h3>Revisa antes de autorizar</h3>
-          <p>Comercio de ejemplo</p>
-          <dl>
-            <dt>Importe</dt>
-            <dd>$300.00 MXN</dd>
-            <dt>Concepto</dt>
-            <dd>Pedido de pan</dd>
-          </dl>
-          <p class="note">Ejemplo sin operación bancaria</p>
-        </div>
+        <Image
+          src={screen1}
+          alt=""
+          widths={[240, 480, 800]}
+          sizes="(max-width: 600px) 180px, 300px"
+          loading="lazy"
+          class="design-screen"
+        />
       </div>
       <span class="bank-badge">Desde su banco compatible</span>
       <span class="no-account">Sin registro en Tappy</span>
@@ -88,6 +77,12 @@
   </div>
 </section>
 <style>
+  .phone :global(.design-screen) {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: none;
+  }
   .payer {
     background: var(--payer, #f5f0e6);
     padding: 100px 20px;

@@ -1,3 +1,10 @@
+---
+import { Image } from "astro:assets";
+import screen0 from "../../assets/nuevo-cobro.png";
+import screen1 from "../../assets/elige-metodo.png";
+import screen2 from "../../assets/pago-recibido.png";
+---
+
 <section id="como-funciona" class="how" aria-labelledby="how-title">
   <div class="inner">
     <header>
@@ -20,30 +27,14 @@
         <figure>
           <figcaption>Ejemplo ilustrativo</figcaption>
           <div class="phone amount" aria-hidden="true">
-            <div class="status">
-              <span>9:41</span>
-              <span>▰</span>
-            </div>
-            <div class="screen-title">Nuevo cobro</div>
-            <div class="amount-entry">
-              <small>¿Cuánto vas a cobrar?</small>
-              <strong>
-                <span>$</span>300
-              </strong>
-              <small>pesos mexicanos</small>
-              <span class="concept">Pedido de pan</span>
-            </div>
-            <div class="keypad">
-              <span>1</span>
-              <span>2</span>
-              <span>3</span>
-              <span>4</span>
-              <span>5</span>
-              <span>6</span>
-              <span>7</span>
-              <span>8</span>
-              <span>9</span>
-            </div>
+            <Image
+              src={screen0}
+              alt=""
+              widths={[240, 480, 800]}
+              sizes="(max-width: 600px) 180px, 300px"
+              loading="lazy"
+              class="design-screen"
+            />
           </div>
         </figure>
       </li>
@@ -61,27 +52,14 @@
         <figure>
           <figcaption>Ejemplo ilustrativo</figcaption>
           <div class="phone request" aria-hidden="true">
-            <div class="phone-header">
-              <div class="status">
-                <span>9:41</span>
-                <span>▰</span>
-              </div>
-              <small>Solicitud de cobro</small>
-              <strong>$300.00</strong>
-              <small>Pedido de pan · Comercio de ejemplo</small>
-            </div>
-            <div class="phone-content">
-              <h4>Revisa tu solicitud</h4>
-              <div class="request-card">
-                <span class="request-icon">▦</span>
-                <div>
-                  <b>Canal habilitado</b>
-                  <small>Según compatibilidad bancaria</small>
-                </div>
-              </div>
-              <div class="waiting">Esperando pago</div>
-              <p>Crear la solicitud no significa que el dinero llegó.</p>
-            </div>
+            <Image
+              src={screen1}
+              alt=""
+              widths={[240, 480, 800]}
+              sizes="(max-width: 600px) 180px, 300px"
+              loading="lazy"
+              class="design-screen"
+            />
           </div>
         </figure>
       </li>
@@ -99,36 +77,14 @@
         <figure>
           <figcaption>Ejemplo ilustrativo</figcaption>
           <div class="phone received" aria-hidden="true">
-            <div class="phone-header">
-              <div class="status">
-                <span>9:41</span>
-                <span>▰</span>
-              </div>
-              <b>✓ Pago recibido</b>
-              <strong>$300.00</strong>
-              <small>Evidencia de recepción validada</small>
-            </div>
-            <div class="phone-content">
-              <div class="details">
-                <div>
-                  <small>Importe</small>
-                  <b>$300.00 MXN</b>
-                </div>
-                <div>
-                  <small>Concepto</small>
-                  <b>Pedido de pan</b>
-                </div>
-                <div>
-                  <small>Comercio</small>
-                  <b>Ejemplo ilustrativo</b>
-                </div>
-                <div>
-                  <small>Estado</small>
-                  <b>Confirmado</b>
-                </div>
-              </div>
-              <div class="confirmation">Recepción comprobada</div>
-            </div>
+            <Image
+              src={screen2}
+              alt=""
+              widths={[240, 480, 800]}
+              sizes="(max-width: 600px) 180px, 300px"
+              loading="lazy"
+              class="design-screen"
+            />
           </div>
         </figure>
       </li>
@@ -140,6 +96,12 @@
   </div>
 </section>
 <style>
+  .phone :global(.design-screen) {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: none;
+  }
   .how {
     padding: 112px 24px 72px;
     color: var(--text, #19221d);
