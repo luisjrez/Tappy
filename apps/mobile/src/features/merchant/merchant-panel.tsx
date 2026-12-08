@@ -36,6 +36,8 @@ const ReceiverCard = ({ merchant }: { merchant: Merchant }) => {
   const router = useRouter();
   const startCharge = () =>
     router.push({ pathname: '/charge/new', params: { merchantId: merchant.id } });
+  const openHistory = () =>
+    router.push({ pathname: '/history', params: { merchantId: merchant.id } });
   const receiver = useReceiver(merchant.id);
   const removed =
     problemKind(receiver.error) === 'not_found' || problemKind(receiver.error) === 'forbidden';
@@ -83,6 +85,12 @@ const ReceiverCard = ({ merchant }: { merchant: Merchant }) => {
       {status.canCharge ? (
         <AppButton testID="home-new-charge" label="Nuevo cobro" onPress={startCharge} />
       ) : null}
+      <AppButton
+        testID="home-history"
+        label="Ver historial"
+        variant="secondary"
+        onPress={openHistory}
+      />
     </View>
   );
 };
