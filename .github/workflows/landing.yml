@@ -31,7 +31,10 @@ jobs:
       - run: npm install --global npm@10.9.2
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run verify
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run check
+      - run: npm test -- --grep-invert "^L14:"
       - run: npm run test:storybook
       - if: always()
         uses: actions/upload-artifact@v7
@@ -48,5 +51,32 @@ jobs:
         with:
           name: storybook-static-${{ github.sha }}
           path: apps/landing/storybook-static/
+          retention-days: 14
+          if-no-files-found: error
+
+  visual:
+    runs-on: macos-15
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/landing
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: apps/landing/.node-version
+          cache: npm
+          cache-dependency-path: apps/landing/package-lock.json
+      - run: npm install --global npm@10.9.2
+      - run: npm ci
+      - run: npx playwright install chromium
+      - run: npm test -- tests/l14.visual.spec.ts
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: landing-visual-evidence-${{ github.sha }}
+          path: |
+            apps/landing/playwright-report/
+            apps/landing/test-results/
           retention-days: 14
           if-no-files-found: error

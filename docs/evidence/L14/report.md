@@ -13,3 +13,15 @@ No declarar L14 completo: faltan detector visual con antes/después/diff, aproba
 ## Detector de regresión — 2026-12-07
 
 El usuario aprobó la corrección visual8c2726f. Se copian sin regenerar sus capturas360/768/1440 a tests/visual-baselines. La comparación inicial pasa en los tres tamaños. Una inyección temporal recorta el CTA del hero a12×12: el test1440 falla por diferencias de imagen y produce expected/actual/diff en regression-proof. La inyección se elimina siempre mediante finally; no se conserva en producción ni se cambia baseline para esconder el fallo. Primera tentativa addStyleTag terminó por timeout y NO cuenta como prueba; segunda inyección DOM síncrona sí produjo diff. Comparación usa fuentes cargadas, imágenes decodificadas, scroll inicial y animaciones desactivadas. CI Linux aún debe confirmar compatibilidad de renderizado; cualquier diferencia requiere inspección, no actualización automática.
+
+## Corrección del entorno CI — 2026-12-07
+
+Red: [run 47934299059](https://github.com/luisjrez/Tappy/actions/runs/47934299059), revisión 0ac12ef. Los 47 tests no visuales pasan; fallan las tres comparaciones contra capturas macOS ejecutadas en Ubuntu24.04. A360 el documento pasa de12539 a12565px; a1440 de7197 a7225px. El trace confirma respuesta200 de Inter. La inspección de expected/actual/diff muestra diferencias de texto entre plataformas; las imágenes de teléfonos y logos se conservan. Recortes del hero a escala70% en ci-platform permiten revisar el diagnóstico, no sustituyen las referencias completas.
+
+Corrección: conservar las referencias aprobadas sin modificar y ejecutar L14 en un job macos-15. Ubuntu conserva formato, lint, Astro, los47 tests funcionales/accesibilidad/SEO y22 de Storybook. Ambos jobs son necesarios para considerar el workflow aprobado. No se aumentan tolerancias, no se ignoran snapshots ni se regeneran baselines. Los dos jobs publican artefactos incluso al fallar.
+
+Green local: `npm test -- tests/l14.visual.spec.ts`, Node22.23.4/npm10.9.2, macOS26.6.2 arm64: 3/3 PASS en6.4s. Confirmación del runner macos-15 pendiente de la próxima ejecución; no se presenta este resultado local como prueba remota. Este cambio solo afecta CI; no modifica UI ni activos de producción. Review Standards/Spec de la corrección: cobertura47+3 conservada, artefactos diferenciados, mismos comandos/versiones, baseline inalterado; cierre condicionado al resultado remoto.
+
+![Referencia macOS del hero](ci-platform/macos-hero.png)
+![Captura Linux del mismo hero](ci-platform/linux-hero.png)
+![Diferencias entre plataformas](ci-platform/platform-diff.png)
