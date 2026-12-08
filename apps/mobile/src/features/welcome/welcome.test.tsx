@@ -1,11 +1,13 @@
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 
+import type { AppEnvironment } from '@/config/environment';
+
 import { HelpScreen } from './help-screen';
 import { WelcomeScreen } from './welcome-screen';
 
-const preview = { name: 'preview' as const, apiUrl: 'https://api.example.test', label: 'Prueba' };
+const preview: AppEnvironment = { name: 'preview', apiUrl: 'https://api.example.test', label: 'Prueba' };
 
-const renderApp = (environment: typeof preview | null) =>
+const renderApp = (environment: AppEnvironment | null) =>
   renderRouter(
     {
       index: () => <WelcomeScreen environment={environment} />,
