@@ -1,6 +1,7 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { SupportTopics } from '@/features/support/support-screen';
 import { fonts, radius, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
 
@@ -74,6 +75,7 @@ export const HelpScreen = () => {
         No todos los bancos tienen CoDi activo. Si tu cliente no lo encuentra, puede pagar de otra
         forma.
       </Text>
+      <SupportTopics />
     </ScrollView>
   );
 };

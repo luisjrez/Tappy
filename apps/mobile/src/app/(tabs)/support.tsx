@@ -1,5 +1,5 @@
-import { HelpScreen } from '@/features/welcome/help-screen';
+import { SupportScreen } from '@/features/support/support-screen';
 
 export default function Support() {
-  return <HelpScreen />;
+  return <SupportScreen />;
 }
