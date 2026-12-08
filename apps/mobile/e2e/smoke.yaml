@@ -1,0 +1,15 @@
+appId: ${APP_ID}
+name: M02 smoke — welcome and local help
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'Cobra con CoDi desde tu celular'
+    timeout: 60000
+- assertVisible: 'Muestra un QR y tu cliente paga desde la app de su banco. Sin terminal y sin tarjetas.'
+- takeScreenshot: welcome
+- tapOn: '¿Cómo funciona?'
+- assertVisible: '¿Qué es CoDi?'
+- assertVisible: '.*Tu cliente escanea el QR desde la app de su banco.*'
+- assertNotVisible: '.*NFC.*'
+- takeScreenshot: help

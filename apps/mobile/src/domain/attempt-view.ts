@@ -34,6 +34,17 @@ const openSaleViews: Record<string, ChargeViewKind> = {
   new_attempt: 'retry_available',
 };
 
+export const handledNextActions = [...Object.keys(openSaleViews), 'none'];
+
+export const outOfCoreNextActions = [
+  'wait_for_request',
+  'wait_for_payment',
+  'wait_for_link',
+  'share_link',
+];
+
+export const saleStatuses = ['open', 'paid', 'review'];
+
 export const toChargeView = ({ saleStatus, nextAction }: ChargeState): ChargeView => {
   if (saleStatus === 'paid') {
     return view('received');
