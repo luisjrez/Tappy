@@ -9,6 +9,7 @@ const preview: AppEnvironment = {
   name: 'preview',
   apiUrl: 'https://api.example.test',
   label: 'Prueba',
+  storybook: false,
 };
 
 const renderApp = (environment: AppEnvironment | null) =>

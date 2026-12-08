@@ -9,7 +9,12 @@ describe('parseEnvironment', () => {
 
     expect(result).toEqual({
       ok: true,
-      environment: { name: 'development', apiUrl: 'http://localhost:8000', label: 'Desarrollo' },
+      environment: {
+        name: 'development',
+        apiUrl: 'http://localhost:8000',
+        label: 'Desarrollo',
+        storybook: false,
+      },
     });
   });
 
@@ -21,7 +26,12 @@ describe('parseEnvironment', () => {
 
     expect(result).toEqual({
       ok: true,
-      environment: { name: 'preview', apiUrl: 'https://api.example.test', label: 'Prueba' },
+      environment: {
+        name: 'preview',
+        apiUrl: 'https://api.example.test',
+        label: 'Prueba',
+        storybook: false,
+      },
     });
   });
 
@@ -82,5 +92,24 @@ describe('parseEnvironment', () => {
       ],
     });
     expect(JSON.stringify(result)).not.toContain('sk_live_should_not_leak');
+  });
+
+  it('enables the component catalog only in development', () => {
+    const development = parseEnvironment({
+      EXPO_PUBLIC_TAPPY_ENV: 'development',
+      EXPO_PUBLIC_TAPPY_API_URL: 'http://localhost:8000',
+      EXPO_PUBLIC_STORYBOOK_ENABLED: 'true',
+    });
+    const preview = parseEnvironment({
+      EXPO_PUBLIC_TAPPY_ENV: 'preview',
+      EXPO_PUBLIC_TAPPY_API_URL: 'https://api.example.test',
+      EXPO_PUBLIC_STORYBOOK_ENABLED: 'true',
+    });
+
+    expect(development.ok && development.environment.storybook).toBe(true);
+    expect(preview).toEqual({
+      ok: false,
+      errors: ['EXPO_PUBLIC_STORYBOOK_ENABLED is only allowed in development'],
+    });
   });
 });

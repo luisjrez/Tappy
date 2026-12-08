@@ -1,0 +1,31 @@
+import { StyleSheet, Text } from 'react-native';
+
+import { formatMXN, spokenMXN } from '@/domain/money';
+import { fonts, textScale } from '@/theme/tokens';
+import { useColors } from '@/theme/use-colors';
+
+type AmountTextProps = {
+  testID: string;
+  cents: number;
+  size?: 'large' | 'regular';
+  color?: string;
+};
+
+export const AmountText = ({ testID, cents, size = 'regular', color }: AmountTextProps) => {
+  const colors = useColors();
+  return (
+    <Text
+      testID={testID}
+      accessibilityLabel={spokenMXN(cents)}
+      maxFontSizeMultiplier={size === 'large' ? textScale.display : textScale.body}
+      style={[styles[size], { color: color ?? colors.textPrimary }]}
+    >
+      {formatMXN(cents)}
+    </Text>
+  );
+};
+
+const styles = StyleSheet.create({
+  large: { fontFamily: fonts.bold, fontSize: 48, fontVariant: ['tabular-nums'] },
+  regular: { fontFamily: fonts.semibold, fontSize: 17, fontVariant: ['tabular-nums'] },
+});

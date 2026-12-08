@@ -1,4 +1,4 @@
-import { formatMXN, parseAmountInput } from './money';
+import { formatMXN, parseAmountInput, spokenMXN } from './money';
 
 describe('parseAmountInput', () => {
   it.each([
@@ -26,5 +26,16 @@ describe('formatMXN', () => {
     expect(formatMXN(30000)).toBe('$300.00');
     expect(formatMXN(125075)).toBe('$1,250.75');
     expect(formatMXN(1)).toBe('$0.01');
+  });
+});
+
+describe('spokenMXN', () => {
+  it.each([
+    [30000, '300 pesos'],
+    [100, '1 peso'],
+    [125075, '1,250 pesos con 75 centavos'],
+    [1, '0 pesos con 1 centavo'],
+  ])('reads %i centavos as %s', (cents, spoken) => {
+    expect(spokenMXN(cents)).toBe(spoken);
   });
 });
