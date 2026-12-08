@@ -119,6 +119,7 @@ const HistoryContent = ({ merchantId }: { merchantId: string }) => {
           key={row.id}
           testID={`history-row-${row.id}`}
           statusTestID={`history-status-${row.id}`}
+          amountTestID={`history-amount-${row.id}`}
           row={row}
           onOpen={openSale}
         />

@@ -17,6 +17,9 @@ export const AmountText = ({ testID, cents, size = 'regular', color }: AmountTex
     <Text
       testID={testID}
       accessibilityLabel={spokenMXN(cents)}
+      numberOfLines={size === 'large' ? 1 : undefined}
+      adjustsFontSizeToFit={size === 'large'}
+      minimumFontScale={0.4}
       maxFontSizeMultiplier={size === 'large' ? textScale.display : textScale.body}
       style={[styles[size], { color: color ?? colors.textPrimary }]}
     >

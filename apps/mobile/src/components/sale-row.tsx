@@ -6,6 +6,7 @@ import { formatMXN, spokenMXN } from '@/domain/money';
 import { saleStatusPresentation } from '@/domain/sale-status';
 import { fonts, radius, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
+import { useLargeText } from '@/theme/use-large-text';
 
 const timeFormatter = new Intl.DateTimeFormat('es-MX', {
   timeZone: 'America/Mexico_City',
@@ -18,12 +19,20 @@ const timeFormatter = new Intl.DateTimeFormat('es-MX', {
 type SaleRowItemProps = {
   testID: string;
   statusTestID: string;
+  amountTestID: string;
   row: SaleRow;
   onOpen: (id: string) => void;
 };
 
-export const SaleRowItem = ({ testID, statusTestID, row, onOpen }: SaleRowItemProps) => {
+export const SaleRowItem = ({
+  testID,
+  statusTestID,
+  amountTestID,
+  row,
+  onOpen,
+}: SaleRowItemProps) => {
   const colors = useColors();
+  const largeText = useLargeText();
   const open = () => onOpen(row.id);
   const when = timeFormatter.format(new Date(row.createdAt));
   return (
@@ -32,10 +41,18 @@ export const SaleRowItem = ({ testID, statusTestID, row, onOpen }: SaleRowItemPr
       accessibilityRole="button"
       accessibilityLabel={`${spokenMXN(row.amountCents)}, ${saleStatusPresentation(row.status).label}, ${when}`}
       onPress={open}
-      style={[styles.row, { borderColor: colors.border, backgroundColor: colors.surface }]}
+      style={[
+        styles.row,
+        largeText ? styles.stacked : styles.inline,
+        { borderColor: colors.border, backgroundColor: colors.surface },
+      ]}
     >
-      <View style={styles.rowText}>
+      <View style={largeText ? styles.stackedText : styles.rowText}>
         <Text
+          testID={amountTestID}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.5}
           maxFontSizeMultiplier={textScale.body}
           style={[styles.amount, { color: colors.textPrimary }]}
         >
@@ -58,10 +75,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: radius.md,
     padding: space[12],
-    flexDirection: 'row',
-    alignItems: 'center',
     gap: space[12],
   },
+  inline: { flexDirection: 'row', alignItems: 'center' },
+  stacked: { flexDirection: 'column', alignItems: 'flex-start' },
+  stackedText: { alignSelf: 'stretch', gap: space[4] },
   rowText: { flex: 1, gap: space[4] },
   amount: { fontFamily: fonts.semibold, fontSize: 17, fontVariant: ['tabular-nums'] },
   meta: { fontFamily: fonts.regular, fontSize: 15 },

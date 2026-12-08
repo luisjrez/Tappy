@@ -121,6 +121,7 @@ const RecentSales = ({ merchantId }: { merchantId: string }) => {
               key={row.id}
               testID={`home-recent-${row.id}`}
               statusTestID={`home-recent-status-${row.id}`}
+              amountTestID={`home-recent-amount-${row.id}`}
               row={row}
               onOpen={openSale}
             />
