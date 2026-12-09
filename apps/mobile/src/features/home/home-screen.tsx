@@ -8,10 +8,14 @@ import { ActiveChargeBanner, chargeRecoveryKey } from '@/features/charge/active-
 import { PendingSaleBanner, pendingSaleKey } from '@/features/charge/pending-sale-banner';
 import { MerchantPanel } from '@/features/merchant/merchant-panel';
 import { merchantsKey } from '@/features/merchant/queries';
+import { summaryKey } from '@/features/summary/queries';
 import { RestoringScreen } from '@/features/session/session-status-screen';
 import { useSession } from '@/session/session-context';
 import { fonts, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
+
+import { HomeSections } from './home-sections';
+import { recentSalesKey } from './queries';
 
 export const HomeScreen = () => {
   const colors = useColors();
@@ -41,6 +45,8 @@ export const HomeScreen = () => {
       queryClient.invalidateQueries({ queryKey: merchantsKey }),
       queryClient.invalidateQueries({ queryKey: pendingSaleKey }),
       queryClient.invalidateQueries({ queryKey: chargeRecoveryKey }),
+      queryClient.invalidateQueries({ queryKey: summaryKey }),
+      queryClient.invalidateQueries({ queryKey: recentSalesKey }),
     ]);
     setRefreshing(false);
   };
@@ -79,6 +85,7 @@ export const HomeScreen = () => {
       <PendingSaleBanner />
       <ActiveChargeBanner />
       <MerchantPanel />
+      <HomeSections />
       <AppButton
         testID="home-sign-out"
         label="Cerrar sesión"

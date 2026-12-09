@@ -1,15 +1,15 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import { problemKind } from '@/api/problem';
 import { AppButton } from '@/components/app-button';
-import { type Merchant, selectMerchant } from '@/domain/merchant-selection';
+import type { Merchant } from '@/domain/merchant-selection';
 import { lastDigits, receiverStatus } from '@/domain/receiver-status';
 import { fonts, radius, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
 
-import { useMerchants, useReceiver } from './queries';
+import { useReceiver } from './queries';
+import { useMerchantSelection } from './selected-merchant';
 
 const Body = ({ testID, children }: { testID?: string; children: string }) => {
   const colors = useColors();
@@ -36,10 +36,6 @@ const ReceiverCard = ({ merchant }: { merchant: Merchant }) => {
   const router = useRouter();
   const startCharge = () =>
     router.push({ pathname: '/charge/new', params: { merchantId: merchant.id } });
-  const openHistory = () =>
-    router.push({ pathname: '/history', params: { merchantId: merchant.id } });
-  const openSummary = () =>
-    router.push({ pathname: '/summary', params: { merchantId: merchant.id } });
   const receiver = useReceiver(merchant.id);
   const removed =
     problemKind(receiver.error) === 'not_found' || problemKind(receiver.error) === 'forbidden';
@@ -87,44 +83,23 @@ const ReceiverCard = ({ merchant }: { merchant: Merchant }) => {
       {status.canCharge ? (
         <AppButton testID="home-new-charge" label="Nuevo cobro" onPress={startCharge} />
       ) : null}
-      <AppButton
-        testID="home-history"
-        label="Ver historial"
-        variant="secondary"
-        onPress={openHistory}
-      />
-      <AppButton
-        testID="home-summary"
-        label="Ver resumen"
-        variant="secondary"
-        onPress={openSummary}
-      />
     </View>
   );
 };
 
 export const MerchantPanel = () => {
   const colors = useColors();
-  const merchants = useMerchants();
-  const [chosenId, setChosenId] = useState<string | null>(null);
-  const [choosing, setChoosing] = useState(false);
-
-  const choose = (id: string) => {
-    setChosenId(id);
-    setChoosing(false);
-  };
+  const { merchants, selection, choose, startChanging } = useMerchantSelection();
   const retry = () => {
     void merchants.refetch();
   };
-  const startChoosing = () => setChoosing(true);
 
   if (merchants.isPending) {
     return <ActivityIndicator testID="merchant-loading" color={colors.brand} />;
   }
-  if (merchants.isError) {
+  if (merchants.isError || selection === null) {
     return <LoadFailure testID="merchant-retry" onRetry={retry} />;
   }
-  const selection = selectMerchant(merchants.data, chosenId, choosing);
 
   switch (selection.kind) {
     case 'none':
@@ -159,7 +134,7 @@ export const MerchantPanel = () => {
               testID="merchant-change"
               label="Cambiar comercio"
               variant="secondary"
-              onPress={startChoosing}
+              onPress={startChanging}
             />
           ) : null}
           <ReceiverCard key={selection.merchant.id} merchant={selection.merchant} />

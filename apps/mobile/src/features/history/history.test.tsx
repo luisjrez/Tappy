@@ -44,13 +44,18 @@ const openHistory = () =>
       history: HistoryScreen,
       'charge/[saleId]': () => <Text testID="charge-route">charge</Text>,
     },
-    { initialUrl: '/history?merchantId=m-1', storage: signedInStorage() },
+    { initialUrl: '/history', storage: signedInStorage() },
   );
 
 const historyRequests = (fetchSpy: jest.SpyInstance) =>
   fetchSpy.mock.calls
     .map(([url]) => new URL(String(url)))
     .filter((url) => url.pathname === '/sales');
+
+const singleMerchant = {
+  status: 200,
+  body: [{ id: 'm-1', name: 'Panadería Aurora', members: [] }],
+};
 
 describe('history', () => {
   afterEach(() => {
@@ -60,6 +65,7 @@ describe('history', () => {
   it('loads the next page in contract order without duplicates and opens the right detail', async () => {
     const fetchSpy = routeFetch({
       'GET /auth/me': me,
+      'GET /merchants': singleMerchant,
       'GET /sales': [
         page(
           [
@@ -102,6 +108,7 @@ describe('history', () => {
   it('restarts the list with the filter and tells an empty result apart from an error', async () => {
     const fetchSpy = routeFetch({
       'GET /auth/me': me,
+      'GET /merchants': singleMerchant,
       'GET /sales': [
         page([row('s3', 'paid', 30000, '2026-12-08T18:03:00Z')], 'cursor-1'),
         page([], null),
@@ -123,6 +130,7 @@ describe('history', () => {
   it('shows a recoverable error that is not an empty list', async () => {
     routeFetch({
       'GET /auth/me': me,
+      'GET /merchants': singleMerchant,
       'GET /sales': ['offline', page([row('s3', 'paid', 30000, '2026-12-08T18:03:00Z')], null)],
     });
     await openHistory();
@@ -135,7 +143,11 @@ describe('history', () => {
   });
 
   it('offers only the filters the API supports', async () => {
-    routeFetch({ 'GET /auth/me': me, 'GET /sales': page([], null) });
+    routeFetch({
+      'GET /auth/me': me,
+      'GET /merchants': singleMerchant,
+      'GET /sales': page([], null),
+    });
     await openHistory();
 
     expect(await screen.findByTestId('history-filter-all')).toBeOnTheScreen();

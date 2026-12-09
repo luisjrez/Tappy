@@ -75,11 +75,9 @@ export default function RootLayout() {
         <Stack.Screen name="help" options={{ title: 'Ayuda' }} />
         <Stack.Screen name="storybook" options={{ headerShown: false }} />
         <Stack.Screen name="login" options={{ title: 'Entrar' }} />
-        <Stack.Screen name="home" options={{ title: 'Inicio', headerBackVisible: false }} />
+        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Inicio' }} />
         <Stack.Screen name="charge/new" options={{ title: 'Nuevo cobro' }} />
         <Stack.Screen name="charge/[saleId]" options={{ title: 'Cobro' }} />
-        <Stack.Screen name="history" options={{ title: 'Historial' }} />
-        <Stack.Screen name="summary" options={{ title: 'Resumen' }} />
       </Stack>
     </AppProviders>
   );
