@@ -27,3 +27,15 @@ const pesoFormatter = new Intl.NumberFormat('es-MX', {
 });
 
 export const formatMXN = (cents: number): string => pesoFormatter.format(cents / 100);
+
+const integerFormatter = new Intl.NumberFormat('es-MX', { maximumFractionDigits: 0 });
+
+const unit = (value: number, singular: string, plural: string): string =>
+  `${integerFormatter.format(value)} ${value === 1 ? singular : plural}`;
+
+export const spokenMXN = (cents: number): string => {
+  const pesos = Math.floor(cents / 100);
+  const centavos = cents % 100;
+  const pesosText = unit(pesos, 'peso', 'pesos');
+  return centavos === 0 ? pesosText : `${pesosText} con ${unit(centavos, 'centavo', 'centavos')}`;
+};

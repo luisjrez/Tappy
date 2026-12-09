@@ -15,9 +15,16 @@ export const readAppEnvironment = (extra: unknown): AppEnvironment | null => {
   const result = parseEnvironment({
     EXPO_PUBLIC_TAPPY_ENV: stringField(environment, 'name'),
     EXPO_PUBLIC_TAPPY_API_URL: stringField(environment, 'apiUrl'),
+    EXPO_PUBLIC_STORYBOOK_ENABLED:
+      isRecord(environment) && environment.storybook === true ? 'true' : undefined,
   });
   return result.ok ? result.environment : null;
 };
 
 export const appEnvironment = (): AppEnvironment | null =>
   readAppEnvironment(Constants.expoConfig?.extra);
+
+export const isCatalogEnabled = (
+  environment: AppEnvironment | null,
+  flag: string | undefined,
+): boolean => environment?.name === 'development' && flag === 'true';

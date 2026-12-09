@@ -4,3 +4,4 @@ ios
 node_modules
 reports
 package-lock.json
+.rnstorybook/storybook.requires.ts

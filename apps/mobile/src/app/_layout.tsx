@@ -45,6 +45,7 @@ export default function RootLayout() {
       >
         <Stack.Screen name="index" options={{ headerShown: false, title: 'Inicio' }} />
         <Stack.Screen name="help" options={{ title: 'Ayuda' }} />
+        <Stack.Screen name="storybook" options={{ headerShown: false }} />
       </Stack>
     </>
   );

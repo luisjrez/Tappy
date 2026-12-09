@@ -4,6 +4,7 @@ export type AppEnvironment = {
   name: EnvironmentName;
   apiUrl: string;
   label: string;
+  storybook: boolean;
 };
 
 export type EnvironmentResult =
@@ -53,11 +54,16 @@ export const parseEnvironment = (raw: Record<string, string | undefined>): Envir
     errors.push(`EXPO_PUBLIC_TAPPY_API_URL must use https in ${name}`);
   }
 
+  const storybook = raw.EXPO_PUBLIC_STORYBOOK_ENABLED === 'true';
+  if (storybook && name !== 'development') {
+    errors.push('EXPO_PUBLIC_STORYBOOK_ENABLED is only allowed in development');
+  }
+
   if (errors.length > 0 || !isEnvironmentName(name) || url === null) {
     return { ok: false, errors };
   }
   return {
     ok: true,
-    environment: { name, apiUrl: url.href.replace(/\/$/, ''), label: labels[name] },
+    environment: { name, apiUrl: url.href.replace(/\/$/, ''), label: labels[name], storybook },
   };
 };
