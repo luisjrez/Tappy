@@ -107,7 +107,7 @@ export const ChargeDetailScreen = () => {
   const chargeState = visible === undefined ? null : chargeStateOf(visible);
   const canRequestQr = chargeState === 'no_attempt';
   const canRetry = chargeState === 'retry_available';
-  const canShareReceipt = chargeState === 'received' || chargeState === 'under_review';
+  const canShareReceipt = !demo && (chargeState === 'received' || chargeState === 'under_review');
 
   return (
     <ScreenScrollView

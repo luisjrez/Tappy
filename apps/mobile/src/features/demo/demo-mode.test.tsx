@@ -123,6 +123,7 @@ describe('demo mode', () => {
       'Pago simulado: no es dinero real.',
     );
     expect(screen.queryByTestId('demo-simulate-payment')).toBeNull();
+    expect(screen.queryByTestId('charge-share-receipt')).toBeNull();
     expect(network).not.toHaveBeenCalled();
   });
 
