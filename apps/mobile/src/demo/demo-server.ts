@@ -15,7 +15,12 @@ const SESSION_LIFETIME_MS = 60 * 60 * 1000;
 const REFRESH_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-type DemoAttempt = { id: string; key: string; status: 'pending' | 'paid'; createdAt: Date };
+type DemoAttempt = {
+  id: string;
+  key: string;
+  status: 'pending' | 'paid' | 'expired';
+  createdAt: Date;
+};
 type DemoTransfer = { id: string; amountCents: number; occurredAt: Date };
 type DemoSale = {
   id: string;
@@ -33,19 +38,42 @@ type DemoRequest = {
   path: string;
   query: Map<string, string>;
   body: unknown;
+  malformed: boolean;
   token: string | null;
   idempotencyKey: string | null;
 };
 
 type DemoResponse = { status: number; body?: unknown };
 
+const invalid: DemoResponse = { status: 422, body: { detail: [] } };
 const notFound: DemoResponse = { status: 404, body: { detail: 'Not found' } };
 const unauthenticated: DemoResponse = { status: 401, body: { detail: 'Not authenticated' } };
 
 const iso = (moment: Date): string => moment.toISOString().replace(/\.\d{3}Z$/, 'Z');
 
-const isPaid = (sale: DemoSale): boolean =>
-  sale.transfers.reduce((total, transfer) => total + transfer.amountCents, 0) >= sale.amountCents;
+const confirmedCents = (sale: DemoSale): number =>
+  sale.transfers.reduce((total, transfer) => total + transfer.amountCents, 0);
+
+const isPaid = (sale: DemoSale): boolean => confirmedCents(sale) >= sale.amountCents;
+
+const referenceOf = (saleId: string): string => `DEMO${saleId.slice(-6)}`;
+
+const isCalendarDate = (value: string): boolean =>
+  /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+  !Number.isNaN(Date.parse(`${value}T00:00:00Z`)) &&
+  new Date(`${value}T00:00:00Z`).toISOString().startsWith(value);
+
+const parseBody = (raw: BodyInit | null | undefined): { body: unknown; malformed: boolean } => {
+  if (typeof raw !== 'string') {
+    return { body: null, malformed: false };
+  }
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return { body: isRecord(parsed) ? parsed : null, malformed: false };
+  } catch {
+    return { body: null, malformed: true };
+  }
+};
 
 const attemptBody = (sale: DemoSale, attempt: DemoAttempt) => ({
   id: attempt.id,
@@ -90,7 +118,7 @@ const saleHeader = (sale: DemoSale) => ({
   beneficiary_name: BENEFICIARY,
   masked_account: MASKED_ACCOUNT,
   created_at: iso(sale.createdAt),
-  confirmed_amount_cents: sale.transfers.reduce((total, item) => total + item.amountCents, 0),
+  confirmed_amount_cents: confirmedCents(sale),
   covered: isPaid(sale),
 });
 
@@ -119,18 +147,20 @@ const readRequest = (input: string, init: RequestInit | undefined): DemoRequest 
   );
   const headers = new Headers(init?.headers);
   const authorization = headers.get('Authorization');
-  const body = typeof init?.body === 'string' ? JSON.parse(init.body) : null;
+  const { body, malformed } = parseBody(init?.body);
   return {
     method: init?.method ?? 'GET',
     path,
     query,
-    body: isRecord(body) ? body : null,
+    body,
+    malformed,
     token: authorization?.startsWith('Bearer ') ? authorization.slice('Bearer '.length) : null,
     idempotencyKey: headers.get('Idempotency-Key'),
   };
 };
 
 export const createDemoServer = (now: () => Date) => {
+  const launch = now().getTime().toString(36);
   let counter = 0;
   let sales: DemoSale[] = [];
   const accessTokens = new Set<string>();
@@ -138,7 +168,7 @@ export const createDemoServer = (now: () => Date) => {
 
   const nextId = (prefix: string): string => {
     counter += 1;
-    return `${prefix}-${String(counter).padStart(6, '0')}`;
+    return `${prefix}-${launch}-${String(counter).padStart(6, '0')}`;
   };
 
   const seedSale = (amountCents: number, concept: string, ageMs: number): DemoSale => {
@@ -147,7 +177,7 @@ export const createDemoServer = (now: () => Date) => {
     return {
       id,
       key: null,
-      reference: `DEMO${id.slice(-6)}`,
+      reference: referenceOf(id),
       amountCents,
       concept,
       createdAt,
@@ -210,13 +240,13 @@ export const createDemoServer = (now: () => Date) => {
       amountCents < 1 ||
       (concept !== null && typeof concept !== 'string')
     ) {
-      return { status: 422, body: { detail: [] } };
+      return invalid;
     }
     const id = nextId('demo-sale');
     const sale: DemoSale = {
       id,
       key: request.idempotencyKey,
-      reference: `DEMO${id.slice(-6)}`,
+      reference: referenceOf(id),
       amountCents,
       concept,
       createdAt: now(),
@@ -241,13 +271,22 @@ export const createDemoServer = (now: () => Date) => {
       status: 'pending',
       createdAt: now(),
     };
-    sale.attempts = [...sale.attempts, attempt];
+    sale.attempts = [
+      ...sale.attempts.map((previous): DemoAttempt =>
+        previous.status === 'pending' ? { ...previous, status: 'expired' } : previous,
+      ),
+      attempt,
+    ];
     return { status: 201, body: attemptBody(sale, attempt) };
   };
 
   const history = (request: DemoRequest): DemoResponse => {
     const status = request.query.get('status');
-    const limit = Number(request.query.get('limit') ?? '20');
+    const limitText = request.query.get('limit') ?? '20';
+    if (!/^[1-9]\d*$/.test(limitText)) {
+      return invalid;
+    }
+    const limit = Number(limitText);
     const items = [...sales]
       .reverse()
       .filter((sale) => status === undefined || saleHeader(sale).status === status)
@@ -284,10 +323,10 @@ export const createDemoServer = (now: () => Date) => {
 
   const summary = (request: DemoRequest): DemoResponse => {
     const period = request.query.get('period');
-    if (period !== 'day' && period !== 'week' && period !== 'month') {
-      return { status: 422, body: { detail: [] } };
-    }
     const anchor = request.query.get('date') ?? calendarDay(now());
+    if ((period !== 'day' && period !== 'week' && period !== 'month') || !isCalendarDate(anchor)) {
+      return invalid;
+    }
     const days = periodDays(period, anchor);
     const transfers = sales.flatMap((sale) =>
       sale.transfers.map((transfer) => ({ sale, transfer, day: calendarDay(transfer.occurredAt) })),
@@ -384,6 +423,9 @@ export const createDemoServer = (now: () => Date) => {
   };
 
   const handle = (request: DemoRequest): DemoResponse => {
+    if (request.malformed) {
+      return invalid;
+    }
     if (request.method === 'POST' && request.path === '/auth/login') {
       return signIn(request);
     }
@@ -398,8 +440,8 @@ export const createDemoServer = (now: () => Date) => {
 
   const simulatePayment = (saleId: string): boolean => {
     const sale = sales.find((item) => item.id === saleId);
-    const attempt = sale?.attempts.find((item) => item.status === 'pending');
-    if (sale === undefined || attempt === undefined) {
+    const attempt = sale?.attempts.at(-1);
+    if (sale === undefined || attempt === undefined || attempt.status !== 'pending') {
       return false;
     }
     attempt.status = 'paid';
@@ -422,4 +464,17 @@ export const createDemoServer = (now: () => Date) => {
   return { fetch, reset, simulatePayment };
 };
 
-export const demoServer = createDemoServer(() => new Date());
+type DemoServer = ReturnType<typeof createDemoServer>;
+
+let running: DemoServer | null = null;
+
+const current = (): DemoServer => {
+  running ??= createDemoServer(() => new Date());
+  return running;
+};
+
+export const demoServer: DemoServer = {
+  fetch: (input, init) => current().fetch(input, init),
+  reset: () => current().reset(),
+  simulatePayment: (saleId) => current().simulatePayment(saleId),
+};

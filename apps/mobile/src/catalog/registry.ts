@@ -9,7 +9,7 @@ import * as reviewStories from '@/features/charge/charge-form.stories';
 import * as ledgerStories from '@/features/charge/charge-ledger.stories';
 import * as chargeStateStories from '@/features/charge/charge-states.stories';
 import * as shareReceiptStories from '@/features/charge/share-receipt.stories';
-import * as demoStories from '@/features/demo/demo-banner.stories';
+import * as demoStories from '@/features/demo/demo-controls.stories';
 import * as summaryStories from '@/features/summary/summary-totals.stories';
 import { isRecord } from '@/lib/guards';
 

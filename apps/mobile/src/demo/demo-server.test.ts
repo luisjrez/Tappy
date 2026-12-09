@@ -6,7 +6,7 @@ import { createSale, readSale } from '@/api/sales';
 import { readPeriodSummary } from '@/api/summary';
 import { DEMO_API_URL } from '@/config/environment';
 
-import { DEMO_EMAIL, DEMO_PASSWORD, demoServer } from './demo-server';
+import { createDemoServer, DEMO_EMAIL, DEMO_PASSWORD, demoServer } from './demo-server';
 
 const signIn = async (): Promise<string> => {
   const result = await login(DEMO_API_URL, DEMO_EMAIL, DEMO_PASSWORD);
@@ -35,6 +35,31 @@ const newSale = async (token: string, merchantId: string, key = 'demo-key-0001')
     throw new Error(`demo sale failed: ${result.kind}`);
   }
   return result;
+};
+
+const rawStatus = async (
+  server: ReturnType<typeof createDemoServer>,
+  path: string,
+  init: RequestInit = {},
+): Promise<number> => (await server.fetch(`${DEMO_API_URL}${path}`, init)).status;
+
+const rawJson = async (
+  server: ReturnType<typeof createDemoServer>,
+  path: string,
+  init: RequestInit = {},
+): Promise<unknown> => (await server.fetch(`${DEMO_API_URL}${path}`, init)).json();
+
+const rawToken = async (server: ReturnType<typeof createDemoServer>): Promise<string> => {
+  const body = await rawJson(server, '/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email: DEMO_EMAIL, password: DEMO_PASSWORD }),
+  });
+  const token =
+    typeof body === 'object' && body !== null && 'access_token' in body ? body.access_token : null;
+  if (typeof token !== 'string') {
+    throw new Error('demo sign in failed');
+  }
+  return token;
 };
 
 const today = (): string =>
@@ -125,6 +150,56 @@ describe('demo server', () => {
     expect(read.ok && read.sale.latestAttempt?.simulated).toBe(true);
     expect(read.ok && read.sale.latestAttempt?.nextAction).toBe('none');
     expect(read.ok && read.sale.transfers).toHaveLength(1);
+  });
+
+  it('pays only the latest QR and retires the earlier one', async () => {
+    const token = await signIn();
+    const merchantId = await merchantOf(token);
+    const { sale } = await newSale(token, merchantId);
+    const first = await requestQrAttempt(DEMO_API_URL, token, sale.id, 'demo-attempt-0001');
+    await requestQrAttempt(DEMO_API_URL, token, sale.id, 'demo-attempt-0002');
+
+    demoServer.simulatePayment(sale.id);
+    const read = await readSale(DEMO_API_URL, token, sale.id);
+
+    expect(read.ok && read.sale.status).toBe('paid');
+    expect(read.ok && read.sale.latestAttempt?.status).toBe('paid');
+    expect(read.ok && read.sale.latestAttempt?.id).not.toBe(first.ok && first.attempt.id);
+    expect(read.ok && read.sale.attemptCount).toBe(2);
+    expect(read.ok && read.sale.transfers).toHaveLength(1);
+  });
+
+  it('never reuses a sale id from an earlier launch of the app', async () => {
+    const earlier = createDemoServer(() => new Date('2026-12-09T10:00:00Z'));
+    const later = createDemoServer(() => new Date('2026-12-09T10:05:00Z'));
+
+    const earlierSales = await rawJson(earlier, '/sales', {
+      headers: { Authorization: `Bearer ${await rawToken(earlier)}` },
+    });
+    const laterSales = await rawJson(later, '/sales', {
+      headers: { Authorization: `Bearer ${await rawToken(later)}` },
+    });
+
+    expect(JSON.stringify(earlierSales)).not.toBe(JSON.stringify(laterSales));
+    expect(JSON.stringify(laterSales)).not.toMatch(/"id":"demo-sale-000001"/);
+  });
+
+  it('answers malformed requests as invalid instead of failing', async () => {
+    const server = createDemoServer(() => new Date('2026-12-09T18:00:00Z'));
+    const authorization = { Authorization: `Bearer ${await rawToken(server)}` };
+
+    expect(
+      await rawStatus(server, '/merchants/demo-merchant/summary?period=day&date=nope', {
+        headers: authorization,
+      }),
+    ).toBe(422);
+    expect(
+      await rawStatus(server, '/merchants/demo-merchant/summary?period=day&date=2026-02-31', {
+        headers: authorization,
+      }),
+    ).toBe(422);
+    expect(await rawStatus(server, '/sales?limit=muchos', { headers: authorization })).toBe(422);
+    expect(await rawStatus(server, '/auth/login', { method: 'POST', body: '{' })).toBe(422);
   });
 
   it('refuses to simulate a payment without a QR waiting for it', async () => {

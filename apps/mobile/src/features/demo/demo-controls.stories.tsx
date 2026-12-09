@@ -1,7 +1,9 @@
 import type { Decorator, Meta, StoryObj } from '@storybook/react-native';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { DemoBanner } from './demo-banner';
+import { SimulatePaymentButton } from './simulate-payment-button';
 
 const phoneMetrics = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
@@ -14,8 +16,16 @@ const withSafeArea: Decorator = (Story) => (
   </SafeAreaProvider>
 );
 
+const storyQueries = new QueryClient();
+
+const withQueries: Decorator = (Story) => (
+  <QueryClientProvider client={storyQueries}>
+    <Story />
+  </QueryClientProvider>
+);
+
 const meta = {
-  title: 'Demostración/Aviso',
+  title: 'Demostración/Controles',
   component: DemoBanner,
   decorators: [withSafeArea],
   parameters: {
@@ -30,4 +40,10 @@ type Story = StoryObj<typeof meta>;
 
 export const ModoDemostracion: Story = {
   parameters: { state: 'demo', testID: 'demo-banner' },
+};
+
+export const SimularPago: Story = {
+  decorators: [withQueries],
+  render: () => <SimulatePaymentButton saleId="catalog-sale" />,
+  parameters: { state: 'demo-simulate', testID: 'demo-simulate-payment' },
 };

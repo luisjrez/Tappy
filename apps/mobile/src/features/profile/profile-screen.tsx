@@ -1,5 +1,4 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useQueryClient } from '@tanstack/react-query';
 import { Redirect, useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -44,7 +43,6 @@ export const ProfileScreen = () => {
   const { state, signOut } = useSession();
   const { selection } = useMerchantSelection();
   const demo = useDemoMode();
-  const queryClient = useQueryClient();
 
   if (state.status === 'restoring') {
     return <RestoringScreen />;
@@ -66,14 +64,9 @@ export const ProfileScreen = () => {
     void leave();
   };
   const restartDemo = async () => {
-    await signOut();
-    demoServer.reset();
     await forgetDemoData(AsyncStorage);
-    queryClient.clear();
-    if (router.canDismiss()) {
-      router.dismissAll();
-    }
-    router.replace('/');
+    demoServer.reset();
+    await leave();
   };
   const handleRestartDemo = () => {
     void restartDemo();

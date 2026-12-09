@@ -3,7 +3,7 @@ type DemoKeyStorage = {
   multiRemove: (keys: readonly string[]) => Promise<void>;
 };
 
-const isDemoKey = (key: string): boolean => key.startsWith('tappy.') && key.includes('.demo.');
+const isDemoKey = (key: string): boolean => /^tappy\.[^.]+\.demo\./.test(key);
 
 export const forgetDemoData = async (storage: DemoKeyStorage): Promise<void> => {
   const keys = await storage.getAllKeys();
