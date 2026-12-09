@@ -145,15 +145,15 @@ Contraste WCAG 2.x calculado sobre los valores de `src/theme/tokens.ts`:
 
 Observaciones de la review de Spec (2026-12-09):
 
-| Tema                          | Estado                                                                                                                                                                                        |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| VoiceOver en un iPhone físico | **NOT_RUN**. El simulador no lo trae. AC02 queda pendiente hasta ejecutarlo o hasta que el dueño del producto acepte la limitación                                                            |
-| Orden de foco de TalkBack     | Tomado del árbol de accesibilidad (`uiautomator dump`). Los gestos inyectados no movieron el foco en el emulador                                                                              |
-| Teclado                       | Se cubrió el teclado del sistema (M01: «teclado del sistema»): Enter avanza entre campos y los botones quedan sobre el teclado. Teclado físico (Full Keyboard Access, Tab/D-pad): **NOT_RUN** |
-| Temas y escalas               | Cada dispositivo corrió claro con texto normal y oscuro al 200 %. Cada tema y cada escala quedan cubiertos; las cuatro combinaciones no                                                       |
-| Contraste                     | Calculado sobre los tokens; no medido con un inspector sobre la pantalla renderizada                                                                                                          |
-| Límites de texto              | Título de pestaña 1.5×, iniciales 1.5×, etiquetas de pestaña fijas en iOS y 1.3× en Android. El cuerpo sigue en 2× y los montos grandes en 1.5× (M17). **Decisión del dueño del producto**    |
-| `border.control` (M01 §2.3)   | Sin token propio. Los bordes de controles usan `textSecondary` y `brand`, que pasan 3:1                                                                                                       |
+| Tema                          | Estado                                                                                                                                                                                                     |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| VoiceOver en un iPhone físico | NOT_RUN: el simulador no lo trae. **Desviación aprobada** por el dueño del producto (2026-12-09)                                                                                                           |
+| Orden de foco de TalkBack     | Tomado del árbol de accesibilidad (`uiautomator dump`). Los gestos inyectados no movieron el foco en el emulador                                                                                           |
+| Teclado                       | Se cubrió el teclado del sistema (M01: «teclado del sistema»): Enter avanza entre campos y los botones quedan sobre el teclado. Teclado físico (Full Keyboard Access, Tab/D-pad): **NOT_RUN**              |
+| Temas y escalas               | Cada dispositivo corrió claro con texto normal y oscuro al 200 %. Cada tema y cada escala quedan cubiertos; las cuatro combinaciones no                                                                    |
+| Contraste                     | Calculado sobre los tokens; no medido con un inspector sobre la pantalla renderizada                                                                                                                       |
+| Límites de texto              | Título de pestaña 1.5×, iniciales 1.5×, etiquetas de pestaña fijas en iOS y 1.3× en Android. El cuerpo sigue en 2× y los montos grandes en 1.5× (M17). **Aprobado** por el dueño del producto (2026-12-09) |
+| `border.control` (M01 §2.3)   | Sin token propio. Los bordes de controles usan `textSecondary` y `brand`, que pasan 3:1                                                                                                                    |
 
 ## Checks
 
