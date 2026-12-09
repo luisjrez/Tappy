@@ -1,0 +1,13 @@
+appId: ${APP_ID}
+name: M19 journey — sign in, capture and show the QR
+---
+- runFlow: ../flows/sign-in.yaml
+- runFlow: ../flows/fill-charge.yaml
+- tapOn:
+    id: charge-confirm
+- runFlow: ../flows/show-qr.yaml
+- scrollUntilVisible:
+    element:
+      id: charge-qr-reference
+    centerElement: true
+- takeScreenshot: 01-qr

@@ -1,0 +1,32 @@
+appId: ${APP_ID}
+name: M19 journey — retry recovers the same charge, restart resumes it
+---
+- tapOn:
+    id: charge-retry
+- runFlow: ../flows/show-qr.yaml
+- takeScreenshot: 06-qr
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 60000
+- runFlow:
+    when:
+      visible:
+        id: merchant-option-${MERCHANT_ID}
+    commands:
+      - tapOn:
+          id: merchant-option-${MERCHANT_ID}
+- extendedWaitUntil:
+    visible:
+      id: active-charge-banner
+    timeout: 60000
+- takeScreenshot: 06-restart-banner
+- tapOn:
+    id: active-charge-resume
+- extendedWaitUntil:
+    visible:
+      id: charge-qr
+    timeout: 30000
+- takeScreenshot: 06-resumed

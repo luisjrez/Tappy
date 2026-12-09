@@ -1,0 +1,13 @@
+appId: ${APP_ID}
+name: Open a charge by deep link in the signed-in app
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 60000
+- openLink: tappy://charge/${SALE_ID}
+- extendedWaitUntil:
+    visible:
+      id: charge-detail-screen
+    timeout: 30000

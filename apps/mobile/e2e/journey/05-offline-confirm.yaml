@@ -1,0 +1,12 @@
+appId: ${APP_ID}
+name: M19 journey — confirm while the API does not answer
+---
+- tapOn:
+    id: charge-confirm
+- extendedWaitUntil:
+    visible:
+      id: charge-uncertain
+    timeout: 45000
+- assertVisible:
+    id: charge-retry
+- takeScreenshot: 05-uncertain
