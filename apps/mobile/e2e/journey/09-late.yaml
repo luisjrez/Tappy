@@ -1,0 +1,20 @@
+appId: ${APP_ID}
+name: M19 journey — a late payment on the old QR is recorded once
+---
+- runFlow: ../flows/open-charge.yaml
+- extendedWaitUntil:
+    visible:
+      id: charge-received
+    timeout: 30000
+- takeScreenshot: 09-detail
+- scrollUntilVisible:
+    element:
+      id: ledger-transfer-0
+    centerElement: true
+- assertNotVisible:
+    id: ledger-transfer-1
+- takeScreenshot: 09-ledger
+- runFlow:
+    file: ../flows/history-and-summary.yaml
+    env:
+      STEP: '09'

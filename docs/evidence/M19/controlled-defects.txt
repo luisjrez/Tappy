@@ -1,0 +1,19 @@
+## D1 transfer deduplication disabled
+$ sales/evidence.py: existing = recorded_transfer(...) -> existing = None
+FAILED tests/contract/test_mobile_journey.py::test_one_charge_reads_the_same_everywhere_and_each_transfer_counts_once
+FAILED tests/contract/test_mobile_journey.py::test_interruptions_expiry_and_late_events_never_duplicate_or_invent_a_payment
+2 failed, 1 passed in 2.50s
+
+## D2 merchant scope removed
+$ sales/service.py: scoped_sales returns select(Sale) without the merchant filter
+FAILED tests/contract/test_mobile_journey.py::test_merchants_stay_isolated_and_operators_have_no_admin_actions_or_secrets
+1 failed, 2 passed in 2.56s
+
+## D3 attempt expiry disabled
+$ sales/expiration.py: expire_due_attempts returns 0
+FAILED tests/contract/test_mobile_journey.py::test_interruptions_expiry_and_late_events_never_duplicate_or_invent_a_payment
+1 failed, 2 passed in 2.41s
+
+## Restored
+$ git checkout -- src
+3 passed in 2.49s

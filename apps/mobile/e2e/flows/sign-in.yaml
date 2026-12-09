@@ -1,0 +1,22 @@
+appId: ${APP_ID}
+name: Sign in from the welcome screen and open the merchant
+---
+- runFlow: start-signed-out.yaml
+- scrollUntilVisible:
+    element:
+      id: welcome-login-button
+    centerElement: true
+- waitForAnimationToEnd
+- tapOn:
+    id: welcome-login-button
+- extendedWaitUntil:
+    visible:
+      id: login-email
+    timeout: 15000
+- tapOn:
+    id: login-email
+- inputText: ${EMAIL}
+- pressKey: Enter
+- inputText: ${PASSWORD}
+- pressKey: Enter
+- runFlow: select-merchant.yaml

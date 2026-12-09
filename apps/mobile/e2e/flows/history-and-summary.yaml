@@ -1,0 +1,22 @@
+appId: ${APP_ID}
+name: Read the charge in history and the daily summary
+---
+- stopApp
+- launchApp
+- runFlow: select-merchant.yaml
+- tapOn:
+    id: tab-history
+- extendedWaitUntil:
+    visible:
+      id: history-status-${SALE_ID}
+    timeout: 30000
+- assertVisible:
+    id: history-amount-${SALE_ID}
+- takeScreenshot: ${STEP}-history
+- tapOn:
+    id: tab-summary
+- extendedWaitUntil:
+    visible:
+      id: summary-transfers
+    timeout: 30000
+- takeScreenshot: ${STEP}-summary

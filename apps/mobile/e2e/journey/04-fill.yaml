@@ -1,0 +1,6 @@
+appId: ${APP_ID}
+name: M19 journey — capture a second charge up to confirmation
+---
+- runFlow: ../flows/sign-in.yaml
+- runFlow: ../flows/fill-charge.yaml
+- takeScreenshot: 04-review

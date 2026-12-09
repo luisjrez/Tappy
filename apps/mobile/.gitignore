@@ -50,3 +50,5 @@ junit.xml
 .rnstorybook/storybook.requires.ts
 
 /visual/output/
+
+/e2e/output/

@@ -1,0 +1,19 @@
+appId: ${APP_ID}
+name: Show the QR of the open charge
+---
+- extendedWaitUntil:
+    visible:
+      id: charge-detail-screen
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: charge-show-qr
+    centerElement: true
+- scroll
+- waitForAnimationToEnd
+- tapOn:
+    id: charge-show-qr
+- extendedWaitUntil:
+    visible:
+      id: charge-qr
+    timeout: 30000

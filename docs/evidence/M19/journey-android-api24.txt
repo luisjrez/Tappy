@@ -1,0 +1,32 @@
+== UC01
+ > Flow M19 journey — sign in, capture and show the QR
+webhook 204 TX-M19-1796827918-1 msg_m19_1796827918_1
+webhook 204 TX-M19-1796827918-1 msg_m19_1796827918_1
+webhook 204 TX-M19-1796827918-1 msg_a819a01b017d43149ea753bc1b3fdfd3
+PASS repeated transfer recorded once: 1
+ > Flow M19 journey — one received transfer reads the same everywhere
+webhook 204 TX-M19-1796827918-2 msg_58f90d2c32634fd78650825c1728be99
+PASS distinct second transfer kept: 2
+ > Flow M19 journey — a distinct second transfer is kept and sent to review
+== UC02
+ > Flow M19 journey — capture a second charge up to confirmation
+ > Flow M19 journey — confirm while the API does not answer
+ > Flow M19 journey — retry recovers the same charge, restart resumes it
+PASS one sale after timeout, retry and restart: 1
+PASS one attempt after restart: 1
+ > Flow M19 journey — an expired QR is checked with the bank, never shown as paid
+PASS no payment invented while checking: 0
+result: no payment found after the expiration; a new attempt may be created
+ > Flow M19 journey — once checked unpaid, a new QR keeps the old one open to late payments
+PASS new QR after expiry: 2
+PASS no payment invented on expiry: 0
+webhook 204 TX-M19-1796827918-LATE msg_da411c15d70d4264846875c4725c6773
+webhook 204 TX-M19-1796827918-LATE msg_c8b45a73503c45fa95f46b1abf1b89a7
+PASS late payment recorded once: 1
+ > Flow M19 journey — a late payment on the old QR is recorded once
+webhook 204 TX-M19-1796827918-NEW-QR msg_1978eb2d9fe14c839986cc2b6f7e0f46
+PASS payment on the new QR kept beside the late one: 2
+ > Flow M19 journey — a payment on the new QR after the late one is not hidden
+== UC03
+ > Flow M19 journey — another operator cannot reach the charge and has no admin actions
+journey passed: <output>/journey-android24

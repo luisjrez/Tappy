@@ -1,0 +1,23 @@
+appId: ${APP_ID}
+name: M19 journey — one received transfer reads the same everywhere
+---
+- runFlow: ../flows/open-charge.yaml
+- extendedWaitUntil:
+    visible:
+      id: charge-received
+    timeout: 30000
+- assertVisible:
+    id: charge-received-amount
+- scrollUntilVisible:
+    element:
+      id: charge-reference
+    centerElement: true
+- assertVisible:
+    id: ledger-transfer-0
+- assertNotVisible:
+    id: ledger-transfer-1
+- takeScreenshot: 02-detail
+- runFlow:
+    file: ../flows/history-and-summary.yaml
+    env:
+      STEP: '02'

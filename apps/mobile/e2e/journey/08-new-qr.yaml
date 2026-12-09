@@ -1,0 +1,24 @@
+appId: ${APP_ID}
+name: M19 journey — once checked unpaid, a new QR keeps the old one open to late payments
+---
+- runFlow: ../flows/open-charge.yaml
+- scrollUntilVisible:
+    element:
+      id: charge-new-qr
+    centerElement: true
+- assertNotVisible:
+    id: charge-received
+- takeScreenshot: 08-checked-unpaid
+- scroll
+- waitForAnimationToEnd
+- tapOn:
+    id: charge-new-qr
+- extendedWaitUntil:
+    visible:
+      id: charge-qr
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: charge-late-payment
+    centerElement: true
+- takeScreenshot: 08-new-qr

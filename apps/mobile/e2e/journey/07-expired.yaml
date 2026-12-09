@@ -1,0 +1,15 @@
+appId: ${APP_ID}
+name: M19 journey — an expired QR is checked with the bank, never shown as paid
+---
+- runFlow: ../flows/open-charge.yaml
+- extendedWaitUntil:
+    visible:
+      id: charge-verifying
+    timeout: 30000
+- assertNotVisible:
+    id: charge-received
+- assertNotVisible:
+    id: charge-qr
+- assertNotVisible:
+    id: charge-new-qr
+- takeScreenshot: 07-verifying
