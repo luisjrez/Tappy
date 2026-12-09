@@ -2,12 +2,14 @@
 
 Native screenshots of catalog stories compared against reviewed baselines.
 
-| Target          | Stories             | Device setting                                                    |
-| --------------- | ------------------- | ----------------------------------------------------------------- |
-| `ios`           | `stories.txt`       | iPhone 16 Pro, iOS 26.5, light theme, text size `large` (default) |
-| `android`       | `stories.txt`       | Pixel 9 Pro XL, API 36, light theme, `font_scale` 1.0             |
-| `ios-large`     | `stories-large.txt` | same iPhone, text size `accessibility-large` (about 200 %)        |
-| `android-large` | `stories-large.txt` | same Pixel, `font_scale` 2.0                                      |
+| Target          | Stories             | Device setting                                                                    |
+| --------------- | ------------------- | --------------------------------------------------------------------------------- |
+| `ios`           | `stories.txt`       | iPhone 16 Pro, iOS 26.5, light theme, text size `large` (default)                 |
+| `android`       | `stories.txt`       | Pixel 9 Pro XL, API 36, light theme, `font_scale` 1.0                             |
+| `ios-dark`      | `stories.txt`       | same iPhone, dark theme, text size `large`                                        |
+| `android-dark`  | `stories.txt`       | same Pixel, dark theme, `font_scale` 1.0                                          |
+| `ios-large`     | `stories-large.txt` | same iPhone, light theme, text size `accessibility-extra-extra-extra-large` (AX5) |
+| `android-large` | `stories-large.txt` | same Pixel, light theme, `font_scale` 2.0 (the largest the system setting offers) |
 
 - Story lists hold one catalog id per line. `src/catalog/stories.test.tsx` fails if an id does not exist.
 - Baselines: `baselines/<target>/<id>.png`. Output (ignored by git): `output/actual`, `output/diff`, `output/report-<target>.json`.

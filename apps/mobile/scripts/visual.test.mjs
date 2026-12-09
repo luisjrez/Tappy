@@ -65,7 +65,14 @@ test('builds a Maestro flow that waits for each story before the screenshot', ()
 });
 
 test('large text targets capture their own story list with the platform status bar', () => {
-  assert.deepEqual(Object.keys(TARGETS), ['ios', 'android', 'ios-large', 'android-large']);
+  assert.deepEqual(Object.keys(TARGETS), [
+    'ios',
+    'android',
+    'ios-dark',
+    'android-dark',
+    'ios-large',
+    'android-large',
+  ]);
   assert.equal(TARGETS['ios-large'].statusBar, TARGETS.ios.statusBar);
   assert.equal(TARGETS['android-large'].statusBar, TARGETS.android.statusBar);
   const large = readStoryIds(TARGETS['ios-large'].stories);

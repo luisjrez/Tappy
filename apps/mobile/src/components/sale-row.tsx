@@ -16,6 +16,8 @@ const timeFormatter = new Intl.DateTimeFormat('es-MX', {
   minute: '2-digit',
 });
 
+const ROW_AMOUNT_MIN_SCALE = 0.5;
+
 type SaleRowItemProps = {
   testID: string;
   statusTestID: string;
@@ -52,7 +54,7 @@ export const SaleRowItem = ({
           testID={amountTestID}
           numberOfLines={1}
           adjustsFontSizeToFit
-          minimumFontScale={0.5}
+          minimumFontScale={ROW_AMOUNT_MIN_SCALE}
           maxFontSizeMultiplier={textScale.body}
           style={[styles.amount, { color: colors.textPrimary }]}
         >

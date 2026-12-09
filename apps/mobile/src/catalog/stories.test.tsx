@@ -4,12 +4,10 @@ import { join } from 'node:path';
 
 import { catalogEntries } from './registry';
 
-const entries = catalogEntries;
-
 const requiredStates = ['loading', 'empty', 'error', 'uncertain', 'review', 'longest-amount'];
 
 describe('component catalog', () => {
-  it.each(entries)(
+  it.each(catalogEntries)(
     '$id renders the real component and names ticket, design and state',
     async ({ testID, Story }) => {
       await render(<Story />);
@@ -22,7 +20,7 @@ describe('component catalog', () => {
   );
 
   it('covers the loading, empty, error, uncertain, review and longest amount states', () => {
-    const states = new Set(entries.map(({ Story }) => Story.parameters.state));
+    const states = new Set(catalogEntries.map(({ Story }) => Story.parameters.state));
 
     expect(requiredStates.filter((state) => !states.has(state))).toEqual([]);
   });
@@ -32,7 +30,7 @@ describe('component catalog', () => {
       .split('\n')
       .map((line) => line.trim())
       .filter((line) => line.length > 0);
-    const known = new Set(entries.map((entry) => entry.id));
+    const known = new Set(catalogEntries.map((entry) => entry.id));
 
     expect(listed.filter((id) => !known.has(id))).toEqual([]);
     expect(listed.length).toBeGreaterThan(0);

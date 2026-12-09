@@ -20,6 +20,8 @@ const STATUS_BAR_PX = { ios: 180, android: 150 };
 export const TARGETS = {
   ios: { statusBar: STATUS_BAR_PX.ios, stories: 'stories.txt' },
   android: { statusBar: STATUS_BAR_PX.android, stories: 'stories.txt' },
+  'ios-dark': { statusBar: STATUS_BAR_PX.ios, stories: 'stories.txt' },
+  'android-dark': { statusBar: STATUS_BAR_PX.android, stories: 'stories.txt' },
   'ios-large': { statusBar: STATUS_BAR_PX.ios, stories: 'stories-large.txt' },
   'android-large': { statusBar: STATUS_BAR_PX.android, stories: 'stories-large.txt' },
 };
@@ -143,7 +145,7 @@ const main = (args) => {
   const [command, platform, ...rest] = args;
   if (!Object.hasOwn(TARGETS, platform)) {
     console.error(
-      'usage: visual.mjs <flow|collect|compare|approve> <ios|android|ios-large|android-large> [story ids for approve]',
+      'usage: visual.mjs <flow|collect|compare|approve> <ios|android|ios-dark|android-dark|ios-large|android-large> [story ids for approve]',
     );
     return 2;
   }
@@ -178,10 +180,12 @@ const main = (args) => {
       console.error('approve needs the story ids that a person reviewed');
       return 2;
     }
-    approve(
-      platform,
-      rest.filter((id) => ids.includes(id)),
-    );
+    const unknown = rest.filter((id) => !ids.includes(id));
+    if (unknown.length > 0) {
+      console.error(`not in the ${platform} story list: ${unknown.join(', ')}`);
+      return 2;
+    }
+    approve(platform, rest);
     return 0;
   }
   console.error(`unknown command ${command}`);
