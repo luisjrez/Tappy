@@ -1,6 +1,7 @@
 import { Redirect, useRouter } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { ScreenScrollView } from '@/components/screen-scroll-view';
 import { ListGroup, ListRow } from '@/components/list-group';
 import { initialsOf } from '@/domain/initials';
 import { lastDigits } from '@/domain/receiver-status';
@@ -60,7 +61,7 @@ export const ProfileScreen = () => {
   const openHelp = () => router.navigate('/support');
 
   return (
-    <ScrollView
+    <ScreenScrollView
       testID="profile-screen"
       style={{ backgroundColor: colors.canvas }}
       contentContainerStyle={styles.content}
@@ -132,7 +133,7 @@ export const ProfileScreen = () => {
           onPress={handleSignOut}
         />
       </ListGroup>
-    </ScrollView>
+    </ScreenScrollView>
   );
 };
 

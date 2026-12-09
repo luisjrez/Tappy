@@ -1,0 +1,164 @@
+appId: ${APP_ID}
+name: M18 accessibility tour — login, charge and queries against the isolated backend
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: '(welcome-title|home-profile)'
+    timeout: 60000
+- runFlow:
+    when:
+      visible:
+        id: home-profile
+    commands:
+      - tapOn:
+          id: home-profile
+      - scrollUntilVisible:
+          element:
+            id: profile-sign-out
+          centerElement: true
+      - tapOn:
+          id: profile-sign-out
+      - extendedWaitUntil:
+          visible:
+            id: welcome-title
+          timeout: 15000
+- takeScreenshot: 01-welcome
+- scrollUntilVisible:
+    element:
+      id: welcome-login-button
+    centerElement: true
+- tapOn:
+    id: welcome-login-button
+- extendedWaitUntil:
+    visible:
+      id: login-email
+    timeout: 15000
+- tapOn:
+    id: login-email
+- inputText: ${EMAIL}
+- pressKey: Enter
+- inputText: ${PASSWORD}
+- takeScreenshot: 02-login-keyboard
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 30000
+- takeScreenshot: 03-merchant
+- scrollUntilVisible:
+    element:
+      id: merchant-option-${MERCHANT_ID}
+    centerElement: true
+- tapOn:
+    id: merchant-option-${MERCHANT_ID}
+- extendedWaitUntil:
+    visible:
+      id: merchant-name
+    timeout: 30000
+- takeScreenshot: 03-home
+- scrollUntilVisible:
+    element:
+      id: home-new-charge
+    centerElement: true
+- tapOn:
+    id: home-new-charge
+- extendedWaitUntil:
+    visible:
+      id: charge-amount
+    timeout: 15000
+- tapOn:
+    id: charge-amount
+- inputText: '1000000'
+- scrollUntilVisible:
+    element:
+      id: charge-concept
+    centerElement: true
+- tapOn:
+    id: charge-concept
+- inputText: Pedido de prueba sintetico
+- takeScreenshot: 04-capture-keyboard
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: review-amount
+    timeout: 15000
+- takeScreenshot: 05-review
+- scrollUntilVisible:
+    element:
+      id: charge-confirm
+    centerElement: true
+- scroll
+- tapOn:
+    id: charge-confirm
+- extendedWaitUntil:
+    visible:
+      id: charge-detail-screen
+    timeout: 30000
+- takeScreenshot: 06-created
+- scrollUntilVisible:
+    element:
+      id: charge-show-qr
+    centerElement: true
+- scroll
+- tapOn:
+    id: charge-show-qr
+- extendedWaitUntil:
+    visible:
+      id: charge-qr
+    timeout: 30000
+- takeScreenshot: 07-qr
+- scrollUntilVisible:
+    element:
+      id: charge-leave-note
+    centerElement: true
+- takeScreenshot: 08-qr-bottom
+- scrollUntilVisible:
+    element:
+      id: charge-done
+    centerElement: true
+- scroll
+- tapOn:
+    id: charge-done
+- extendedWaitUntil:
+    visible:
+      id: active-charge-banner
+    timeout: 15000
+- takeScreenshot: 09-home-active
+- tapOn:
+    id: tab-history
+- extendedWaitUntil:
+    visible:
+      id: history-screen
+    timeout: 15000
+- takeScreenshot: 10-history
+- tapOn:
+    id: tab-summary
+- extendedWaitUntil:
+    visible:
+      id: summary-received
+    timeout: 15000
+- tapOn:
+    id: summary-period-week
+- takeScreenshot: 11-summary-week
+- tapOn:
+    id: tab-support
+- extendedWaitUntil:
+    visible:
+      id: support-screen
+    timeout: 15000
+- takeScreenshot: 12-support
+- tapOn:
+    id: tab-home
+- tapOn:
+    id: home-profile
+- extendedWaitUntil:
+    visible:
+      id: profile-screen
+    timeout: 15000
+- takeScreenshot: 13-profile
+- scrollUntilVisible:
+    element:
+      id: profile-sign-out
+    centerElement: true
+- takeScreenshot: 14-profile-bottom

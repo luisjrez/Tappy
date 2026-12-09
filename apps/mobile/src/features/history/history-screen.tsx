@@ -8,7 +8,7 @@ import type { Merchant } from '@/domain/merchant-selection';
 import { MerchantGate } from '@/features/merchant/merchant-gate';
 import { RestoringScreen } from '@/features/session/session-status-screen';
 import { useSession } from '@/session/session-context';
-import { fonts, radius, space, textScale } from '@/theme/tokens';
+import { fonts, radius, space, textScale, touchTarget } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
 
 import { uniqueRows, useHistory } from './queries';
@@ -157,7 +157,7 @@ const styles = StyleSheet.create({
   section: { gap: space[12] },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },
   chip: {
-    minHeight: 44,
+    minHeight: touchTarget,
     borderWidth: 1.5,
     borderRadius: radius.pill,
     paddingHorizontal: space[16],

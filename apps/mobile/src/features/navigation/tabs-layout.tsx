@@ -1,18 +1,47 @@
 import { Tabs } from 'expo-router';
-import { SymbolView, type SymbolViewProps } from 'expo-symbols';
-import type { ColorValue } from 'react-native';
+import type { SymbolViewProps } from 'expo-symbols';
+import { type ColorValue, StyleSheet, Text } from 'react-native';
 
-import { fonts } from '@/theme/tokens';
+import { AppSymbol } from '@/components/app-symbol';
+import { fonts, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
 
 type TabIconProps = { color: ColorValue; size: number };
 
 const tabIcon = (name: SymbolViewProps['name']) => {
   const TabIcon = ({ color, size }: TabIconProps) => (
-    <SymbolView name={name} size={size} tintColor={color} />
+    <AppSymbol name={name} size={size} tintColor={color} />
   );
   return TabIcon;
 };
+
+const TabHeaderTitle = ({ children }: { children: string }) => {
+  const colors = useColors();
+  return (
+    <Text
+      testID="tab-header-title"
+      accessibilityRole="header"
+      numberOfLines={1}
+      maxFontSizeMultiplier={textScale.display}
+      style={[styles.headerTitle, { color: colors.brand }]}
+    >
+      {children}
+    </Text>
+  );
+};
+
+type TabLabelProps = { color: ColorValue; children: string };
+
+const TabLabel = ({ color, children }: TabLabelProps) => (
+  <Text
+    testID={`tab-label-${children}`}
+    numberOfLines={1}
+    maxFontSizeMultiplier={textScale.compact}
+    style={[styles.tabLabel, { color }]}
+  >
+    {children}
+  </Text>
+);
 
 const homeIcon = tabIcon({ ios: 'house', android: 'home' });
 const historyIcon = tabIcon({ ios: 'list.bullet.rectangle', android: 'receipt_long' });
@@ -26,12 +55,12 @@ export const TabsLayout = () => {
       screenOptions={{
         headerTintColor: colors.brand,
         headerStyle: { backgroundColor: colors.canvas },
-        headerTitleStyle: { fontFamily: fonts.semibold, color: colors.brand },
+        headerTitle: TabHeaderTitle,
         sceneStyle: { backgroundColor: colors.canvas },
         tabBarActiveTintColor: colors.brand,
         tabBarInactiveTintColor: colors.textSecondary,
         tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border },
-        tabBarLabelStyle: { fontFamily: fonts.medium },
+        tabBarLabel: TabLabel,
       }}
     >
       <Tabs.Screen
@@ -53,3 +82,8 @@ export const TabsLayout = () => {
     </Tabs>
   );
 };
+
+const styles = StyleSheet.create({
+  headerTitle: { fontFamily: fonts.semibold, fontSize: 17 },
+  tabLabel: { fontFamily: fonts.medium, fontSize: 12 },
+});

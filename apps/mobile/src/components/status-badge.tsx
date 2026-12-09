@@ -1,6 +1,7 @@
-import { SymbolView, type SymbolViewProps } from 'expo-symbols';
+import type { SymbolViewProps } from 'expo-symbols';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { AppSymbol } from '@/components/app-symbol';
 import { type StatusIcon, type StatusTone, saleStatusPresentation } from '@/domain/sale-status';
 import { type ColorTokens, fonts, radius, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
@@ -36,7 +37,7 @@ export const StatusBadge = ({ testID, status }: { testID: string; status: string
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       >
-        <SymbolView name={symbols[presentation.icon]} size={18} tintColor={color} />
+        <AppSymbol name={symbols[presentation.icon]} size={18} tintColor={color} />
       </View>
       <Text maxFontSizeMultiplier={textScale.body} style={[styles.label, { color }]}>
         {presentation.label}

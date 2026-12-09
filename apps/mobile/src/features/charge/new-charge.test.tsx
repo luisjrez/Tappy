@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, screen } from 'expo-router/testing-library';
+import { TextInput } from 'react-native';
 
 import { HomeScreen } from '@/features/home/home-screen';
 import { routeFetch } from '@/test-utils/fetch-routes';
@@ -126,6 +127,24 @@ describe('new charge', () => {
     expect(await screen.findByTestId('charge-amount-error')).toHaveTextContent(message);
     expect(screen.getByTestId('charge-amount')).toHaveProp('value', amount);
     expect(requestOf(fetchSpy, '/sales')).toHaveLength(0);
+  });
+
+  it('goes from the amount to the concept and to the review with the keyboard', async () => {
+    const focus = jest.spyOn(TextInput.prototype, 'focus');
+    routeFetch({
+      'GET /auth/me': me,
+      'GET /merchants': merchants,
+      'GET /merchants/m-1/receiver': receiver(),
+    });
+    await openApp();
+    await fireEvent.press(await screen.findByTestId('home-new-charge'));
+    await fireEvent.changeText(await screen.findByTestId('charge-amount'), '300.10');
+
+    await fireEvent(screen.getByTestId('charge-amount'), 'submitEditing');
+    await fireEvent(screen.getByTestId('charge-concept'), 'submitEditing');
+
+    expect(focus.mock.contexts.map((input) => input.props.testID)).toEqual(['charge-concept']);
+    expect(await screen.findByTestId('review-amount')).toHaveTextContent('$300.10');
   });
 
   it('rejects a concept longer than 40 characters', async () => {

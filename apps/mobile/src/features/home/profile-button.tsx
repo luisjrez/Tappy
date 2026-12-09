@@ -21,7 +21,8 @@ export const ProfileButton = ({ email }: { email: string }) => {
       style={[styles.avatar, { backgroundColor: colors.brand }]}
     >
       <Text
-        maxFontSizeMultiplier={textScale.body}
+        testID="home-profile-initials"
+        maxFontSizeMultiplier={textScale.display}
         style={[styles.initials, { color: colors.onBrand }]}
       >
         {initialsOf(name)}

@@ -7,11 +7,11 @@ import { AppButton } from './app-button';
 import { SaleRowItem } from './sale-row';
 import { StatusBadge } from './status-badge';
 
-const mockFontScale = jest.fn();
+const mockFontScale = jest.fn(() => 1);
 
 jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
   __esModule: true,
-  default: () => mockFontScale(),
+  default: () => ({ width: 393, height: 852, scale: 3, fontScale: mockFontScale() }),
 }));
 
 describe('AppButton', () => {
@@ -75,10 +75,11 @@ describe('StatusBadge', () => {
 describe('SaleRowItem', () => {
   afterEach(() => {
     mockFontScale.mockReset();
+    mockFontScale.mockReturnValue(1);
   });
 
   const renderRow = async (fontScale: number) => {
-    mockFontScale.mockReturnValue({ width: 393, height: 852, scale: 3, fontScale });
+    mockFontScale.mockReturnValue(fontScale);
     await render(
       <SaleRowItem
         testID="row"

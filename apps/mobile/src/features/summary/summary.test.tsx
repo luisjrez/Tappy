@@ -213,4 +213,22 @@ describe('summary', () => {
     expect(await screen.findByTestId('summary-received')).toHaveTextContent('$0.00');
     expect(screen.getByTestId('summary-empty')).toHaveTextContent(/No hubo pagos recibidos/);
   });
+
+  it('gives every period tab a touch target of at least 48 points', async () => {
+    routeFetch({
+      'GET /auth/me': me,
+      'GET /merchants': singleMerchant,
+      'GET /merchants/m-1/summary': summary('day', '2026-12-07', '2026-12-07', {
+        received: 0,
+        transfers: 0,
+        covered: 0,
+      }),
+    });
+    await openSummary();
+
+    await screen.findByTestId('summary-received');
+    for (const tab of screen.getAllByTestId(/^summary-period-(day|week|month)$/)) {
+      expect(tab).toHaveStyle({ minHeight: 48 });
+    }
+  });
 });

@@ -1,7 +1,8 @@
-import { SymbolView, type SymbolViewProps } from 'expo-symbols';
+import type { SymbolViewProps } from 'expo-symbols';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { AppSymbol } from '@/components/app-symbol';
 import { fonts, radius, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
 
@@ -56,7 +57,7 @@ export const ListRow = ({
         importantForAccessibility="no-hide-descendants"
         style={[styles.icon, { backgroundColor: colors.subtle }]}
       >
-        <SymbolView
+        <AppSymbol
           name={icon}
           size={20}
           tintColor={tone === 'danger' ? colors.error : colors.brand}

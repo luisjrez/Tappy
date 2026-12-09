@@ -1,12 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { amountFeedback } from '@/charge/amount-feedback';
 import type { PendingSale, SaleRequestBody } from '@/charge/pending-sale';
 import { confirmCharge } from '@/charge/confirm-charge';
 import { AppButton } from '@/components/app-button';
+import { ScreenScrollView } from '@/components/screen-scroll-view';
 import { cleanConcept } from '@/domain/concept';
 import { createIdempotencyKey } from '@/domain/idempotency';
 import { parseAmountInput, SALE_MAX_AMOUNT_CENTS } from '@/domain/money';
@@ -153,12 +154,10 @@ export const NewChargeScreen = () => {
   const payee = receiver.data?.kind === 'configured' ? receiver.data.receiver : null;
 
   return (
-    <ScrollView
+    <ScreenScrollView
       testID="new-charge-screen"
       style={{ backgroundColor: colors.canvas }}
       contentContainerStyle={styles.content}
-      keyboardShouldPersistTaps="handled"
-      automaticallyAdjustKeyboardInsets
     >
       {step.kind === 'capture' ? (
         <>
@@ -243,7 +242,7 @@ export const NewChargeScreen = () => {
           <AppButton testID="charge-home" label="Volver a Inicio" onPress={goHome} />
         </>
       ) : null}
-    </ScrollView>
+    </ScreenScrollView>
   );
 };
 
