@@ -7,13 +7,20 @@ import type { SessionManager } from './session-manager';
 type AppProvidersProps = {
   manager: SessionManager | null;
   apiUrl: string | null;
+  storageScope: string;
   queryClient: QueryClient;
   children: ReactNode;
 };
 
-export const AppProviders = ({ manager, apiUrl, queryClient, children }: AppProvidersProps) => (
+export const AppProviders = ({
+  manager,
+  apiUrl,
+  storageScope,
+  queryClient,
+  children,
+}: AppProvidersProps) => (
   <QueryClientProvider client={queryClient}>
-    <SessionProvider manager={manager} apiUrl={apiUrl}>
+    <SessionProvider manager={manager} apiUrl={apiUrl} storageScope={storageScope}>
       {children}
     </SessionProvider>
   </QueryClientProvider>

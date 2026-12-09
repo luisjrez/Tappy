@@ -35,7 +35,12 @@ export const renderApp = (
     defaultOptions: { queries: { retry: false, gcTime: Infinity } },
   });
   const Wrapper = ({ children }: { children: ReactNode }) => (
-    <AppProviders manager={manager} apiUrl={testApiUrl} queryClient={queryClient}>
+    <AppProviders
+      manager={manager}
+      apiUrl={testApiUrl}
+      storageScope="test"
+      queryClient={queryClient}
+    >
       {children}
     </AppProviders>
   );

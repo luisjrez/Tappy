@@ -1,3 +1,5 @@
+export const SALE_MAX_AMOUNT_CENTS = 100_000_000;
+
 export type AmountResult =
   | { ok: true; cents: number }
   | { ok: false; reason: 'invalid' | 'below_minimum' | 'above_maximum' };

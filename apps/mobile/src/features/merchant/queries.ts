@@ -28,6 +28,7 @@ export const useReceiver = (merchantId: string) => {
   const queryClient = useQueryClient();
   return useQuery({
     queryKey: ['merchants', merchantId, 'receiver'],
+    enabled: merchantId !== '',
     queryFn: async () => {
       if (apiUrl === null) {
         throw new ApiProblem({ ok: false, kind: 'session_ended' });

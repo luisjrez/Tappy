@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text } from 'react-native';
 
 import { AppButton } from '@/components/app-button';
+import { PendingSaleBanner, pendingSaleKey } from '@/features/charge/pending-sale-banner';
 import { MerchantPanel } from '@/features/merchant/merchant-panel';
 import { merchantsKey } from '@/features/merchant/queries';
 import { RestoringScreen } from '@/features/session/session-status-screen';
@@ -35,7 +36,10 @@ export const HomeScreen = () => {
   };
   const reload = async () => {
     setRefreshing(true);
-    await queryClient.invalidateQueries({ queryKey: merchantsKey });
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: merchantsKey }),
+      queryClient.invalidateQueries({ queryKey: pendingSaleKey }),
+    ]);
     setRefreshing(false);
   };
   const handleRefresh = () => {
@@ -70,6 +74,7 @@ export const HomeScreen = () => {
       >
         Entraste como operador: {state.identity.email}
       </Text>
+      <PendingSaleBanner />
       <MerchantPanel />
       <AppButton
         testID="home-sign-out"
