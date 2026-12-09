@@ -38,7 +38,7 @@ const attempt = (status: string, nextAction: string) => ({
   late_payment_possible: false,
 });
 
-const sale = (status: string, attempts: unknown[]) => ({
+const sale = (status: string, attempts: unknown[], overrides: Record<string, unknown> = {}) => ({
   status: 200,
   body: {
     id: 'sale-1',
@@ -56,8 +56,35 @@ const sale = (status: string, attempts: unknown[]) => ({
     covered: status !== 'open',
     transfers: [],
     exceptions: [],
+    ...overrides,
   },
 });
+
+const shortPayment = {
+  confirmed_amount_cents: 29000,
+  covered: false,
+  transfers: [
+    {
+      provider_transaction_id: 'TX-SHORT-1',
+      amount_cents: 29000,
+      occurred_at: '2026-12-08T18:05:00Z',
+      dated_by: 'bank',
+      received_at: '2026-12-08T18:05:02Z',
+      beneficiary_name: 'Panadería Aurora SA de CV',
+      masked_account: '**************4821',
+    },
+  ],
+  exceptions: [
+    {
+      id: 'exc-1',
+      reason: 'amount_mismatch',
+      expected_amount_cents: 30010,
+      received_amount_cents: 29000,
+      created_at: '2026-12-08T18:05:02Z',
+      resolved_at: null,
+    },
+  ],
+};
 
 const receipt = (underReview: boolean) => ({
   status: 200,
@@ -161,10 +188,10 @@ describe('charge receipt', () => {
     expect(screen.queryByTestId('charge-share-receipt')).toBeNull();
   });
 
-  it('explains the server condition and shares nothing when no reception is confirmed', async () => {
-    routeFetch({
+  it('explains the server condition and keeps the incident visible when a discrepancy has no receipt', async () => {
+    const fetchSpy = routeFetch({
       'GET /auth/me': me,
-      'GET /sales/sale-1': sale('paid', [attempt('paid', 'none')]),
+      'GET /sales/sale-1': sale('review', [attempt('paid', 'none')], shortPayment),
       'GET /sales/sale-1/receipt': { status: 404, body: { detail: 'not found' } },
     });
     const share = jest
@@ -178,6 +205,52 @@ describe('charge receipt', () => {
       /no tiene una recepción confirmada/,
     );
     await settledShareButton();
+    expect(share).not.toHaveBeenCalled();
+    expect(screen.getByTestId('charge-review')).toBeOnTheScreen();
+    expect(screen.getByTestId('ledger-incident-0')).toHaveTextContent(
+      /El monto recibido no coincide con el cobro/,
+    );
+    expect(nonReadRequests(fetchSpy)).toHaveLength(0);
+  });
+
+  it('tells how long to wait when the receipt quota is exhausted', async () => {
+    routeFetch({
+      'GET /auth/me': me,
+      'GET /sales/sale-1': sale('paid', [attempt('paid', 'none')]),
+      'GET /sales/sale-1/receipt': {
+        status: 429,
+        body: { detail: 'quota', retry_after_seconds: 42 },
+      },
+    });
+    const share = jest
+      .spyOn(Share, 'share')
+      .mockResolvedValue({ action: Share.sharedAction, activityType: undefined });
+    await openCharge();
+
+    await fireEvent.press(await screen.findByTestId('charge-share-receipt'));
+
+    expect(await screen.findByTestId('charge-receipt-quota')).toHaveTextContent(/42 segundos/);
+    expect(share).not.toHaveBeenCalled();
+  });
+
+  it('names the server reference when the receipt cannot be prepared', async () => {
+    routeFetch({
+      'GET /auth/me': me,
+      'GET /sales/sale-1': sale('paid', [attempt('paid', 'none')]),
+      'GET /sales/sale-1/receipt': {
+        status: 500,
+        body: { detail: 'error', reference: 'REQ-7Q2M' },
+      },
+    });
+    const share = jest
+      .spyOn(Share, 'share')
+      .mockResolvedValue({ action: Share.sharedAction, activityType: undefined });
+    await openCharge();
+
+    await fireEvent.press(await screen.findByTestId('charge-share-receipt'));
+
+    expect(await screen.findByTestId('charge-receipt-failed')).toHaveTextContent(/REQ-7Q2M/);
+    expect(screen.getByTestId('charge-receipt-failed')).toHaveTextContent(/El cobro no cambió/);
     expect(share).not.toHaveBeenCalled();
   });
 
@@ -221,7 +294,7 @@ describe('charge receipt', () => {
   });
 
   it('says the receipt could not be read without a connection and shares nothing', async () => {
-    routeFetch({
+    const fetchSpy = routeFetch({
       'GET /auth/me': me,
       'GET /sales/sale-1': sale('paid', [attempt('paid', 'none')]),
       'GET /sales/sale-1/receipt': 'offline',
@@ -234,8 +307,9 @@ describe('charge receipt', () => {
     await fireEvent.press(await screen.findByTestId('charge-share-receipt'));
 
     expect(await screen.findByTestId('charge-receipt-unreachable')).toHaveTextContent(
-      /El cobro no cambió/,
+      /Revisa tu internet/,
     );
     expect(share).not.toHaveBeenCalled();
+    expect(nonReadRequests(fetchSpy)).toHaveLength(0);
   });
 });

@@ -1,0 +1,12 @@
+appId: ${APP_ID}
+name: M23 — open a charge and reach the receipt button
+---
+- runFlow: ../flows/open-charge.yaml
+- extendedWaitUntil:
+    visible:
+      id: ${STATE}
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: charge-share-receipt
+    centerElement: true

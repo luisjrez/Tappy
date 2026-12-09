@@ -1,34 +1,52 @@
 import { useState } from 'react';
 import { Share } from 'react-native';
 
-import { readReceipt } from '@/api/receipt';
+import { readReceipt, type ReceiptResult } from '@/api/receipt';
 import { AppButton } from '@/components/app-button';
 import { receiptMessage } from '@/domain/receipt-message';
 import { useSession } from '@/session/session-context';
 
 import { OutcomeMessage } from './charge-form';
 
-export type ShareState =
-  | { kind: 'idle' }
-  | { kind: 'loading' }
+const DEFAULT_QUOTA_WAIT_SECONDS = 30;
+
+type ReceiptProblem =
   | { kind: 'unavailable' }
   | { kind: 'unreachable' }
-  | { kind: 'share_failed' };
+  | { kind: 'quota'; seconds: number }
+  | { kind: 'failed'; reference: string | null };
 
-type MessageResult =
-  { kind: 'ready'; text: string } | { kind: 'unavailable' } | { kind: 'unreachable' };
+type ShareState =
+  { kind: 'idle' } | { kind: 'loading' } | ReceiptProblem | { kind: 'share_failed' };
+
+type MessageResult = { kind: 'ready'; text: string } | ReceiptProblem;
+
+const problemOf = (result: Exclude<ReceiptResult, { ok: true }>): ReceiptProblem => {
+  switch (result.kind) {
+    case 'not_found':
+      return { kind: 'unavailable' };
+    case 'network':
+      return { kind: 'unreachable' };
+    case 'quota':
+      return { kind: 'quota', seconds: result.retryAfterSeconds ?? DEFAULT_QUOTA_WAIT_SECONDS };
+    case 'server':
+      return { kind: 'failed', reference: result.reference };
+    default:
+      return { kind: 'failed', reference: null };
+  }
+};
 
 const useReceiptShare = (saleId: string) => {
   const { apiUrl, authorizedCall } = useSession();
   const [state, setState] = useState<ShareState>({ kind: 'idle' });
 
-  const readMessage = async (apiUrl: string): Promise<MessageResult> => {
+  const readMessage = async (baseUrl: string): Promise<MessageResult> => {
     try {
-      const result = await authorizedCall((token) => readReceipt(apiUrl, token, saleId));
+      const result = await authorizedCall((token) => readReceipt(baseUrl, token, saleId));
       if (result.ok) {
         return { kind: 'ready', text: receiptMessage(result.receipt) };
       }
-      return { kind: result.kind === 'not_found' ? 'unavailable' : 'unreachable' };
+      return problemOf(result);
     } catch {
       return { kind: 'unreachable' };
     }
@@ -52,11 +70,11 @@ const useReceiptShare = (saleId: string) => {
     }
   };
 
-  const start = () => {
+  const shareReceipt = () => {
     void share();
   };
 
-  return { state, start };
+  return { state, shareReceipt };
 };
 
 const ShareNotice = ({ state }: { state: ShareState }) => {
@@ -76,6 +94,28 @@ const ShareNotice = ({ state }: { state: ShareState }) => {
           testID="charge-receipt-unreachable"
           title="No pudimos obtener el comprobante"
           message="Revisa tu internet e intenta de nuevo. El cobro no cambió."
+          tone="error"
+        />
+      );
+    case 'quota':
+      return (
+        <OutcomeMessage
+          testID="charge-receipt-quota"
+          title="Espera un momento"
+          message={`Se hicieron muchas consultas. Intenta de nuevo en ${state.seconds} segundos. El cobro no cambió.`}
+          tone="warning"
+        />
+      );
+    case 'failed':
+      return (
+        <OutcomeMessage
+          testID="charge-receipt-failed"
+          title="El servidor no pudo preparar el comprobante"
+          message={
+            state.reference === null
+              ? 'Intenta de nuevo más tarde. El cobro no cambió.'
+              : `Intenta de nuevo más tarde. Si escribes a soporte, menciona ${state.reference}. El cobro no cambió.`
+          }
           tone="error"
         />
       );
@@ -113,6 +153,6 @@ export const ShareReceiptView = ({ state, onShare }: ShareReceiptViewProps) => {
 };
 
 export const ShareReceipt = ({ saleId }: { saleId: string }) => {
-  const { state, start } = useReceiptShare(saleId);
-  return <ShareReceiptView state={state} onShare={start} />;
+  const { state, shareReceipt } = useReceiptShare(saleId);
+  return <ShareReceiptView state={state} onShare={shareReceipt} />;
 };

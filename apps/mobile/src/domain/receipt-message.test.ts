@@ -1,5 +1,4 @@
-import type { Receipt } from '@/api/receipt';
-
+import type { Receipt } from './receipt';
 import { receiptMessage } from './receipt-message';
 
 const receipt = (overrides: Partial<Receipt> = {}): Receipt => ({
@@ -42,12 +41,19 @@ describe('receiptMessage', () => {
     expect(message).toContain('Fecha de recepción: 18 de noviembre de 2026, 5:06 a.m.');
   });
 
-  it('keeps the review and simulation warnings visible', () => {
-    const message = receiptMessage(receipt({ underReview: true, simulated: true }));
+  it('opens a sale under review with the review warning instead of a reception heading', () => {
+    const lines = receiptMessage(receipt({ underReview: true })).split('\n');
 
-    expect(message).toContain(
+    expect(lines.slice(0, 2)).toEqual([
+      'Cobro en revisión · Panadería Aurora Demo',
       'En revisión: este cobro tiene una incidencia abierta y aún no debe tratarse como recibido.',
+    ]);
+    expect(lines).not.toContain('Comprobante de recepción · Panadería Aurora Demo');
+  });
+
+  it('keeps the simulation warning visible', () => {
+    expect(receiptMessage(receipt({ simulated: true }))).toContain(
+      'Simulado: no corresponde a dinero real.',
     );
-    expect(message).toContain('Simulado: no corresponde a dinero real.');
   });
 });

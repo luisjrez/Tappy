@@ -1,36 +1,16 @@
-import { booleanField, isRecord, numberField, stringField } from '@/lib/guards';
+import { isDateBasis, type Receipt } from '@/domain/receipt';
+import {
+  booleanField,
+  isRecord,
+  nullableStringField,
+  numberField,
+  stringField,
+} from '@/lib/guards';
 
 import { type ApiFailure, requestJson } from './http';
 
-export type DateBasis = 'bank' | 'reception';
-
-export type Receipt = {
-  saleReference: string;
-  merchantName: string;
-  beneficiaryName: string;
-  maskedAccount: string;
-  amountCents: number;
-  concept: string | null;
-  datedAt: string;
-  datedBy: DateBasis;
-  simulated: boolean;
-  underReview: boolean;
-};
-
 export type ReceiptResult =
   { ok: true; receipt: Receipt } | ApiFailure | { ok: false; kind: 'malformed' };
-
-const dateBases = new Map<string, DateBasis>([
-  ['bank', 'bank'],
-  ['reception', 'reception'],
-]);
-
-const optionalText = (value: unknown, key: string): string | null | undefined => {
-  if (!isRecord(value) || value[key] === null) {
-    return null;
-  }
-  return stringField(value, key);
-};
 
 const parseReceipt = (value: unknown): Receipt | null => {
   const saleReference = stringField(value, 'sale_reference');
@@ -38,10 +18,10 @@ const parseReceipt = (value: unknown): Receipt | null => {
   const beneficiaryName = stringField(value, 'beneficiary_name');
   const maskedAccount = stringField(value, 'masked_account');
   const amountCents = numberField(value, 'amount_cents');
-  const concept = optionalText(value, 'concept');
-  const paidAt = optionalText(value, 'paid_at');
+  const concept = nullableStringField(value, 'concept');
+  const paidAt = nullableStringField(value, 'paid_at');
   const receivedAt = stringField(value, 'received_at');
-  const datedBy = dateBases.get(stringField(value, 'dated_by') ?? '');
+  const datedBy = isRecord(value) && isDateBasis(value.dated_by) ? value.dated_by : undefined;
   const simulated = booleanField(value, 'simulated');
   const underReview = booleanField(value, 'under_review');
   if (
@@ -60,6 +40,7 @@ const parseReceipt = (value: unknown): Receipt | null => {
   ) {
     return null;
   }
+  const bankDated = datedBy === 'bank' && paidAt !== null;
   return {
     saleReference,
     merchantName,
@@ -67,8 +48,8 @@ const parseReceipt = (value: unknown): Receipt | null => {
     maskedAccount,
     amountCents,
     concept,
-    datedAt: datedBy === 'bank' && paidAt !== null ? paidAt : receivedAt,
-    datedBy,
+    datedAt: bankDated ? paidAt : receivedAt,
+    datedBy: bankDated ? 'bank' : 'reception',
     simulated,
     underReview,
   };

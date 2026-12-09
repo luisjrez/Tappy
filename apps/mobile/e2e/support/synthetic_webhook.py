@@ -35,6 +35,7 @@ def main() -> None:
     parser.add_argument("transaction")
     parser.add_argument("--attempt", choices=tuple(ORDERS), default="latest")
     parser.add_argument("--message-id")
+    parser.add_argument("--amount-cents", type=int)
     arguments = parser.parse_args()
     api = os.environ.get("E2E_API_URL", "http://127.0.0.1:8010")
     database = os.environ["TAPPY_DATABASE_URL"]
@@ -54,7 +55,7 @@ def main() -> None:
     now = int(time.time())
     event = {
         "type": "codi.qr.payment_received",
-        "amount": row.amount_cents / 100,
+        "amount": (arguments.amount_cents or row.amount_cents) / 100,
         "apiKeyId": "SYNTHETIC-LOCAL",
         "bankAccountId": row.provider_account_id,
         "codiQrId": row.provider_request_id,

@@ -5,3 +5,9 @@ PASS sharing creates no attempt: 1
 == TC01 sale under review keeps its warning
 PASS sharing leaves the sale in review: review
 PASS sharing still creates no attempt: 1
+== TC03 no connection while reading the receipt
+PASS a failed read leaves the sale in review: review
+== TC02 discrepancy without an eligible receipt
+PASS a short payment opens an incident: 1
+PASS the explanation leaves the sale in review: review
+PASS the incident is still open: 1

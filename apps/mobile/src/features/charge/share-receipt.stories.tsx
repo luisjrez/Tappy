@@ -41,3 +41,13 @@ export const HojaNoDisponible: Story = {
   args: { state: { kind: 'share_failed' } },
   parameters: { state: 'share-failed', testID: 'charge-receipt-share-failed' },
 };
+
+export const EsperaPorCuota: Story = {
+  args: { state: { kind: 'quota', seconds: 42 } },
+  parameters: { state: 'quota', testID: 'charge-receipt-quota' },
+};
+
+export const FallaDelServidor: Story = {
+  args: { state: { kind: 'failed', reference: 'REQ-7Q2M' } },
+  parameters: { state: 'server-error', testID: 'charge-receipt-failed' },
+};

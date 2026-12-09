@@ -67,6 +67,17 @@ describe('readReceipt', () => {
     expect(result.ok && result.receipt.datedBy).toBe('reception');
   });
 
+  it('labels the date as a reception date when the bank date is announced but missing', async () => {
+    jest
+      .spyOn(global, 'fetch')
+      .mockResolvedValueOnce(answer(200, { ...published(), paid_at: null, dated_by: 'bank' }));
+
+    const result = await readReceipt('https://api.example.test', 'token', 'sale-1');
+
+    expect(result.ok && result.receipt.datedAt).toBe('2026-11-30T18:00:00Z');
+    expect(result.ok && result.receipt.datedBy).toBe('reception');
+  });
+
   it('reports a sale without confirmed reception as not found', async () => {
     jest.spyOn(global, 'fetch').mockResolvedValueOnce(answer(404, { detail: 'not found' }));
 
