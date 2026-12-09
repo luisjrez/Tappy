@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text } from 'react-native';
 
 import { AppButton } from '@/components/app-button';
+import { ActiveChargeBanner, chargeRecoveryKey } from '@/features/charge/active-charge-banner';
 import { PendingSaleBanner, pendingSaleKey } from '@/features/charge/pending-sale-banner';
 import { MerchantPanel } from '@/features/merchant/merchant-panel';
 import { merchantsKey } from '@/features/merchant/queries';
@@ -39,6 +40,7 @@ export const HomeScreen = () => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: merchantsKey }),
       queryClient.invalidateQueries({ queryKey: pendingSaleKey }),
+      queryClient.invalidateQueries({ queryKey: chargeRecoveryKey }),
     ]);
     setRefreshing(false);
   };
@@ -75,6 +77,7 @@ export const HomeScreen = () => {
         Entraste como operador: {state.identity.email}
       </Text>
       <PendingSaleBanner />
+      <ActiveChargeBanner />
       <MerchantPanel />
       <AppButton
         testID="home-sign-out"

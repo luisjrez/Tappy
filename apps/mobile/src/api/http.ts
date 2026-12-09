@@ -25,6 +25,10 @@ export type ApiFailure =
 
 export type ApiResult = { ok: true; status: number; data: unknown } | ApiFailure;
 
+const REQUEST_TIMEOUT_MS = 15_000;
+
+type RequestOptions = { timeoutMs?: number };
+
 const requestId = (): string => randomUUID().replaceAll('-', '');
 
 const readBody = async (response: Response): Promise<unknown> => {
@@ -78,7 +82,11 @@ const toFailure = (status: number, body: unknown): ApiFailure => {
   }
 };
 
-export const requestJson = async (baseUrl: string, request: ApiRequest): Promise<ApiResult> => {
+export const requestJson = async (
+  baseUrl: string,
+  request: ApiRequest,
+  options: RequestOptions = {},
+): Promise<ApiResult> => {
   const headers = new Headers({ Accept: 'application/json', 'X-Request-ID': requestId() });
   if (request.body !== undefined) {
     headers.set('Content-Type', 'application/json');
@@ -89,15 +97,20 @@ export const requestJson = async (baseUrl: string, request: ApiRequest): Promise
   if (request.idempotencyKey !== undefined) {
     headers.set('Idempotency-Key', request.idempotencyKey);
   }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? REQUEST_TIMEOUT_MS);
   let response: Response;
   try {
     response = await fetch(`${baseUrl}${request.path}`, {
       method: request.method,
       headers,
       body: request.body === undefined ? undefined : JSON.stringify(request.body),
+      signal: controller.signal,
     });
   } catch {
     return { ok: false, kind: 'network' };
+  } finally {
+    clearTimeout(timer);
   }
   const body = await readBody(response);
   return response.ok
