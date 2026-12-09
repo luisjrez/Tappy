@@ -1,6 +1,7 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { describeBuild, installedBuild } from '@/config/build-info';
 import { SupportTopics } from '@/features/support/support-screen';
 import { fonts, radius, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
@@ -76,6 +77,13 @@ export const HelpScreen = () => {
         forma.
       </Text>
       <SupportTopics />
+      <Text
+        testID="help-build"
+        maxFontSizeMultiplier={textScale.body}
+        style={[styles.build, { color: colors.textSecondary }]}
+      >
+        {describeBuild(installedBuild())}
+      </Text>
     </ScrollView>
   );
 };
@@ -84,6 +92,7 @@ const styles = StyleSheet.create({
   content: { padding: space[24], gap: space[20] },
   title: { fontFamily: fonts.bold, fontSize: 28 },
   body: { fontFamily: fonts.regular, fontSize: 17 },
+  build: { fontFamily: fonts.regular, fontSize: 13 },
   step: { flexDirection: 'row', gap: space[16] },
   number: {
     minWidth: 36,

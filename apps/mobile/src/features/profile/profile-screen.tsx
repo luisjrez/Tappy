@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { ScreenScrollView } from '@/components/screen-scroll-view';
 import { ListGroup, ListRow } from '@/components/list-group';
+import { describeBuild, installedBuild } from '@/config/build-info';
 import { initialsOf } from '@/domain/initials';
 import { lastDigits } from '@/domain/receiver-status';
 import { useReceiver } from '@/features/merchant/queries';
@@ -122,6 +123,12 @@ export const ProfileScreen = () => {
           icon={{ ios: 'doc.text', android: 'description' }}
           label="Términos y privacidad"
           detail="Los términos y el aviso de privacidad aún no están publicados."
+        />
+        <ListRow
+          testID="profile-build"
+          icon={{ ios: 'info.circle', android: 'info' }}
+          label="Versión de la app"
+          detail={describeBuild(installedBuild())}
         />
       </ListGroup>
       <ListGroup title="Sesión">
