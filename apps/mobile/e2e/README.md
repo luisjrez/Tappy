@@ -7,6 +7,7 @@ Maestro flows locate every element by `testID`.
 | `smoke.yaml`                      | Welcome and local help (CI smoke)          |
 | `a11y-tour.yaml`, `keyboard.yaml` | M18 accessibility tour and keyboard flow   |
 | `journey.sh` + `journey/*.yaml`   | M19 integrated journey against a local API |
+| `receipt.sh` + `receipt/*.yaml`   | M23 share a verified reception receipt     |
 
 ## M19 integrated journey
 
@@ -28,3 +29,9 @@ Maestro flows locate every element by `testID`.
 | `E2E_OUTPUT`                                  | Output folder (default `e2e/output/journey-<device>`) |
 
 The script pauses the API process (`SIGSTOP`) to simulate a lost connection, moves the attempt's expiry into the past to avoid waiting six minutes, and reconciles it with `python -m tappy.sales reconcile`. It checks the database counts between flows and fails on the first mismatch.
+
+## M23 receipt sharing
+
+`receipt.sh <device>` uses the same setup as the journey (fake pey, API on `:8010`, Metro with Storybook, `TAPPY_*` and the operator `E2E_*` variables). It creates a charge, checks that a pending charge offers no receipt, pays it with a synthetic webhook, opens the system share sheet, and closes it. Then a second synthetic transfer moves the sale to review and the step repeats. Between steps it checks in the database that sharing never changed the sale or created an attempt.
+
+On iOS the first share ends with «Copy» and the second one is dismissed. On Android the flow returns with Back from whichever share target opens. A device that also has the preview build installed asks which app opens `tappy://` links; uninstall the preview build first.

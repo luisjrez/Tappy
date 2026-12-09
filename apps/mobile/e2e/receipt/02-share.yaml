@@ -1,0 +1,61 @@
+appId: ${APP_ID}
+name: M23 — share the server receipt and dismiss the sheet
+---
+- runFlow: ../flows/open-charge.yaml
+- extendedWaitUntil:
+    visible:
+      id: ${STATE}
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: charge-share-receipt
+    centerElement: true
+- takeScreenshot: ${STEP}-detail
+- tapOn:
+    id: charge-share-receipt
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          notVisible:
+            id: charge-done
+          timeout: 15000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - extendedWaitUntil:
+          visible:
+            text: '(?i).*(conversation|share|compartir).*'
+          timeout: 15000
+- takeScreenshot: ${STEP}-sheet
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+      true: ${COPY == 'yes'}
+    commands:
+      - tapOn: Copy
+- runFlow:
+    when:
+      platform: iOS
+      true: ${COPY != 'yes'}
+    commands:
+      - tapOn:
+          point: 50%,20%
+- extendedWaitUntil:
+    visible:
+      id: charge-share-receipt
+    timeout: 15000
+- assertNotVisible:
+    id: charge-receipt-share-failed
+- scrollUntilVisible:
+    element:
+      id: ${STATE}
+    direction: UP
+- takeScreenshot: ${STEP}-dismissed

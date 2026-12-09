@@ -1,0 +1,11 @@
+appId: ${APP_ID}
+name: M23 — a charge waiting for payment offers no receipt
+---
+- runFlow: ../flows/open-charge.yaml
+- extendedWaitUntil:
+    visible:
+      id: charge-qr
+    timeout: 30000
+- assertNotVisible:
+    id: charge-share-receipt
+- takeScreenshot: 01-pending
