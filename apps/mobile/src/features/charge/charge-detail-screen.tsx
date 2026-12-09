@@ -1,5 +1,6 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
-import { ActivityIndicator, ScrollView, StyleSheet, Text } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text } from 'react-native';
 
 import { problemKind } from '@/api/problem';
 import type { SaleSummary } from '@/api/sales';
@@ -44,11 +45,11 @@ const ChargeBody = ({ sale }: { sale: SaleSummary }) => {
     case 'refreshing':
       return <Preparing />;
     case 'verifying':
-      return <Verifying />;
+      return <Verifying expired={sale.latestAttempt?.status === 'expired'} />;
     case 'received':
       return <Received sale={sale} />;
     case 'under_review':
-      return <UnderReview />;
+      return <UnderReview sale={sale} />;
     case 'retry_available':
       return <NotCurrent />;
     case 'unknown':
@@ -65,6 +66,7 @@ export const ChargeDetailScreen = () => {
   const id = typeof saleId === 'string' ? saleId : '';
   const { state } = useSession();
   const sale = useSale(id);
+  const [refreshing, setRefreshing] = useState(false);
   const { request: qrRequest, requestQr: handleRequestQr } = useQrAttempt(id, sale.data);
 
   if (state.status === 'restoring') {
@@ -74,19 +76,37 @@ export const ChargeDetailScreen = () => {
     return <Redirect href="/" />;
   }
 
+  const reload = async () => {
+    setRefreshing(true);
+    await sale.refetch();
+    setRefreshing(false);
+  };
+  const handleRefresh = () => {
+    void reload();
+  };
   const goHome = () => router.replace('/home');
   const retry = () => {
     void sale.refetch();
   };
   const quotaSeconds = quotaWaitSeconds(sale.error);
   const unchecked = sale.data !== undefined && problemKind(sale.error) === 'network';
-  const canRequestQr = sale.data !== undefined && chargeStateOf(sale.data) === 'no_attempt';
+  const chargeState = sale.data === undefined ? null : chargeStateOf(sale.data);
+  const canRequestQr = chargeState === 'no_attempt';
+  const canRetry = chargeState === 'retry_available';
 
   return (
     <ScrollView
       testID="charge-detail-screen"
       style={{ backgroundColor: colors.canvas }}
       contentContainerStyle={styles.content}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={handleRefresh}
+          tintColor={colors.brand}
+          colors={[colors.brand]}
+        />
+      }
     >
       {sale.isPending ? <ActivityIndicator testID="charge-loading" color={colors.brand} /> : null}
       {sale.isError && sale.data === undefined ? (
@@ -139,6 +159,14 @@ export const ChargeDetailScreen = () => {
         <AppButton
           testID="charge-show-qr"
           label={qrRequest.kind === 'requesting' ? 'Generando QR…' : 'Mostrar QR'}
+          onPress={handleRequestQr}
+          disabled={qrRequest.kind === 'requesting'}
+        />
+      ) : null}
+      {canRetry && qrRequest.kind !== 'uncertain' ? (
+        <AppButton
+          testID="charge-new-qr"
+          label={qrRequest.kind === 'requesting' ? 'Generando QR…' : 'Generar QR nuevo'}
           onPress={handleRequestQr}
           disabled={qrRequest.kind === 'requesting'}
         />

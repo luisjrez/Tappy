@@ -37,6 +37,7 @@ describe('createSale', () => {
         beneficiaryName: 'Tienda Demo A SA de CV',
         maskedAccount: '**************6782',
         covered: false,
+        confirmedAmountCents: 0,
         latestAttempt: null,
       },
     });

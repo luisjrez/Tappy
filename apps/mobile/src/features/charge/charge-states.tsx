@@ -3,7 +3,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import type { SaleSummary } from '@/api/sales';
 import { AmountText } from '@/components/amount-text';
 import { PaymentQr } from '@/components/payment-qr';
-import { spokenMXN } from '@/domain/money';
+import { formatMXN, spokenMXN } from '@/domain/money';
 import { lastDigits } from '@/domain/receiver-status';
 import { fonts, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
@@ -60,6 +60,17 @@ export const WaitingPayment = ({ sale, payload }: { sale: SaleSummary; payload: 
       <Line>{`Cuenta ···· ${lastDigits(sale.maskedAccount)}`}</Line>
       <Line testID="charge-qr-reference">{sale.reference}</Line>
       <Line>Entrega el pedido solo cuando veas «Pago recibido».</Line>
+      {attempt?.latePaymentPossible ? (
+        <Line testID="charge-late-payment">
+          El QR anterior todavía podría recibir un pago tardío. Si llega, lo verás en revisión y no
+          se perderá.
+        </Line>
+      ) : null}
+      <Line testID="charge-leave-note">
+        {expiresAt
+          ? `Salir de esta pantalla no cancela el cobro: el QR sigue vigente hasta las ${timeFormatter.format(expiresAt)}`
+          : 'Salir de esta pantalla no cancela el cobro.'}
+      </Line>
     </View>
   );
 };
@@ -74,11 +85,15 @@ export const Preparing = () => {
   );
 };
 
-export const Verifying = () => (
+export const Verifying = ({ expired }: { expired: boolean }) => (
   <OutcomeMessage
     testID="charge-verifying"
     title="Comprobando con el banco"
-    message="Todavía no hay confirmación. No cobres de nuevo ni entregues el pedido hasta ver «Pago recibido»."
+    message={
+      expired
+        ? 'El QR venció. Estamos comprobando si alguien alcanzó a pagarlo antes de permitir otro. No cobres por otro medio todavía.'
+        : 'Todavía no hay confirmación. No cobres de nuevo ni entregues el pedido hasta ver «Pago recibido».'
+    }
     tone="warning"
   />
 );
@@ -100,20 +115,27 @@ export const Received = ({ sale }: { sale: SaleSummary }) => {
   );
 };
 
-export const UnderReview = () => (
-  <OutcomeMessage
-    testID="charge-review"
-    title="En revisión"
-    message="Llegó un pago que necesita revisión. No lo trates como recibido hasta que el equipo lo confirme."
-    tone="warning"
-  />
+export const UnderReview = ({ sale }: { sale: SaleSummary }) => (
+  <View style={styles.section}>
+    <OutcomeMessage
+      testID="charge-review"
+      title="En revisión"
+      message="Llegó un pago que necesita revisión. No lo trates como recibido hasta que el equipo lo confirme."
+      tone="warning"
+    />
+    {sale.confirmedAmountCents > 0 ? (
+      <Line testID="charge-review-received">
+        {`Recibido en la cuenta hasta ahora: ${formatMXN(sale.confirmedAmountCents)}`}
+      </Line>
+    ) : null}
+  </View>
 );
 
 export const NotCurrent = () => (
   <OutcomeMessage
     testID="charge-not-current"
     title="Este QR ya no está vigente"
-    message="Estamos comprobando si alguien alcanzó a pagarlo antes de permitir otro."
+    message="Nadie lo pagó. Puedes generar un QR nuevo para el mismo cobro: el monto y la referencia no cambian."
     tone="warning"
   />
 );

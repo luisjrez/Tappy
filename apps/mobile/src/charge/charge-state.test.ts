@@ -11,6 +11,7 @@ const base: SaleSummary = {
   beneficiaryName: 'Panadería Aurora SA de CV',
   maskedAccount: '**************4821',
   covered: false,
+  confirmedAmountCents: 0,
   latestAttempt: null,
 };
 
