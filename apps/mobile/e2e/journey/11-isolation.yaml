@@ -11,7 +11,7 @@ name: M19 journey — another operator cannot reach the charge and has no admin 
     id: charge-reference
 - assertNotVisible:
     id: ledger-transfer-0
-- takeScreenshot: 10-foreign-link
+- takeScreenshot: 11-foreign-link
 - stopApp
 - launchApp
 - extendedWaitUntil:
@@ -26,7 +26,7 @@ name: M19 journey — another operator cannot reach the charge and has no admin 
     timeout: 30000
 - assertNotVisible:
     id: history-row-${SALE_ID}
-- takeScreenshot: 10-history
+- takeScreenshot: 11-history
 - tapOn:
     id: tab-home
 - tapOn:
@@ -35,5 +35,8 @@ name: M19 journey — another operator cannot reach the charge and has no admin 
     visible:
       id: profile-screen
     timeout: 15000
-- assertNotVisible: '(Editar|Cambiar|Agregar|Desactivar|Pausar|Activar) (cuenta|CLABE|operador|comercio)'
-- takeScreenshot: 10-profile
+- assertVisible:
+    id: profile-receiver
+- assertNotVisible:
+    id: '.*(admin|edit|create|deactivate|member|operator).*'
+- takeScreenshot: 11-profile

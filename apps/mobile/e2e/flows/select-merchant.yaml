@@ -1,0 +1,18 @@
+appId: ${APP_ID}
+name: Choose the merchant when the operator has more than one
+---
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: 60000
+- runFlow:
+    when:
+      visible:
+        id: merchant-option-${MERCHANT_ID}
+    commands:
+      - tapOn:
+          id: merchant-option-${MERCHANT_ID}
+- extendedWaitUntil:
+    visible:
+      id: merchant-name
+    timeout: 30000

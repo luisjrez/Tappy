@@ -62,7 +62,10 @@ def fake() -> SequentialPey:
 
 def journey_settings(database_url: str) -> Settings:
     return Settings.model_validate(
-        {**settings_for(database_url).model_dump(), "qr_expiration_seconds": 360}
+        {
+            **settings_for(database_url).model_dump(),
+            "qr_expiration_seconds": int(WINDOW.total_seconds()),
+        }
     )
 
 
@@ -120,10 +123,13 @@ def expire(database_url: str, fake: SequentialPey, clock: MovableClock) -> None:
         database.dispose()
 
 
+def local_day(clock: MovableClock) -> str:
+    return clock.now().astimezone(build_settings().zone).date().isoformat()
+
+
 def views(
     client: TestClient, operator: dict[str, str], merchant: str, sale_id: str, clock: MovableClock
 ) -> dict[str, Any]:
-    day = clock.now().astimezone(build_settings().zone).date()
     history = client.get("/sales", headers=operator).json()["items"]
     return {
         "detail": client.get(f"/sales/{sale_id}", headers=operator).json(),
@@ -132,7 +138,7 @@ def views(
         "summary": client.get(
             f"/merchants/{merchant}/summary/daily",
             headers=operator,
-            params={"date": day.isoformat()},
+            params={"date": local_day(clock)},
         ).json(),
     }
 
@@ -204,6 +210,8 @@ def test_interruptions_expiry_and_late_events_never_duplicate_or_invent_a_paymen
     late = pay(client, attempt, "TX-LATE-1", clock, "msg_late_1")
     late_again = pay(client, attempt, "TX-LATE-1", clock, "msg_late_1_again")
     covered = views(client, operator, merchant, sale["id"], clock)
+    paid_on_new_qr = pay(client, retry, "TX-NEW-QR-1", clock, "msg_new_qr_1")
+    both = views(client, operator, merchant, sale["id"], clock)
 
     assert (retried_sale.status_code, retried_sale.json()["id"]) == (HTTPStatus.OK, sale["id"])
     assert (retried_attempt.status_code, retried_attempt.json()["id"]) == (
@@ -224,6 +232,11 @@ def test_interruptions_expiry_and_late_events_never_duplicate_or_invent_a_paymen
         "TX-LATE-1"
     ]
     assert covered["summary"]["received_amount_cents"] == AMOUNT
+    assert paid_on_new_qr.status_code == HTTPStatus.NO_CONTENT
+    assert (both["detail"]["status"], both["history"]["status"]) == ("review", "review")
+    assert both["receipt"]["under_review"] is True
+    assert [item["reason"] for item in both["detail"]["exceptions"]] == ["double_reception"]
+    assert both["summary"]["review_sale_count"] == 1
     assert scalar(migrated_database_url, "SELECT count(*) FROM sales") == 1
     assert (
         scalar(migrated_database_url, "SELECT count(*) FROM payment_attempts")
@@ -241,7 +254,7 @@ def test_merchants_stay_isolated_and_operators_have_no_admin_actions_or_secrets(
     sale = post_sale(client, operator_a, merchant_a, str(uuid.uuid4())).json()
     attempt = request_qr(client, operator_a, sale["id"], str(uuid.uuid4())).json()
     pay(client, attempt, "TX-ISOLATED-1", clock, "msg_isolated_1")
-    day = clock.now().date().isoformat()
+    day = local_day(clock)
 
     foreign = {
         "detail": client.get(f"/sales/{sale['id']}", headers=operator_b),

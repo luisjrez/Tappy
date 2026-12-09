@@ -27,4 +27,5 @@ class FakePey(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
 
-HTTPServer(("127.0.0.1", 8099), FakePey).serve_forever()
+if __name__ == "__main__":
+    HTTPServer(("127.0.0.1", 8099), FakePey).serve_forever()

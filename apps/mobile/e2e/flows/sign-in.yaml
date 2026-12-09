@@ -19,18 +19,4 @@ name: Sign in from the welcome screen and open the merchant
 - pressKey: Enter
 - inputText: ${PASSWORD}
 - pressKey: Enter
-- extendedWaitUntil:
-    visible:
-      id: home-screen
-    timeout: 30000
-- runFlow:
-    when:
-      visible:
-        id: merchant-option-${MERCHANT_ID}
-    commands:
-      - tapOn:
-          id: merchant-option-${MERCHANT_ID}
-- extendedWaitUntil:
-    visible:
-      id: merchant-name
-    timeout: 30000
+- runFlow: select-merchant.yaml

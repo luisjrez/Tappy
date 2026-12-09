@@ -15,16 +15,13 @@ paid_concept="Recorrido M19 cobro $run_id"
 recovery_concept="Recorrido M19 recuperacion $run_id"
 
 sql() {
-  docker exec -i "$container" psql -U tappy -d tappy -tA -v concept="$1" <<<"$2"
+  docker exec -i "$container" psql -U tappy -d tappy -tA -v value="$1" <<<"$2"
 }
 merchant_id() {
-  sql "$1" "select id from merchants where name = :'concept'"
+  sql "$1" "select id from merchants where name = :'value'"
 }
 sale_id() {
-  sql "$1" "select id from sales where concept = :'concept'"
-}
-count() {
-  sql "$1" "$2"
+  sql "$1" "select id from sales where concept = :'value'"
 }
 expect() {
   if [[ "$2" != "$3" ]]; then
@@ -58,9 +55,9 @@ merchant=$(merchant_id "$E2E_MERCHANT")
 other_merchant=$(merchant_id "$E2E_OTHER_MERCHANT")
 operator=(-e EMAIL="$E2E_OPERATOR_EMAIL" -e PASSWORD="$E2E_OPERATOR_PASSWORD" -e MERCHANT_ID="$merchant")
 other=(-e EMAIL="$E2E_OTHER_EMAIL" -e PASSWORD="$E2E_OTHER_PASSWORD" -e MERCHANT_ID="$other_merchant")
-transfers="select count(*) from transactions t join sales s on s.id = t.sale_id where s.concept = :'concept'"
-attempts="select count(*) from payment_attempts a join sales s on s.id = a.sale_id where s.concept = :'concept'"
-sales="select count(*) from sales where concept = :'concept'"
+transfers="select count(*) from transactions t join sales s on s.id = t.sale_id where s.concept = :'value'"
+attempts="select count(*) from payment_attempts a join sales s on s.id = a.sale_id where s.concept = :'value'"
+sales="select count(*) from sales where concept = :'value'"
 
 echo "== UC01"
 flow 01-create "${operator[@]}" -e AMOUNT_DIGITS=12345 -e CONCEPT="$paid_concept"
@@ -68,10 +65,10 @@ paid_sale=$(sale_id "$paid_concept")
 webhook "$paid_concept" "TX-M19-$run_id-1" --message-id "msg_m19_${run_id}_1"
 webhook "$paid_concept" "TX-M19-$run_id-1" --message-id "msg_m19_${run_id}_1"
 webhook "$paid_concept" "TX-M19-$run_id-1"
-expect "repeated transfer recorded once" "$(count "$paid_concept" "$transfers")" 1
+expect "repeated transfer recorded once" "$(sql "$paid_concept" "$transfers")" 1
 flow 02-paid -e MERCHANT_ID="$merchant" -e SALE_ID="$paid_sale"
 webhook "$paid_concept" "TX-M19-$run_id-2"
-expect "distinct second transfer kept" "$(count "$paid_concept" "$transfers")" 2
+expect "distinct second transfer kept" "$(sql "$paid_concept" "$transfers")" 2
 flow 03-review -e MERCHANT_ID="$merchant" -e SALE_ID="$paid_sale"
 
 echo "== UC02"
@@ -83,20 +80,23 @@ flow 05-offline-confirm
 kill -CONT "$pid"
 flow 06-retry-restart -e MERCHANT_ID="$merchant"
 recovery_sale=$(sale_id "$recovery_concept")
-expect "one sale after timeout, retry and restart" "$(count "$recovery_concept" "$sales")" 1
-expect "one attempt after restart" "$(count "$recovery_concept" "$attempts")" 1
-sql "$recovery_concept" "update payment_attempts set expires_at = now() - interval '1 second' where sale_id = (select id from sales where concept = :'concept')" >/dev/null
+expect "one sale after timeout, retry and restart" "$(sql "$recovery_concept" "$sales")" 1
+expect "one attempt after restart" "$(sql "$recovery_concept" "$attempts")" 1
+sql "$recovery_concept" "update payment_attempts set expires_at = now() - interval '1 second' where sale_id = (select id from sales where concept = :'value')" >/dev/null
 flow 07-expired -e SALE_ID="$recovery_sale"
-expect "no payment invented while checking" "$(count "$recovery_concept" "$transfers")" 0
-reconcile "$(sql "$recovery_concept" "select a.id from payment_attempts a join sales s on s.id = a.sale_id where s.concept = :'concept'")"
+expect "no payment invented while checking" "$(sql "$recovery_concept" "$transfers")" 0
+reconcile "$(sql "$recovery_concept" "select a.id from payment_attempts a join sales s on s.id = a.sale_id where s.concept = :'value'")"
 flow 08-new-qr -e SALE_ID="$recovery_sale"
-expect "new QR after expiry" "$(count "$recovery_concept" "$attempts")" 2
-expect "no payment invented on expiry" "$(count "$recovery_concept" "$transfers")" 0
+expect "new QR after expiry" "$(sql "$recovery_concept" "$attempts")" 2
+expect "no payment invented on expiry" "$(sql "$recovery_concept" "$transfers")" 0
 webhook "$recovery_concept" "TX-M19-$run_id-LATE" --attempt oldest
 webhook "$recovery_concept" "TX-M19-$run_id-LATE" --attempt oldest
-expect "late payment recorded once" "$(count "$recovery_concept" "$transfers")" 1
+expect "late payment recorded once" "$(sql "$recovery_concept" "$transfers")" 1
 flow 09-late -e MERCHANT_ID="$merchant" -e SALE_ID="$recovery_sale"
+webhook "$recovery_concept" "TX-M19-$run_id-NEW-QR"
+expect "payment on the new QR kept beside the late one" "$(sql "$recovery_concept" "$transfers")" 2
+flow 10-late-review -e SALE_ID="$recovery_sale"
 
 echo "== UC03"
-flow 10-isolation "${other[@]}" -e SALE_ID="$paid_sale"
+flow 11-isolation "${other[@]}" -e SALE_ID="$paid_sale"
 echo "journey passed: $output"

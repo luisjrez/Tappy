@@ -3,21 +3,7 @@ name: Read the charge in history and the daily summary
 ---
 - stopApp
 - launchApp
-- extendedWaitUntil:
-    visible:
-      id: home-screen
-    timeout: 60000
-- runFlow:
-    when:
-      visible:
-        id: merchant-option-${MERCHANT_ID}
-    commands:
-      - tapOn:
-          id: merchant-option-${MERCHANT_ID}
-- extendedWaitUntil:
-    visible:
-      id: merchant-name
-    timeout: 30000
+- runFlow: select-merchant.yaml
 - tapOn:
     id: tab-history
 - extendedWaitUntil:

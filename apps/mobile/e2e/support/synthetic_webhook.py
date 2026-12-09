@@ -81,4 +81,5 @@ def main() -> None:
     print(f"webhook {response.status_code} {arguments.transaction} {message_id}")
 
 
-main()
+if __name__ == "__main__":
+    main()

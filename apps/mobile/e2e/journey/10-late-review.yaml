@@ -1,0 +1,17 @@
+appId: ${APP_ID}
+name: M19 journey — a payment on the new QR after the late one is not hidden
+---
+- runFlow: ../flows/open-charge.yaml
+- extendedWaitUntil:
+    visible:
+      id: charge-review
+    timeout: 30000
+- assertNotVisible:
+    id: charge-received
+- scrollUntilVisible:
+    element:
+      id: ledger-incident-0
+    centerElement: true
+- assertVisible:
+    id: ledger-transfer-1
+- takeScreenshot: 10-late-review

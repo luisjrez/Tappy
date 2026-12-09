@@ -4,7 +4,7 @@ name: M19 journey — a late payment on the old QR is recorded once
 - runFlow: ../flows/open-charge.yaml
 - extendedWaitUntil:
     visible:
-      id: '(charge-received|charge-review)'
+      id: charge-received
     timeout: 30000
 - takeScreenshot: 09-detail
 - scrollUntilVisible:
