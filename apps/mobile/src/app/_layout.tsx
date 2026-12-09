@@ -6,19 +6,24 @@ import {
   useFonts,
 } from '@expo-google-fonts/inter';
 import { Stack } from 'expo-router';
+import { QueryClient } from '@tanstack/react-query';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { appEnvironment } from '@/config/runtime';
 import { secureSessionStorage } from '@/session/secure-session-storage';
-import { SessionProvider } from '@/session/session-context';
+import { AppProviders } from '@/session/app-providers';
 import { createSessionManager } from '@/session/session-manager';
 import { useColors } from '@/theme/use-colors';
 
 SplashScreen.preventAutoHideAsync();
 
 const environment = appEnvironment();
+
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: 1, staleTime: 30_000 } },
+});
 
 const sessionManager =
   environment === null
@@ -49,7 +54,11 @@ export default function RootLayout() {
     return null;
   }
   return (
-    <SessionProvider manager={sessionManager}>
+    <AppProviders
+      manager={sessionManager}
+      apiUrl={environment?.apiUrl ?? null}
+      queryClient={queryClient}
+    >
       <StatusBar style="auto" />
       <Stack
         screenOptions={{
@@ -64,6 +73,6 @@ export default function RootLayout() {
         <Stack.Screen name="login" options={{ title: 'Entrar' }} />
         <Stack.Screen name="home" options={{ title: 'Inicio', headerBackVisible: false }} />
       </Stack>
-    </SessionProvider>
+    </AppProviders>
   );
 }

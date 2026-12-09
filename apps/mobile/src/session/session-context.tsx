@@ -1,4 +1,7 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react';
+
+import { ApiProblem } from '@/api/problem';
 
 import type { Identity } from '@/domain/access';
 
@@ -14,6 +17,9 @@ export type SessionState =
 
 type SessionValue = {
   state: SessionState;
+  apiUrl: string | null;
+  authorizedToken: () => Promise<string>;
+  authorizedCall: <R extends { ok: boolean }>(call: (token: string) => Promise<R>) => Promise<R>;
   signIn: (signedIn: SignedIn) => Promise<void>;
   signOut: () => Promise<void>;
   retry: () => void;
@@ -36,10 +42,12 @@ const toSessionState = (restored: RestoreResult): SessionState => {
 
 type SessionProviderProps = {
   manager: SessionManager | null;
+  apiUrl: string | null;
   children: ReactNode;
 };
 
-export const SessionProvider = ({ manager, children }: SessionProviderProps) => {
+export const SessionProvider = ({ manager, apiUrl, children }: SessionProviderProps) => {
+  const queryClient = useQueryClient();
   const [state, setState] = useState<SessionState>(
     manager === null ? signedOut : { status: 'restoring' },
   );
@@ -68,24 +76,51 @@ export const SessionProvider = ({ manager, children }: SessionProviderProps) => 
     };
   }, [manager, attempt]);
 
-  const value = useMemo<SessionValue>(
-    () => ({
+  const value = useMemo<SessionValue>(() => {
+    const endSession = async (reason: SignOutResult) => {
+      await manager?.expire();
+      queryClient.clear();
+      setState({ status: 'signed_out', lastSignOut: reason });
+    };
+    const authorizedToken = async () => {
+      const token = await manager?.accessToken();
+      if (token?.ok) {
+        return token.token;
+      }
+      if (token?.reason === 'network') {
+        throw new ApiProblem({ ok: false, kind: 'network' });
+      }
+      await endSession('expired');
+      throw new ApiProblem({ ok: false, kind: 'session_ended' });
+    };
+    return {
       state,
+      apiUrl,
+      authorizedToken,
+      authorizedCall: async (call) => {
+        const result = await call(await authorizedToken());
+        if (!result.ok && 'kind' in result && result.kind === 'unauthenticated') {
+          await endSession('expired');
+          throw new ApiProblem({ ok: false, kind: 'session_ended' });
+        }
+        return result;
+      },
       signIn: async (signedIn) => {
+        queryClient.clear();
         await manager?.remember(signedIn);
         setState({ status: 'signed_in', identity: signedIn.identity });
       },
       signOut: async () => {
         const result = manager === null ? 'local_only' : await manager.signOut();
+        queryClient.clear();
         setState({ status: 'signed_out', lastSignOut: result });
       },
       retry: () => {
         setState({ status: 'restoring' });
         setAttempt((previous) => previous + 1);
       },
-    }),
-    [manager, state],
-  );
+    };
+  }, [apiUrl, manager, queryClient, state]);
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 };

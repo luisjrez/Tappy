@@ -1,15 +1,12 @@
-import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { fireEvent, screen, waitFor } from 'expo-router/testing-library';
 
-import type { ReactNode } from 'react';
-
-import { SessionProvider } from '@/session/session-context';
-import { createSessionManager } from '@/session/session-manager';
 import { memorySessionStorage } from '@/test-utils/memory-session-storage';
+import { renderApp, testApiUrl } from '@/test-utils/render-app';
 
 import { HomeScreen } from '../home/home-screen';
 import { LoginScreen } from './login-screen';
 
-const apiUrl = 'https://api.example.test';
+const apiUrl = testApiUrl;
 
 const answer = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -29,39 +26,19 @@ const operator = {
   status: 'active',
 };
 
-const createProviders = () => {
-  const manager = createSessionManager({
-    apiUrl,
-    storage: memorySessionStorage(),
-    now: () => new Date(),
-  });
-  const Providers = ({ children }: { children: ReactNode }) => (
-    <SessionProvider manager={manager}>{children}</SessionProvider>
+const renderLogin = () =>
+  renderApp(
+    { index: () => <LoginScreen apiUrl={apiUrl} /> },
+    { initialUrl: '/', storage: memorySessionStorage() },
   );
-  return Providers;
-};
 
-const renderLogin = () => {
-  const Providers = createProviders();
-  return renderRouter(
-    {
-      index: () => (
-        <Providers>
-          <LoginScreen apiUrl={apiUrl} />
-        </Providers>
-      ),
-    },
-    { initialUrl: '/' },
-  );
-};
-
-const renderApp = () =>
-  renderRouter(
+const openLogin = () =>
+  renderApp(
     {
       login: () => <LoginScreen apiUrl={apiUrl} />,
       home: () => <HomeScreen />,
     },
-    { initialUrl: '/login', wrapper: createProviders() },
+    { initialUrl: '/login', storage: memorySessionStorage() },
   );
 
 const fillAndSubmit = async (email: string, password: string) => {
@@ -80,7 +57,7 @@ describe('login', () => {
       .spyOn(global, 'fetch')
       .mockResolvedValueOnce(answer(200, session))
       .mockResolvedValueOnce(answer(200, operator));
-    await renderApp();
+    await openLogin();
 
     await fillAndSubmit('operadora@tappy.example', 'secreta-123');
 
@@ -96,7 +73,7 @@ describe('login', () => {
       .mockResolvedValueOnce(answer(200, session))
       .mockResolvedValueOnce(answer(200, { ...operator, role: 'admin' }))
       .mockResolvedValueOnce(new Response(null, { status: 204 }));
-    await renderApp();
+    await openLogin();
 
     await fillAndSubmit('admin@tappy.example', 'secreta-123');
 
@@ -112,7 +89,7 @@ describe('login', () => {
       .mockRejectedValueOnce(new TypeError('Network request failed'))
       .mockResolvedValueOnce(answer(200, session))
       .mockResolvedValueOnce(answer(200, operator));
-    await renderApp();
+    await openLogin();
 
     await fillAndSubmit('operadora@tappy.example', 'secreta-123');
 
@@ -134,7 +111,7 @@ describe('login', () => {
         detail: [{ type: 'string_too_short', loc: ['body', 'password'], msg: 'x' }],
       }),
     );
-    await renderApp();
+    await openLogin();
 
     await fillAndSubmit('operadora@tappy.example', 'x');
 
@@ -150,7 +127,7 @@ describe('login', () => {
       .mockResolvedValueOnce(
         answer(500, { detail: 'Internal server error', reference: 'req-ABC12345' }),
       );
-    await renderApp();
+    await openLogin();
 
     await fillAndSubmit('operadora@tappy.example', 'secreta-123');
 
@@ -170,11 +147,11 @@ describe('login', () => {
 
 describe('home', () => {
   it('sends a visitor without session back to the welcome', async () => {
-    await renderRouter(
+    await renderApp(
       { index: () => null, home: () => <HomeScreen /> },
-      { initialUrl: '/home', wrapper: createProviders() },
+      { initialUrl: '/home', storage: memorySessionStorage() },
     );
 
-    expect(screen).toHavePathname('/');
+    await waitFor(() => expect(screen).toHavePathname('/'));
   });
 });
