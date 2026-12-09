@@ -3,6 +3,8 @@ import { fireEvent, screen } from 'expo-router/testing-library';
 import type { AppEnvironment } from '@/config/environment';
 import { LoginScreen } from '@/features/auth/login-screen';
 import { HomeScreen } from '@/features/home/home-screen';
+import { ProfileScreen } from '@/features/profile/profile-screen';
+import { HelpScreen } from '@/features/welcome/help-screen';
 import {
   memorySessionStorage,
   type MemorySessionStorage,
@@ -58,6 +60,8 @@ const openApp = (storage: MemorySessionStorage) =>
       index: () => <EntryScreen environment={environment} />,
       login: () => <LoginScreen apiUrl={apiUrl} />,
       home: () => <HomeScreen />,
+      profile: () => <ProfileScreen />,
+      help: () => <HelpScreen />,
     },
     { initialUrl: '/', storage },
   );
@@ -101,6 +105,18 @@ describe('session flow', () => {
     expect(await screen.findByTestId('home-identity')).toBeOnTheScreen();
   });
 
+  it('keeps local help reachable while the session cannot be verified offline', async () => {
+    jest.spyOn(global, 'fetch').mockRejectedValue(new TypeError('Network request failed'));
+    await openApp(memorySessionStorage(storedA));
+
+    await fireEvent.press(await screen.findByTestId('session-help'));
+    await fireEvent.press(await screen.findByTestId('support-topic-offline'));
+
+    expect(screen.getByTestId('support-answer-offline')).toHaveTextContent(
+      /Tienes un cobro en curso/,
+    );
+  });
+
   it('revokes the session online, forgets it and says so', async () => {
     const storage = memorySessionStorage(storedA);
     routeFetch({
@@ -110,7 +126,8 @@ describe('session flow', () => {
     });
     await openApp(storage);
 
-    await fireEvent.press(await screen.findByTestId('home-sign-out'));
+    await fireEvent.press(await screen.findByTestId('home-profile'));
+    await fireEvent.press(await screen.findByTestId('profile-sign-out'));
 
     expect(await screen.findByTestId('session-notice')).toHaveTextContent('Cerraste sesión.');
     expect(screen).toHavePathname('/');
@@ -126,7 +143,8 @@ describe('session flow', () => {
     });
     await openApp(storage);
 
-    await fireEvent.press(await screen.findByTestId('home-sign-out'));
+    await fireEvent.press(await screen.findByTestId('home-profile'));
+    await fireEvent.press(await screen.findByTestId('profile-sign-out'));
 
     expect(await screen.findByTestId('session-notice')).toHaveTextContent(
       'Saliste en este teléfono, pero no pudimos avisar al servidor. Tu sesión se cerrará sola cuando venza.',
@@ -147,7 +165,8 @@ describe('session flow', () => {
     });
     await openApp(storage);
 
-    await fireEvent.press(await screen.findByTestId('home-sign-out'));
+    await fireEvent.press(await screen.findByTestId('home-profile'));
+    await fireEvent.press(await screen.findByTestId('profile-sign-out'));
     await fireEvent.press(await screen.findByTestId('welcome-login-button'));
     await fireEvent.changeText(screen.getByTestId('login-email'), 'operador.b@tappy.example');
     await fireEvent.changeText(screen.getByTestId('login-password'), 'secreta-123');

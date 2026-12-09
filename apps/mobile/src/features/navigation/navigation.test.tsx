@@ -4,7 +4,7 @@ import { Text } from 'react-native';
 import { HistoryScreen } from '@/features/history/history-screen';
 import { HomeScreen } from '@/features/home/home-screen';
 import { SummaryScreen } from '@/features/summary/summary-screen';
-import { HelpScreen } from '@/features/welcome/help-screen';
+import { SupportScreen } from '@/features/support/support-screen';
 import { type FetchRoutes, routeFetch } from '@/test-utils/fetch-routes';
 import { renderApp, signedInStorage } from '@/test-utils/render-app';
 
@@ -85,7 +85,7 @@ const openApp = (routes: FetchRoutes) => {
       '(tabs)/home': HomeScreen,
       '(tabs)/history': HistoryScreen,
       '(tabs)/summary': SummaryScreen,
-      '(tabs)/support': HelpScreen,
+      '(tabs)/support': SupportScreen,
       'charge/new': () => <Text testID="new-charge-route">new</Text>,
       'charge/[saleId]': () => <Text testID="charge-route">charge</Text>,
     },
@@ -170,7 +170,7 @@ describe('home and daily navigation', () => {
     expect(await screen.findByTestId('summary-received')).toHaveTextContent('$100.00');
 
     await fireEvent.press(screen.getByTestId('tab-support'));
-    expect(await screen.findByTestId('help-screen')).toBeOnTheScreen();
+    expect(await screen.findByTestId('support-screen')).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByTestId('tab-home'));
     expect(await screen.findByTestId('merchant-name')).toHaveTextContent('Café Centro');

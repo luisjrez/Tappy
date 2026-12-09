@@ -88,7 +88,9 @@ export const SessionProvider = ({
     const endSession = async (reason: SignOutResult) => {
       await manager?.expire();
       queryClient.clear();
-      setState({ status: 'signed_out', lastSignOut: reason });
+      setState((current) =>
+        current.status === 'signed_out' ? current : { status: 'signed_out', lastSignOut: reason },
+      );
     };
     const authorizedToken = async () => {
       const token = await manager?.accessToken();

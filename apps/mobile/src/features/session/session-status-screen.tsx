@@ -21,9 +21,14 @@ export const RestoringScreen = () => {
 type UnverifiedScreenProps = {
   onRetry: () => void;
   onUseAnotherAccount: () => void;
+  onOpenHelp: () => void;
 };
 
-export const UnverifiedScreen = ({ onRetry, onUseAnotherAccount }: UnverifiedScreenProps) => {
+export const UnverifiedScreen = ({
+  onRetry,
+  onUseAnotherAccount,
+  onOpenHelp,
+}: UnverifiedScreenProps) => {
   const colors = useColors();
   return (
     <SafeAreaView
@@ -50,6 +55,7 @@ export const UnverifiedScreen = ({ onRetry, onUseAnotherAccount }: UnverifiedScr
         variant="secondary"
         onPress={onUseAnotherAccount}
       />
+      <AppButton testID="session-help" label="Ver ayuda" variant="secondary" onPress={onOpenHelp} />
     </SafeAreaView>
   );
 };

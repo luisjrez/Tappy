@@ -1,9 +1,8 @@
-import { Redirect, useRouter } from 'expo-router';
+import { Redirect } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, Text } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { AppButton } from '@/components/app-button';
 import { ActiveChargeBanner, chargeRecoveryKey } from '@/features/charge/active-charge-banner';
 import { PendingSaleBanner, pendingSaleKey } from '@/features/charge/pending-sale-banner';
 import { MerchantPanel } from '@/features/merchant/merchant-panel';
@@ -15,12 +14,12 @@ import { fonts, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
 
 import { HomeSections } from './home-sections';
+import { ProfileButton } from './profile-button';
 import { recentSalesKey } from './queries';
 
 export const HomeScreen = () => {
   const colors = useColors();
-  const router = useRouter();
-  const { state, signOut } = useSession();
+  const { state } = useSession();
   const queryClient = useQueryClient();
   const [refreshing, setRefreshing] = useState(false);
   if (state.status === 'restoring') {
@@ -29,16 +28,6 @@ export const HomeScreen = () => {
   if (state.status !== 'signed_in') {
     return <Redirect href="/" />;
   }
-  const leave = async () => {
-    await signOut();
-    if (router.canDismiss()) {
-      router.dismissAll();
-    }
-    router.replace('/');
-  };
-  const handleSignOut = () => {
-    void leave();
-  };
   const reload = async () => {
     setRefreshing(true);
     await Promise.all([
@@ -68,13 +57,16 @@ export const HomeScreen = () => {
         />
       }
     >
-      <Text
-        accessibilityRole="header"
-        maxFontSizeMultiplier={textScale.display}
-        style={[styles.title, { color: colors.textPrimary }]}
-      >
-        Hola
-      </Text>
+      <View style={styles.greeting}>
+        <Text
+          accessibilityRole="header"
+          maxFontSizeMultiplier={textScale.display}
+          style={[styles.title, { color: colors.textPrimary }]}
+        >
+          Hola
+        </Text>
+        <ProfileButton email={state.identity.email} />
+      </View>
       <Text
         testID="home-identity"
         maxFontSizeMultiplier={textScale.body}
@@ -86,18 +78,13 @@ export const HomeScreen = () => {
       <ActiveChargeBanner />
       <MerchantPanel />
       <HomeSections />
-      <AppButton
-        testID="home-sign-out"
-        label="Cerrar sesión"
-        variant="secondary"
-        onPress={handleSignOut}
-      />
     </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
   content: { padding: space[24], gap: space[16] },
+  greeting: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: { fontFamily: fonts.bold, fontSize: 28 },
   body: { fontFamily: fonts.regular, fontSize: 17 },
 });

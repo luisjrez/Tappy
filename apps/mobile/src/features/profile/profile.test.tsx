@@ -1,0 +1,90 @@
+import { fireEvent, screen, waitFor } from 'expo-router/testing-library';
+
+import { HomeScreen } from '@/features/home/home-screen';
+import { EntryScreen } from '@/features/session/entry-screen';
+import { routeFetch } from '@/test-utils/fetch-routes';
+import { renderApp, signedInStorage, testApiUrl } from '@/test-utils/render-app';
+
+import { ProfileScreen } from './profile-screen';
+
+const me = {
+  status: 200,
+  body: {
+    reference: 'ref-a',
+    email: 'operadora.a@tappy.example',
+    role: 'operator',
+    status: 'active',
+  },
+};
+
+const receiver = {
+  status: 200,
+  body: {
+    beneficiary_name: 'Panadería Aurora SA de CV',
+    masked_account: '**************4821',
+    enabled: true,
+    can_issue: true,
+    blocked_reason: null,
+  },
+};
+
+const routes = {
+  'GET /auth/me': me,
+  'GET /merchants': { status: 200, body: [{ id: 'm-1', name: 'Panadería Aurora', members: [] }] },
+  'GET /merchants/m-1/receiver': receiver,
+};
+
+const openApp = (initialUrl: string) =>
+  renderApp(
+    {
+      index: () => (
+        <EntryScreen
+          environment={{
+            name: 'development',
+            apiUrl: testApiUrl,
+            label: 'Desarrollo',
+            storybook: false,
+          }}
+        />
+      ),
+      home: HomeScreen,
+      profile: ProfileScreen,
+    },
+    { initialUrl, storage: signedInStorage() },
+  );
+
+describe('profile', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('shows who is signed in and the merchant receiver as read-only data', async () => {
+    routeFetch(routes);
+    await openApp('/profile');
+
+    expect(await screen.findByTestId('profile-merchant')).toHaveTextContent('Panadería Aurora');
+    expect(screen.getByTestId('profile-identity')).toHaveTextContent(
+      'operadora.a@tappy.example · Operador',
+    );
+    await waitFor(() => {
+      expect(screen.getByTestId('profile-receiver')).toHaveTextContent(
+        /Panadería Aurora SA de CV.*···· 4821/,
+      );
+    });
+    expect(screen.queryByText(/Editar|Cambiar cuenta|Crear cuenta/)).toBeNull();
+    expect(screen.getByTestId('profile-terms-pending')).toHaveTextContent(
+      /aún no están publicados/,
+    );
+  });
+
+  it('opens from the avatar on Home and signs out from the profile', async () => {
+    routeFetch({ ...routes, 'POST /auth/logout': { status: 204 } });
+    await openApp('/home');
+
+    await fireEvent.press(await screen.findByTestId('home-profile'));
+    await fireEvent.press(await screen.findByTestId('profile-sign-out'));
+
+    expect(await screen.findByTestId('session-notice')).toHaveTextContent('Cerraste sesión.');
+    expect(screen).toHavePathname('/');
+  });
+});
