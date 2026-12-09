@@ -1,0 +1,6 @@
+# Base operativa aislada (tappy-mobile-dev-db) tras las corridas demo iOS y Android, consultada 2026-12-09 22:18 UTC
+# Las corridas demo empezaron a las 21:57 UTC (15:57 CST).
+$ select count(*), max(created_at) from sales
+89|2026-12-09 21:42:28.304649+00
+$ ventas | intentos | transacciones (occurred_at) desde 2026-12-09 21:57 UTC
+0|0|0
