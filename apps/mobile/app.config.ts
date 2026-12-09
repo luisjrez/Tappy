@@ -5,6 +5,7 @@ import { type EnvironmentName, parseEnvironment } from './src/config/environment
 const identifiers: Record<EnvironmentName, { name: string; bundle: string }> = {
   development: { name: 'Tappy Dev', bundle: 'mx.tappy.mobile.dev' },
   preview: { name: 'Tappy Prueba', bundle: 'mx.tappy.mobile.preview' },
+  demo: { name: 'Tappy Demo', bundle: 'mx.tappy.mobile.demo' },
 };
 
 export default ({ config }: ConfigContext): ExpoConfig => {

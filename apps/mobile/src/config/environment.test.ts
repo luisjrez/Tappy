@@ -35,12 +35,50 @@ describe('parseEnvironment', () => {
     });
   });
 
+  it('runs a demo build against the in-app demo server, never a network API', () => {
+    const result = parseEnvironment({ EXPO_PUBLIC_TAPPY_ENV: 'demo' });
+
+    expect(result).toEqual({
+      ok: true,
+      environment: {
+        name: 'demo',
+        apiUrl: 'demo://tappy',
+        label: 'Demostración',
+        storybook: false,
+      },
+    });
+  });
+
+  it('refuses a demo build that names a network API', () => {
+    const result = parseEnvironment({
+      EXPO_PUBLIC_TAPPY_ENV: 'demo',
+      EXPO_PUBLIC_TAPPY_API_URL: 'https://api.example.test',
+    });
+
+    expect(result).toEqual({
+      ok: false,
+      errors: ['EXPO_PUBLIC_TAPPY_API_URL must not be set in demo; the demo never uses the network'],
+    });
+  });
+
+  it('refuses the demo server address outside a demo build', () => {
+    const result = parseEnvironment({
+      EXPO_PUBLIC_TAPPY_ENV: 'development',
+      EXPO_PUBLIC_TAPPY_API_URL: 'demo://tappy',
+    });
+
+    expect(result).toEqual({
+      ok: false,
+      errors: ['EXPO_PUBLIC_TAPPY_API_URL must be an absolute http(s) URL'],
+    });
+  });
+
   it('rejects a missing environment name with a useful message', () => {
     const result = parseEnvironment({ EXPO_PUBLIC_TAPPY_API_URL: 'http://localhost:8000' });
 
     expect(result).toEqual({
       ok: false,
-      errors: ['EXPO_PUBLIC_TAPPY_ENV must be one of: development, preview'],
+      errors: ['EXPO_PUBLIC_TAPPY_ENV must be one of: development, preview, demo'],
     });
   });
 
@@ -52,7 +90,7 @@ describe('parseEnvironment', () => {
 
     expect(result.ok).toBe(false);
     expect(result.ok === false && result.errors).toEqual([
-      'EXPO_PUBLIC_TAPPY_ENV must be one of: development, preview',
+      'EXPO_PUBLIC_TAPPY_ENV must be one of: development, preview, demo',
     ]);
   });
 
