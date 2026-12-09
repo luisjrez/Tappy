@@ -1,10 +1,12 @@
-import type { AppEnvironment } from './environment';
 import { isCatalogEnabled, readAppEnvironment } from './runtime';
 
 describe('readAppEnvironment', () => {
-  it('reads the environment embedded by the build', () => {
+  it('reads the environment inlined in the bundle', () => {
     expect(
-      readAppEnvironment({ environment: { name: 'preview', apiUrl: 'https://api.example.test' } }),
+      readAppEnvironment({
+        EXPO_PUBLIC_TAPPY_ENV: 'preview',
+        EXPO_PUBLIC_TAPPY_API_URL: 'https://api.example.test',
+      }),
     ).toEqual({
       name: 'preview',
       apiUrl: 'https://api.example.test',
@@ -13,27 +15,34 @@ describe('readAppEnvironment', () => {
     });
   });
 
-  it.each([undefined, null, {}, { environment: { name: 'production', apiUrl: 'https://x.test' } }])(
-    'returns null for a missing or invalid embedded environment %p',
-    (extra) => {
-      expect(readAppEnvironment(extra)).toBeNull();
-    },
-  );
+  it.each([
+    {},
+    { EXPO_PUBLIC_TAPPY_ENV: 'production', EXPO_PUBLIC_TAPPY_API_URL: 'https://x.test' },
+  ])('returns null for a missing or invalid environment %p', (variables) => {
+    expect(readAppEnvironment(variables)).toBeNull();
+  });
 });
 
 describe('isCatalogEnabled', () => {
-  const development: AppEnvironment = {
-    name: 'development',
-    apiUrl: 'http://localhost:8000',
-    label: 'Desarrollo',
-    storybook: false,
-  };
-  const preview: AppEnvironment = { ...development, name: 'preview', label: 'Prueba' };
-
   it('enables the catalog only for a development bundle built with the flag', () => {
-    expect(isCatalogEnabled(development, 'true')).toBe(true);
-    expect(isCatalogEnabled(development, undefined)).toBe(false);
-    expect(isCatalogEnabled(preview, 'true')).toBe(false);
-    expect(isCatalogEnabled(null, 'true')).toBe(false);
+    const withFlag = readAppEnvironment({
+      EXPO_PUBLIC_TAPPY_ENV: 'development',
+      EXPO_PUBLIC_TAPPY_API_URL: 'http://localhost:8000',
+      EXPO_PUBLIC_STORYBOOK_ENABLED: 'true',
+    });
+    const withoutFlag = readAppEnvironment({
+      EXPO_PUBLIC_TAPPY_ENV: 'development',
+      EXPO_PUBLIC_TAPPY_API_URL: 'http://localhost:8000',
+    });
+    const preview = readAppEnvironment({
+      EXPO_PUBLIC_TAPPY_ENV: 'preview',
+      EXPO_PUBLIC_TAPPY_API_URL: 'https://api.example.test',
+      EXPO_PUBLIC_STORYBOOK_ENABLED: 'true',
+    });
+
+    expect(isCatalogEnabled(withFlag)).toBe(true);
+    expect(isCatalogEnabled(withoutFlag)).toBe(false);
+    expect(isCatalogEnabled(preview)).toBe(false);
+    expect(isCatalogEnabled(null)).toBe(false);
   });
 });

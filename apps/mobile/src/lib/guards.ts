@@ -1,0 +1,12 @@
+export const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+export const stringField = (source: unknown, key: string): string | undefined => {
+  const value = isRecord(source) ? source[key] : undefined;
+  return typeof value === 'string' ? value : undefined;
+};
+
+export const numberField = (source: unknown, key: string): number | undefined => {
+  const value = isRecord(source) ? source[key] : undefined;
+  return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
+};
