@@ -1,0 +1,13 @@
+button--principal
+review--revisar
+review--monto-maximo-con-concepto
+charge-state--esperando-pago
+charge-state--esperando-monto-maximo
+charge-state--comprobando
+charge-state--pago-recibido
+charge-state--en-revision
+ledger--con-incidencia
+sale-row--monto-maximo
+summary--semana
+list--acciones
+amount--maximo

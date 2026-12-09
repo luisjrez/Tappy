@@ -4,6 +4,8 @@ import { formatMXN, spokenMXN } from '@/domain/money';
 import { fonts, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
 
+const LARGE_AMOUNT_MIN_SCALE = 0.4;
+
 type AmountTextProps = {
   testID: string;
   cents: number;
@@ -17,6 +19,9 @@ export const AmountText = ({ testID, cents, size = 'regular', color }: AmountTex
     <Text
       testID={testID}
       accessibilityLabel={spokenMXN(cents)}
+      numberOfLines={size === 'large' ? 1 : undefined}
+      adjustsFontSizeToFit={size === 'large'}
+      minimumFontScale={size === 'large' ? LARGE_AMOUNT_MIN_SCALE : undefined}
       maxFontSizeMultiplier={size === 'large' ? textScale.display : textScale.body}
       style={[styles[size], { color: color ?? colors.textPrimary }]}
     >

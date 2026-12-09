@@ -1,0 +1,41 @@
+import { composeStories } from '@storybook/react';
+
+import * as amountStories from '@/components/amount-text.stories';
+import * as buttonStories from '@/components/app-button.stories';
+import * as listStories from '@/components/list-group.stories';
+import * as saleRowStories from '@/components/sale-row.stories';
+import * as statusStories from '@/components/status-badge.stories';
+import * as reviewStories from '@/features/charge/charge-form.stories';
+import * as ledgerStories from '@/features/charge/charge-ledger.stories';
+import * as chargeStateStories from '@/features/charge/charge-states.stories';
+import * as summaryStories from '@/features/summary/summary-totals.stories';
+import { isRecord } from '@/lib/guards';
+
+const modules = [
+  { name: 'button', testID: 'story-button', stories: composeStories(buttonStories) },
+  { name: 'amount', testID: 'story-amount', stories: composeStories(amountStories) },
+  { name: 'status', testID: 'story-status', stories: composeStories(statusStories) },
+  { name: 'summary', testID: 'summary-received', stories: composeStories(summaryStories) },
+  { name: 'charge-state', testID: '', stories: composeStories(chargeStateStories) },
+  { name: 'ledger', testID: '', stories: composeStories(ledgerStories) },
+  { name: 'review', testID: '', stories: composeStories(reviewStories) },
+  { name: 'sale-row', testID: '', stories: composeStories(saleRowStories) },
+  { name: 'list', testID: '', stories: composeStories(listStories) },
+];
+
+const storyTestID = (parameters: unknown, fallback: string): string => {
+  const value = isRecord(parameters) ? parameters.testID : undefined;
+  return typeof value === 'string' ? value : fallback;
+};
+
+const kebab = (name: string): string => name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+
+export const catalogEntries = modules.flatMap(({ name, testID, stories }) =>
+  Object.entries(stories).map(([story, Story]) => ({
+    id: `${name}--${kebab(story)}`,
+    testID: storyTestID(Story.parameters, testID),
+    Story,
+  })),
+);
+
+export const findCatalogEntry = (id: string) => catalogEntries.find((entry) => entry.id === id);

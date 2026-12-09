@@ -1,8 +1,18 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
+import { LONGEST_AMOUNT_CENTS, catalogRow } from '@/catalog/fixtures';
+
 import { AmountText } from './amount-text';
 import { AppButton } from './app-button';
+import { SaleRowItem } from './sale-row';
 import { StatusBadge } from './status-badge';
+
+const mockFontScale = jest.fn();
+
+jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
+  __esModule: true,
+  default: () => mockFontScale(),
+}));
 
 describe('AppButton', () => {
   it('announces its label as a button and reports presses', async () => {
@@ -37,6 +47,13 @@ describe('AmountText', () => {
       '1,250 pesos con 75 centavos',
     );
   });
+
+  it('keeps a large amount on one line and shrinks it instead of wrapping', async () => {
+    await render(<AmountText testID="amount" cents={100_000_000} size="large" />);
+
+    expect(screen.getByTestId('amount')).toHaveProp('numberOfLines', 1);
+    expect(screen.getByTestId('amount')).toHaveProp('adjustsFontSizeToFit', true);
+  });
 });
 
 describe('StatusBadge', () => {
@@ -52,5 +69,39 @@ describe('StatusBadge', () => {
     await render(<StatusBadge testID="status" status="settled" />);
 
     expect(screen.getByTestId('status')).toHaveTextContent('Estado desconocido');
+  });
+});
+
+describe('SaleRowItem', () => {
+  afterEach(() => {
+    mockFontScale.mockReset();
+  });
+
+  const renderRow = async (fontScale: number) => {
+    mockFontScale.mockReturnValue({ width: 393, height: 852, scale: 3, fontScale });
+    await render(
+      <SaleRowItem
+        testID="row"
+        statusTestID="row-status"
+        amountTestID="row-amount"
+        row={catalogRow({ amountCents: LONGEST_AMOUNT_CENTS })}
+        onOpen={jest.fn()}
+      />,
+    );
+  };
+
+  it('keeps the amount on one line beside the status at the default text size', async () => {
+    await renderRow(1);
+
+    expect(screen.getByTestId('row-amount')).toHaveProp('numberOfLines', 1);
+    expect(screen.getByTestId('row')).toHaveStyle({ flexDirection: 'row' });
+  });
+
+  it('puts the status under a whole amount when the text is large', async () => {
+    await renderRow(2);
+
+    expect(screen.getByTestId('row-amount')).toHaveTextContent('$1,000,000.00');
+    expect(screen.getByTestId('row-amount')).toHaveProp('numberOfLines', 1);
+    expect(screen.getByTestId('row')).toHaveStyle({ flexDirection: 'column' });
   });
 });
