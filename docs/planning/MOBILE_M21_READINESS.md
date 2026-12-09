@@ -6,15 +6,15 @@ Este documento **no autoriza transferencias reales**. Prepara la prueba y regist
 
 ## 1. Requisitos y estado
 
-| # | Requisito | Estado al 2026-12-08 | Responsable | Condición de desbloqueo |
-| --- | --- | --- | --- | --- |
-| 1 | Prueba backend real de QR ([#112](https://github.com/luisjrez/Tappy/issues/112)) | **Abierto.** `apps/backend/README.md` § Real QR test sigue en «Status: blocked»; no existe `docs/evidence/B35-real-qr-run.md` | Dueño del producto | #112 cerrado con evidencia sanitizada |
-| 2 | Autorización escrita de la prueba (participantes, receptor, banco, importe, ambiente pey) | No registrada | Dueño del producto | Autorización por escrito fuera del repositorio |
-| 3 | Builds instalables iOS y Android ([M20 #166](https://github.com/luisjrez/Tappy/issues/166)) | No iniciado; perfiles EAS `development` y `preview` preparados en `apps/mobile/eas.json` | Equipo mobile | M20 aprobado |
-| 4 | Cuentas Apple Developer y EAS | Pendiente (M01 §4) | Dueño del producto | Cuentas activas con acceso del equipo |
-| 5 | Entorno Android para pruebas | **No disponible en la máquina de desarrollo actual**: faltan las Android SDK Command-line Tools | Equipo mobile | Instalar las herramientas en Android Studio, o usar un dispositivo físico con el APK de M20 |
-| 6 | Backend `TAPPY_ENVIRONMENT=integration` accesible por https desde los teléfonos | Existe un funnel de desarrollo para el webhook; no hay despliegue de integración confirmado para la app | Equipo backend | URL https estable para el build `preview` |
-| 7 | Flujo de cobro en la app (M08–M11) y consulta (M12–M14) | No implementado | Equipo mobile | MW3 y MW4 aprobados |
+| #   | Requisito                                                                                   | Estado al 2026-12-08                                                                                                                                                                  | Responsable        | Condición de desbloqueo                                                                     |
+| --- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------- |
+| 1   | Prueba backend real de QR ([#112](https://github.com/luisjrez/Tappy/issues/112))            | **Abierto.** `apps/backend/README.md` § Real QR test sigue en «Status: blocked»; no existe `docs/evidence/B35-real-qr-run.md`                                                         | Dueño del producto | #112 cerrado con evidencia sanitizada                                                       |
+| 2   | Autorización escrita de la prueba (participantes, receptor, banco, importe, ambiente pey)   | No registrada                                                                                                                                                                         | Dueño del producto | Autorización por escrito fuera del repositorio                                              |
+| 3   | Builds instalables iOS y Android ([M20 #166](https://github.com/luisjrez/Tappy/issues/166)) | **En curso (2026-12-09).** Proyecto EAS `manueljf/tappy` creado; perfil `preview` apunta a la API https acordada; Help y Perfil muestran versión, modo, plataforma y commit del build | Equipo mobile      | M20 aprobado                                                                                |
+| 4   | Cuentas Apple Developer y EAS                                                               | **EAS activa** (`manueljf`). Apple Developer: el dueño del producto registra el iPhone y firma el primer build ad hoc                                                                 | Dueño del producto | Cuentas activas con acceso del equipo                                                       |
+| 5   | Entorno Android para pruebas                                                                | **Disponible:** emuladores API 24 y API 36 en la máquina de desarrollo; el APK `preview` se instala con `adb`                                                                         | Equipo mobile      | Instalar las herramientas en Android Studio, o usar un dispositivo físico con el APK de M20 |
+| 6   | Backend `TAPPY_ENVIRONMENT=integration` accesible por https desde los teléfonos             | Acordado para M20: funnel https `tappy-dev` hacia la API de desarrollo del dueño del producto. No es un despliegue `integration` confirmado para la prueba real                       | Equipo backend     | URL https estable para el build `preview`                                                   |
+| 7   | Flujo de cobro en la app (M08–M11) y consulta (M12–M14)                                     | **Implementado** (M08–M16) y verificado de punta a punta con pey falso en M19 ([evidencia](../evidence/M19-integrated-journey.md))                                                    | Equipo mobile      | MW3 y MW4 aprobados                                                                         |
 
 ## 2. Recorrido previsto
 
@@ -35,6 +35,6 @@ Archivo propio `docs/evidence/M21-real-qr-mobile.md`, con las mismas reglas de s
 
 ## 4. Resultado M21-TC03 — BLOCKED
 
-Se revisó el 2026-12-08 sobre la base `28b0467`. Resultado: **BLOCKED.** Faltan los requisitos 1 a 7. No hay evidencia bancaria auténtica desde la app y no se puede anunciar la capacidad real.
+Se revisó el 2026-12-08 sobre la base `28b0467` y de nuevo el 2026-12-09 sobre `c94d268` (M19 integrado). Resultado: **BLOCKED.** Siguen faltando #112, la autorización escrita, M20 aprobado y un entorno `integration` para la prueba real (requisitos 1, 2, 3 y 6). No hay evidencia bancaria auténtica desde la app y no se puede anunciar la capacidad real.
 
 M21-TC01 y M21-TC02 siguen **NOT_RUN**.
