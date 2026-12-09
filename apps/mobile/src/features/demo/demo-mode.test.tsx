@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { render } from '@testing-library/react-native';
 import { fireEvent, screen } from 'expo-router/testing-library';
 import { Text } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { requestQrAttempt } from '@/api/attempts';
 import { login } from '@/api/auth';
@@ -16,7 +16,7 @@ import { ProfileScreen } from '@/features/profile/profile-screen';
 import { memorySessionStorage } from '@/test-utils/memory-session-storage';
 import { renderApp } from '@/test-utils/render-app';
 
-import { DemoBanner } from './demo-banner';
+import { DemoFrame } from './demo-frame';
 
 const demoLogin = async () => {
   const signedIn = await login(DEMO_API_URL, DEMO_EMAIL, DEMO_PASSWORD);
@@ -66,6 +66,11 @@ const phoneMetrics = {
   insets: { top: 47, left: 0, right: 0, bottom: 34 },
 };
 
+const InsetProbe = () => {
+  const insets = useSafeAreaInsets();
+  return <Text testID="inset-probe">{`${insets.top}/${insets.bottom}`}</Text>;
+};
+
 const Welcome = () => <Text testID="welcome-screen">Bienvenida</Text>;
 
 const DemoLogin = () => (
@@ -91,17 +96,20 @@ describe('demo mode', () => {
     jest.restoreAllMocks();
   });
 
-  it('names the demo and its simulated data in a persistent banner', async () => {
+  it('keeps a demo banner above the system navigation under every screen', async () => {
     await render(
       <SafeAreaProvider initialMetrics={phoneMetrics}>
-        <DemoBanner />
+        <DemoFrame>
+          <InsetProbe />
+        </DemoFrame>
       </SafeAreaProvider>,
     );
 
     expect(screen.getByTestId('demo-banner')).toHaveTextContent(
       'Modo demostración · datos simulados, sin dinero real',
     );
-    expect(screen.getByTestId('demo-banner')).toHaveStyle({ paddingTop: 51 });
+    expect(screen.getByTestId('demo-banner')).toHaveStyle({ paddingBottom: 38 });
+    expect(screen.getByTestId('inset-probe')).toHaveTextContent('47/0');
   });
 
   it('lets the demo simulate the customer payment without touching the network', async () => {

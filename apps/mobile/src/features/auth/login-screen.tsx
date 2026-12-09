@@ -64,12 +64,14 @@ export const LoginScreen = ({ apiUrl, guide }: LoginScreenProps) => {
       >
         Inicia sesión
       </Text>
-      <Text
-        maxFontSizeMultiplier={textScale.body}
-        style={[styles.body, { color: colors.textSecondary }]}
-      >
-        Usa la cuenta de operador que te dio tu administrador.
-      </Text>
+      {guide ? null : (
+        <Text
+          maxFontSizeMultiplier={textScale.body}
+          style={[styles.body, { color: colors.textSecondary }]}
+        >
+          Usa la cuenta de operador que te dio tu administrador.
+        </Text>
+      )}
       {guide ? (
         <Text
           testID="login-demo-guide"

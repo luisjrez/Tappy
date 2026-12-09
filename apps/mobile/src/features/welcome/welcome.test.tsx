@@ -45,6 +45,19 @@ describe('welcome', () => {
     expect(global.fetch).not.toHaveBeenCalled();
   });
 
+  it('names the demo instead of a development environment', async () => {
+    await renderApp({
+      name: 'demo',
+      apiUrl: 'demo://tappy',
+      label: 'Demostración',
+      storybook: false,
+    });
+
+    expect(screen.getByTestId('environment-badge-text')).toHaveTextContent(
+      'Demostración · datos simulados',
+    );
+  });
+
   it('still opens and warns when the embedded configuration is invalid', async () => {
     await renderApp(null);
 

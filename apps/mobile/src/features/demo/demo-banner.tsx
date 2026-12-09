@@ -11,10 +11,9 @@ export const DemoBanner = () => {
     <View
       testID="demo-banner"
       accessible
-      accessibilityRole="header"
       style={[
         styles.banner,
-        { backgroundColor: colors.warning, paddingTop: insets.top + space[4] },
+        { backgroundColor: colors.warning, paddingBottom: insets.bottom + space[4] },
       ]}
     >
       <Text maxFontSizeMultiplier={textScale.body} style={[styles.label, { color: colors.canvas }]}>
@@ -25,6 +24,6 @@ export const DemoBanner = () => {
 };
 
 const styles = StyleSheet.create({
-  banner: { paddingHorizontal: space[16], paddingBottom: space[4] },
+  banner: { paddingHorizontal: space[16], paddingTop: space[4] },
   label: { fontFamily: fonts.semibold, fontSize: 13, textAlign: 'center' },
 });
