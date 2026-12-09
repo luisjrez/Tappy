@@ -8,6 +8,7 @@ import * as statusStories from '@/components/status-badge.stories';
 import * as reviewStories from '@/features/charge/charge-form.stories';
 import * as ledgerStories from '@/features/charge/charge-ledger.stories';
 import * as chargeStateStories from '@/features/charge/charge-states.stories';
+import * as shareReceiptStories from '@/features/charge/share-receipt.stories';
 import * as summaryStories from '@/features/summary/summary-totals.stories';
 import { isRecord } from '@/lib/guards';
 
@@ -17,6 +18,7 @@ const modules = [
   { name: 'status', testID: 'story-status', stories: composeStories(statusStories) },
   { name: 'summary', testID: 'summary-received', stories: composeStories(summaryStories) },
   { name: 'charge-state', testID: '', stories: composeStories(chargeStateStories) },
+  { name: 'share-receipt', testID: '', stories: composeStories(shareReceiptStories) },
   { name: 'ledger', testID: '', stories: composeStories(ledgerStories) },
   { name: 'review', testID: '', stories: composeStories(reviewStories) },
   { name: 'sale-row', testID: '', stories: composeStories(saleRowStories) },

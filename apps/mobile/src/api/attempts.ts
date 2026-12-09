@@ -1,4 +1,4 @@
-import { booleanField, isRecord, stringField } from '@/lib/guards';
+import { booleanField, nullableStringField, stringField } from '@/lib/guards';
 
 import { type ApiFailure, requestJson } from './http';
 
@@ -16,20 +16,12 @@ type Malformed = { ok: false; kind: 'malformed' };
 
 export type AttemptResult = { ok: true; attempt: Attempt } | ApiFailure | Malformed;
 
-const nullableString = (source: unknown, key: string): string | null | undefined => {
-  const value = isRecord(source) ? source[key] : undefined;
-  if (value === null) {
-    return null;
-  }
-  return typeof value === 'string' ? value : undefined;
-};
-
 export const parseAttempt = (value: unknown): Attempt | null => {
   const id = stringField(value, 'id');
   const status = stringField(value, 'status');
   const nextAction = stringField(value, 'next_action');
-  const qrPayload = nullableString(value, 'qr_payload');
-  const expiresAt = nullableString(value, 'expires_at');
+  const qrPayload = nullableStringField(value, 'qr_payload');
+  const expiresAt = nullableStringField(value, 'expires_at');
   const simulated = booleanField(value, 'simulated');
   const latePaymentPossible = booleanField(value, 'late_payment_possible');
   if (

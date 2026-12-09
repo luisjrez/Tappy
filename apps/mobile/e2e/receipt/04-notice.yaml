@@ -1,0 +1,14 @@
+appId: ${APP_ID}
+name: M23 — explain why no receipt was shared
+---
+- tapOn:
+    id: charge-share-receipt
+- extendedWaitUntil:
+    visible:
+      id: ${NOTICE}
+    timeout: 45000
+- scrollUntilVisible:
+    element:
+      id: ${NOTICE}
+    centerElement: true
+- takeScreenshot: ${STEP}-notice

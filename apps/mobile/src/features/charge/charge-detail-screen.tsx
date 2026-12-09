@@ -26,6 +26,7 @@ import {
   WaitingPayment,
 } from './charge-states';
 import { quotaWaitSeconds, useSale } from './queries';
+import { ShareReceipt } from './share-receipt';
 import { useChargeAnnouncement } from './use-charge-announcement';
 import { useQrAttempt } from './use-qr-attempt';
 
@@ -103,6 +104,7 @@ export const ChargeDetailScreen = () => {
   const chargeState = visible === undefined ? null : chargeStateOf(visible);
   const canRequestQr = chargeState === 'no_attempt';
   const canRetry = chargeState === 'retry_available';
+  const canShareReceipt = chargeState === 'received' || chargeState === 'under_review';
 
   return (
     <ScreenScrollView
@@ -192,6 +194,7 @@ export const ChargeDetailScreen = () => {
           disabled={qrRequest.kind === 'requesting'}
         />
       ) : null}
+      {canShareReceipt ? <ShareReceipt saleId={id} /> : null}
       <AppButton
         testID="charge-done"
         label="Volver a Inicio"

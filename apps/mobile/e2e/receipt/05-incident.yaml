@@ -1,0 +1,13 @@
+appId: ${APP_ID}
+name: M23 — the incident stays visible next to the explanation
+---
+- scrollUntilVisible:
+    element:
+      id: ledger-incident-0
+    direction: UP
+    centerElement: true
+- takeScreenshot: ${STEP}-incident
+- scrollUntilVisible:
+    element:
+      id: charge-review
+    direction: UP
