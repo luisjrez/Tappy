@@ -17,10 +17,10 @@ npm run ios       # or: npm run android
 
 ## Environments
 
-| `EXPO_PUBLIC_TAPPY_ENV` | API | Build |
-| --- | --- | --- |
-| `development` | any http(s) URL, usually `http://localhost:8000` | `Tappy Dev`, `mx.tappy.mobile.dev` |
-| `preview` | https only | `Tappy Prueba`, `mx.tappy.mobile.preview`, internal EAS distribution |
+| `EXPO_PUBLIC_TAPPY_ENV` | API                                              | Build                                                                |
+| ----------------------- | ------------------------------------------------ | -------------------------------------------------------------------- |
+| `development`           | any http(s) URL, usually `http://localhost:8000` | `Tappy Dev`, `mx.tappy.mobile.dev`                                   |
+| `preview`               | https only                                       | `Tappy Prueba`, `mx.tappy.mobile.preview`, internal EAS distribution |
 
 `production` is rejected on purpose: this plan does not deliver an operating build. The config fails with a list of problems when a variable is missing or invalid, or when a public variable looks like a credential. Public variables are embedded in the app, so they never hold pey keys, tokens or bank data.
 

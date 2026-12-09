@@ -32,32 +32,37 @@ describe('welcome', () => {
   it('opens without contacting the API and names the test environment', async () => {
     await renderApp(preview);
 
-    expect(
-      screen.getByRole('header', { name: 'Cobra con CoDi desde tu celular' }),
-    ).toBeOnTheScreen();
-    expect(screen.getByText('Entorno de prueba · sin dinero real')).toBeOnTheScreen();
+    expect(screen.getByTestId('welcome-title')).toHaveTextContent(
+      'Cobra con CoDi desde tu celular',
+    );
+    expect(screen.getByTestId('welcome-title')).toHaveProp('accessibilityRole', 'header');
+    expect(screen.getByTestId('environment-badge-text')).toHaveTextContent(
+      'Entorno de prueba · sin dinero real',
+    );
     expect(global.fetch).not.toHaveBeenCalled();
   });
 
   it('still opens and warns when the embedded configuration is invalid', async () => {
     await renderApp(null);
 
-    expect(
-      screen.getByRole('header', { name: 'Cobra con CoDi desde tu celular' }),
-    ).toBeOnTheScreen();
-    expect(screen.getByText('Configuración no válida')).toBeOnTheScreen();
+    expect(screen.getByTestId('welcome-screen')).toBeOnTheScreen();
+    expect(screen.getByTestId('environment-badge-text')).toHaveTextContent(
+      'Configuración no válida',
+    );
   });
 
   it('navigates to local help that only promises the QR channel', async () => {
     await renderApp(preview);
 
-    await fireEvent.press(screen.getByRole('button', { name: '¿Cómo funciona?' }));
+    await fireEvent.press(screen.getByTestId('welcome-help-button'));
 
-    expect(await screen.findByRole('header', { name: '¿Qué es CoDi?' })).toBeOnTheScreen();
+    expect(await screen.findByTestId('help-title')).toHaveTextContent('¿Qué es CoDi?');
     expect(screen).toHavePathname('/help');
-    expect(
-      screen.getByText('Tu cliente escanea el QR desde la app de su banco.'),
-    ).toBeOnTheScreen();
-    expect(screen.queryByText(/enlace|celular de tu cliente|NFC/)).toBeNull();
+    expect(screen.getByTestId('help-step-2')).toHaveTextContent(
+      /Tu cliente escanea el QR desde la app de su banco\./,
+    );
+    expect(screen.getByTestId('help-screen')).not.toHaveTextContent(
+      /enlace|celular de tu cliente|NFC/,
+    );
   });
 });

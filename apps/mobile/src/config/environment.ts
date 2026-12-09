@@ -7,8 +7,7 @@ export type AppEnvironment = {
 };
 
 export type EnvironmentResult =
-  | { ok: true; environment: AppEnvironment }
-  | { ok: false; errors: string[] };
+  { ok: true; environment: AppEnvironment } | { ok: false; errors: string[] };
 
 const labels: Record<EnvironmentName, string> = {
   development: 'Desarrollo',

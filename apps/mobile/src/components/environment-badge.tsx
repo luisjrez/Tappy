@@ -17,8 +17,15 @@ export const EnvironmentBadge = ({ environment }: { environment: AppEnvironment 
   const colors = useColors();
   const tone = environment === null ? colors.error : colors.warning;
   return (
-    <View style={[styles.badge, { borderColor: tone, backgroundColor: colors.surface }]}>
-      <Text maxFontSizeMultiplier={textScale.body} style={[styles.text, { color: tone }]}>
+    <View
+      testID="environment-badge"
+      style={[styles.badge, { borderColor: tone, backgroundColor: colors.surface }]}
+    >
+      <Text
+        testID="environment-badge-text"
+        maxFontSizeMultiplier={textScale.body}
+        style={[styles.text, { color: tone }]}
+      >
         {messageFor(environment)}
       </Text>
     </View>

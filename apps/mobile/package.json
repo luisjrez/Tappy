@@ -38,16 +38,22 @@
   "devDependencies": {
     "@types/react": "~19.3.0",
     "eslint": "9.39.5",
+    "jest-junit": "16.0.0",
+    "prettier": "3.10.2",
     "typescript": "~6.0.3"
   },
   "scripts": {
     "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
     "test": "jest",
-    "verify": "npm run lint && npm run typecheck && npm test -- --ci"
+    "verify": "npm run format:check && npm run lint && npm run typecheck && npm run test:ci",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test:ci": "jest --ci --reporters=default --reporters=jest-junit",
+    "e2e:smoke": "maestro test e2e/smoke.yaml"
   },
   "private": true,
   "jest": {

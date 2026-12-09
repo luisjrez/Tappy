@@ -42,6 +42,7 @@ describe('toChargeView', () => {
 
   it('treats unknown statuses or actions as unknown and never as paid', () => {
     expect(toChargeView({ saleStatus: 'settled', nextAction: 'none' }).kind).toBe('unknown');
+    expect(toChargeView({ saleStatus: 'open', nextAction: 'constructor' }).kind).toBe('unknown');
     expect(toChargeView({ saleStatus: 'open', nextAction: 'celebrate' })).toEqual({
       kind: 'unknown',
       showQr: false,

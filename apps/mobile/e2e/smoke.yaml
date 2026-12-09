@@ -1,0 +1,24 @@
+appId: ${APP_ID}
+name: M02 smoke — welcome and local help
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: welcome-title
+    timeout: 60000
+- assertVisible:
+    id: welcome-body
+- assertVisible:
+    id: environment-badge-text
+- takeScreenshot: welcome
+- tapOn:
+    id: welcome-help-button
+- assertVisible:
+    id: help-title
+- assertVisible:
+    id: help-step-2
+- assertVisible:
+    id: help-compatibility
+- assertNotVisible: '.*NFC.*'
+- takeScreenshot: help

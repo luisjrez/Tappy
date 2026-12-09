@@ -21,11 +21,13 @@ export const HelpScreen = () => {
   const insets = useSafeAreaInsets();
   return (
     <ScrollView
+      testID="help-screen"
       style={{ backgroundColor: colors.canvas }}
       contentContainerStyle={[styles.content, { paddingBottom: space[24] + insets.bottom }]}
       contentInsetAdjustmentBehavior="automatic"
     >
       <Text
+        testID="help-title"
         accessibilityRole="header"
         maxFontSizeMultiplier={textScale.display}
         style={[styles.title, { color: colors.textPrimary }]}
@@ -39,7 +41,7 @@ export const HelpScreen = () => {
         Una forma de cobrar del Banco de México: tu cliente paga desde la app de su banco.
       </Text>
       {steps.map((step, index) => (
-        <View key={step.title} style={styles.step} accessible>
+        <View key={step.title} testID={`help-step-${index + 1}`} style={styles.step} accessible>
           <View style={[styles.number, { backgroundColor: colors.subtle }]}>
             <Text
               maxFontSizeMultiplier={textScale.body}
@@ -65,6 +67,7 @@ export const HelpScreen = () => {
         </View>
       ))}
       <Text
+        testID="help-compatibility"
         maxFontSizeMultiplier={textScale.body}
         style={[styles.body, { color: colors.textSecondary }]}
       >

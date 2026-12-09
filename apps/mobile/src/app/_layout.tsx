@@ -16,7 +16,12 @@ SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const colors = useColors();
-  const [loaded, error] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold });
+  const [loaded, error] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+  });
   const ready = loaded || error !== null;
 
   useEffect(() => {

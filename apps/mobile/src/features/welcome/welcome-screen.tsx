@@ -10,7 +10,10 @@ export const WelcomeScreen = ({ environment }: { environment: AppEnvironment | n
   const router = useRouter();
   const openHelp = () => router.push('/help');
   return (
-    <SafeAreaView style={[styles.screen, { backgroundColor: brandSurface.background }]}>
+    <SafeAreaView
+      testID="welcome-screen"
+      style={[styles.screen, { backgroundColor: brandSurface.background }]}
+    >
       <ScrollView contentContainerStyle={styles.content}>
         <Text
           maxFontSizeMultiplier={textScale.display}
@@ -21,6 +24,7 @@ export const WelcomeScreen = ({ environment }: { environment: AppEnvironment | n
         <EnvironmentBadge environment={environment} />
         <View style={styles.copy}>
           <Text
+            testID="welcome-title"
             accessibilityRole="header"
             maxFontSizeMultiplier={textScale.display}
             style={[styles.title, { color: brandSurface.text }]}
@@ -28,6 +32,7 @@ export const WelcomeScreen = ({ environment }: { environment: AppEnvironment | n
             Cobra con CoDi desde tu celular
           </Text>
           <Text
+            testID="welcome-body"
             maxFontSizeMultiplier={textScale.body}
             style={[styles.body, { color: brandSurface.text }]}
           >
@@ -35,6 +40,7 @@ export const WelcomeScreen = ({ environment }: { environment: AppEnvironment | n
           </Text>
         </View>
         <Pressable
+          testID="welcome-help-button"
           accessibilityRole="button"
           onPress={openHelp}
           style={[styles.action, { borderColor: brandSurface.text }]}
