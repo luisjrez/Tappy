@@ -29,7 +29,8 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_TAPPY_ENV": "demo"
+        "EXPO_PUBLIC_TAPPY_ENV": "demo",
+        "EXPO_PUBLIC_TAPPY_API_URL": ""
       }
     }
   }

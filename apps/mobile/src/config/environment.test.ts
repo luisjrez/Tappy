@@ -49,6 +49,18 @@ describe('parseEnvironment', () => {
     });
   });
 
+  it('runs a demo build whose profile clears an inherited API address', () => {
+    const result = parseEnvironment({
+      EXPO_PUBLIC_TAPPY_ENV: 'demo',
+      EXPO_PUBLIC_TAPPY_API_URL: '',
+    });
+
+    expect(result).toMatchObject({
+      ok: true,
+      environment: { name: 'demo', apiUrl: 'demo://tappy' },
+    });
+  });
+
   it('refuses a demo build that names a network API', () => {
     const result = parseEnvironment({
       EXPO_PUBLIC_TAPPY_ENV: 'demo',

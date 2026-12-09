@@ -47,7 +47,7 @@ const parseDemo = (
   raw: Record<string, string | undefined>,
   errors: string[],
 ): EnvironmentResult => {
-  if (raw.EXPO_PUBLIC_TAPPY_API_URL !== undefined) {
+  if (raw.EXPO_PUBLIC_TAPPY_API_URL !== undefined && raw.EXPO_PUBLIC_TAPPY_API_URL !== '') {
     errors.push(
       'EXPO_PUBLIC_TAPPY_API_URL must not be set in demo; the demo never uses the network',
     );
