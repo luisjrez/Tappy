@@ -79,6 +79,7 @@ export default function RootLayout() {
         <Stack.Screen name="charge/new" options={{ title: 'Nuevo cobro' }} />
         <Stack.Screen name="charge/[saleId]" options={{ title: 'Cobro' }} />
         <Stack.Screen name="history" options={{ title: 'Historial' }} />
+        <Stack.Screen name="summary" options={{ title: 'Resumen' }} />
       </Stack>
     </AppProviders>
   );

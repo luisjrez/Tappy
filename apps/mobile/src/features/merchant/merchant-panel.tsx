@@ -38,6 +38,8 @@ const ReceiverCard = ({ merchant }: { merchant: Merchant }) => {
     router.push({ pathname: '/charge/new', params: { merchantId: merchant.id } });
   const openHistory = () =>
     router.push({ pathname: '/history', params: { merchantId: merchant.id } });
+  const openSummary = () =>
+    router.push({ pathname: '/summary', params: { merchantId: merchant.id } });
   const receiver = useReceiver(merchant.id);
   const removed =
     problemKind(receiver.error) === 'not_found' || problemKind(receiver.error) === 'forbidden';
@@ -90,6 +92,12 @@ const ReceiverCard = ({ merchant }: { merchant: Merchant }) => {
         label="Ver historial"
         variant="secondary"
         onPress={openHistory}
+      />
+      <AppButton
+        testID="home-summary"
+        label="Ver resumen"
+        variant="secondary"
+        onPress={openSummary}
       />
     </View>
   );
