@@ -14,12 +14,16 @@ import { signInOperator } from './sign-in';
 
 const noFeedback: LoginFeedback = { general: null, fields: {} };
 
-export const LoginScreen = ({ apiUrl }: { apiUrl: string }) => {
+export type LoginGuide = { email: string; password: string };
+
+type LoginScreenProps = { apiUrl: string; guide?: LoginGuide };
+
+export const LoginScreen = ({ apiUrl, guide }: LoginScreenProps) => {
   const colors = useColors();
   const router = useRouter();
   const { signIn } = useSession();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState(guide?.email ?? '');
+  const [password, setPassword] = useState(guide?.password ?? '');
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<LoginFeedback>(noFeedback);
   const passwordInput = useRef<TextInputInstance>(null);
@@ -66,6 +70,15 @@ export const LoginScreen = ({ apiUrl }: { apiUrl: string }) => {
       >
         Usa la cuenta de operador que te dio tu administrador.
       </Text>
+      {guide ? (
+        <Text
+          testID="login-demo-guide"
+          maxFontSizeMultiplier={textScale.body}
+          style={[styles.body, { color: colors.warning }]}
+        >
+          {`Ya llenamos la cuenta de demostración (${guide.email}). No uses datos reales: esta app no se conecta a ningún banco.`}
+        </Text>
+      ) : null}
       <TextField
         testID="login-email"
         label="Correo"

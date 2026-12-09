@@ -43,7 +43,10 @@ const secretLikeNames = (raw: Record<string, string | undefined>): string[] =>
         `${name} looks like a secret; public variables are embedded in the app and must not hold credentials`,
     );
 
-const parseDemo = (raw: Record<string, string | undefined>, errors: string[]): EnvironmentResult => {
+const parseDemo = (
+  raw: Record<string, string | undefined>,
+  errors: string[],
+): EnvironmentResult => {
   if (raw.EXPO_PUBLIC_TAPPY_API_URL !== undefined) {
     errors.push(
       'EXPO_PUBLIC_TAPPY_API_URL must not be set in demo; the demo never uses the network',

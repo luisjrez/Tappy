@@ -9,6 +9,7 @@ import * as reviewStories from '@/features/charge/charge-form.stories';
 import * as ledgerStories from '@/features/charge/charge-ledger.stories';
 import * as chargeStateStories from '@/features/charge/charge-states.stories';
 import * as shareReceiptStories from '@/features/charge/share-receipt.stories';
+import * as demoStories from '@/features/demo/demo-banner.stories';
 import * as summaryStories from '@/features/summary/summary-totals.stories';
 import { isRecord } from '@/lib/guards';
 
@@ -23,6 +24,7 @@ const modules = [
   { name: 'review', testID: '', stories: composeStories(reviewStories) },
   { name: 'sale-row', testID: '', stories: composeStories(saleRowStories) },
   { name: 'list', testID: '', stories: composeStories(listStories) },
+  { name: 'demo', testID: '', stories: composeStories(demoStories) },
 ];
 
 const storyTestID = (parameters: unknown, fallback: string): string => {

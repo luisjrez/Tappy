@@ -57,7 +57,9 @@ describe('parseEnvironment', () => {
 
     expect(result).toEqual({
       ok: false,
-      errors: ['EXPO_PUBLIC_TAPPY_API_URL must not be set in demo; the demo never uses the network'],
+      errors: [
+        'EXPO_PUBLIC_TAPPY_API_URL must not be set in demo; the demo never uses the network',
+      ],
     });
   });
 

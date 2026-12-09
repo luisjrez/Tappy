@@ -8,6 +8,8 @@ import { chargeStateOf } from '@/charge/charge-state';
 import { AppButton } from '@/components/app-button';
 import { ScreenScrollView } from '@/components/screen-scroll-view';
 import { StatusBadge } from '@/components/status-badge';
+import { useDemoMode } from '@/demo/demo-mode';
+import { SimulatePaymentButton } from '@/features/demo/simulate-payment-button';
 import { RestoringScreen } from '@/features/session/session-status-screen';
 import { useSession } from '@/session/session-context';
 import { fonts, space, textScale } from '@/theme/tokens';
@@ -69,6 +71,7 @@ export const ChargeDetailScreen = () => {
   const { saleId } = useLocalSearchParams();
   const id = typeof saleId === 'string' ? saleId : '';
   const { state } = useSession();
+  const demo = useDemoMode();
   const sale = useSale(id);
   const [refreshing, setRefreshing] = useState(false);
   const { request: qrRequest, requestQr: handleRequestQr } = useQrAttempt(id, sale.data);
@@ -195,6 +198,7 @@ export const ChargeDetailScreen = () => {
         />
       ) : null}
       {canShareReceipt ? <ShareReceipt saleId={id} /> : null}
+      {demo && chargeState === 'waiting_payment' ? <SimulatePaymentButton saleId={id} /> : null}
       <AppButton
         testID="charge-done"
         label="Volver a Inicio"

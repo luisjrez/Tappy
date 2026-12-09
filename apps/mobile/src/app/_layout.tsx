@@ -10,8 +10,11 @@ import { QueryClient } from '@tanstack/react-query';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { appEnvironment } from '@/config/runtime';
+import { DemoBanner } from '@/features/demo/demo-banner';
 import { secureSessionStorage } from '@/session/secure-session-storage';
 import { AppProviders } from '@/session/app-providers';
 import { createSessionManager } from '@/session/session-manager';
@@ -21,6 +24,8 @@ import { useColors } from '@/theme/use-colors';
 SplashScreen.preventAutoHideAsync();
 
 const environment = appEnvironment();
+
+const demo = environment?.name === 'demo';
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 30_000 } },
@@ -62,24 +67,34 @@ export default function RootLayout() {
       apiUrl={environment?.apiUrl ?? null}
       storageScope={environment?.name ?? 'unconfigured'}
       queryClient={queryClient}
+      demo={demo}
     >
       <StatusBar style="auto" />
-      <Stack
-        screenOptions={{
-          headerTintColor: colors.brand,
-          headerStyle: { backgroundColor: colors.canvas },
-          contentStyle: { backgroundColor: colors.canvas },
-        }}
-      >
-        <Stack.Screen name="index" options={{ headerShown: false, title: 'Bienvenida' }} />
-        <Stack.Screen name="help" options={{ title: 'Ayuda' }} />
-        <Stack.Screen name="storybook" options={{ headerShown: false }} />
-        <Stack.Screen name="login" options={{ title: 'Entrar' }} />
-        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Inicio' }} />
-        <Stack.Screen name="profile" options={{ title: 'Perfil' }} />
-        <Stack.Screen name="charge/new" options={{ title: 'Nuevo cobro' }} />
-        <Stack.Screen name="charge/[saleId]" options={{ title: 'Cobro' }} />
-      </Stack>
+      {demo ? <DemoBanner /> : null}
+      <View style={styles.navigation}>
+        <SafeAreaProvider>
+          <Stack
+            screenOptions={{
+              headerTintColor: colors.brand,
+              headerStyle: { backgroundColor: colors.canvas },
+              contentStyle: { backgroundColor: colors.canvas },
+            }}
+          >
+            <Stack.Screen name="index" options={{ headerShown: false, title: 'Bienvenida' }} />
+            <Stack.Screen name="help" options={{ title: 'Ayuda' }} />
+            <Stack.Screen name="storybook" options={{ headerShown: false }} />
+            <Stack.Screen name="login" options={{ title: 'Entrar' }} />
+            <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Inicio' }} />
+            <Stack.Screen name="profile" options={{ title: 'Perfil' }} />
+            <Stack.Screen name="charge/new" options={{ title: 'Nuevo cobro' }} />
+            <Stack.Screen name="charge/[saleId]" options={{ title: 'Cobro' }} />
+          </Stack>
+        </SafeAreaProvider>
+      </View>
     </AppProviders>
   );
 }
+
+const styles = StyleSheet.create({
+  navigation: { flex: 1 },
+});
