@@ -13,6 +13,7 @@ import { fonts, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
 
 import { OutcomeMessage, ReviewCard } from './charge-form';
+import { ChargeLedger } from './charge-ledger';
 import {
   NotCurrent,
   Preparing,
@@ -89,8 +90,11 @@ export const ChargeDetailScreen = () => {
     void sale.refetch();
   };
   const quotaSeconds = quotaWaitSeconds(sale.error);
-  const unchecked = sale.data !== undefined && problemKind(sale.error) === 'network';
-  const chargeState = sale.data === undefined ? null : chargeStateOf(sale.data);
+  const errorKind = problemKind(sale.error);
+  const removed = errorKind === 'not_found' || errorKind === 'forbidden';
+  const visible = removed ? undefined : sale.data;
+  const unchecked = visible !== undefined && errorKind === 'network';
+  const chargeState = visible === undefined ? null : chargeStateOf(visible);
   const canRequestQr = chargeState === 'no_attempt';
   const canRetry = chargeState === 'retry_available';
 
@@ -109,7 +113,15 @@ export const ChargeDetailScreen = () => {
       }
     >
       {sale.isPending ? <ActivityIndicator testID="charge-loading" color={colors.brand} /> : null}
-      {sale.isError && sale.data === undefined ? (
+      {removed ? (
+        <OutcomeMessage
+          testID="charge-not-found"
+          title="No encontramos este cobro"
+          message="No existe o ya no tienes acceso a él. Revisa el historial de tu comercio."
+          tone="error"
+        />
+      ) : null}
+      {sale.isError && visible === undefined && !removed ? (
         <>
           <Text
             maxFontSizeMultiplier={textScale.body}
@@ -128,23 +140,26 @@ export const ChargeDetailScreen = () => {
           tone="warning"
         />
       ) : null}
-      {quotaSeconds !== null && sale.data !== undefined ? (
+      {quotaSeconds !== null && visible !== undefined ? (
         <QuotaNotice seconds={quotaSeconds} />
       ) : null}
-      {sale.data ? (
+      {visible ? (
         <>
-          <StatusBadge testID="charge-status" status={sale.data.status} />
-          <ChargeBody sale={sale.data} />
-          {chargeStateOf(sale.data) === 'waiting_payment' ? null : (
+          <StatusBadge testID="charge-status" status={visible.status} />
+          <ChargeBody sale={visible} />
+          {chargeStateOf(visible) === 'waiting_payment' ? null : (
             <Text
               testID="charge-reference"
-              accessibilityLabel={`Referencia ${sale.data.reference.split('').join(' ')}`}
+              accessibilityLabel={`Referencia ${visible.reference.split('').join(' ')}`}
               maxFontSizeMultiplier={textScale.body}
               style={[styles.reference, { color: colors.textPrimary }]}
             >
-              {sale.data.reference}
+              {visible.reference}
             </Text>
           )}
+          {visible.status !== 'open' || visible.transfers.length > 0 ? (
+            <ChargeLedger sale={visible} />
+          ) : null}
         </>
       ) : null}
       {qrRequest.kind === 'uncertain' ? (

@@ -13,6 +13,9 @@ const base: SaleSummary = {
   covered: false,
   confirmedAmountCents: 0,
   latestAttempt: null,
+  attemptCount: 0,
+  transfers: [],
+  exceptions: [],
 };
 
 const attempt = (nextAction: string) => ({
