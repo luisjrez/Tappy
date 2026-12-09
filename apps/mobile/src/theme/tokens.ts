@@ -48,6 +48,11 @@ export const brandSurface = {
   text: '#FFFFFF',
 };
 
+export const qrColors = {
+  background: '#FFFFFF',
+  foreground: '#000000',
+};
+
 export const textScale = {
   display: 1.5,
   body: 2,

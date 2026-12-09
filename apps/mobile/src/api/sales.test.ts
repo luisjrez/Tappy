@@ -36,6 +36,8 @@ describe('createSale', () => {
         status: 'open',
         beneficiaryName: 'Tienda Demo A SA de CV',
         maskedAccount: '**************6782',
+        covered: false,
+        latestAttempt: null,
       },
     });
     const [url, init] = fetchSpy.mock.calls[0];
