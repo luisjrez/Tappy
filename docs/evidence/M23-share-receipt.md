@@ -66,4 +66,5 @@ Ticket: [#169](https://github.com/luisjrez/Tappy/issues/169) · Historia: [MW7 #
 - El emulador API 24 solo tiene Mensajes como destino. Android abre ese destino directo, sin selector, y `Share.share` resuelve al volver.
 - Mientras la hoja está abierta en Android el botón dice «Preparando comprobante…». Al volver regresa a «Compartir comprobante».
 - Con la build de prueba de M20 instalada en el mismo emulador, Android pregunta qué app abre `tappy://`. Para este recorrido se desinstaló de ese emulador.
+- La fecha se arma con día largo y hora de 24 h (`18 de noviembre de 2026, 05:06 h`). La primera versión usaba `dateStyle`/`timeStyle` y CI falló: su ICU escribe «… de 2026 a las 5:06 a.m.». El formato nuevo da lo mismo de ICU 70 a 78 (Node 16 a 24).
 - El comprobante no es fiscal. Compartirlo no acredita entrega al destinatario ni integración bancaria real: los pagos son eventos sintéticos.

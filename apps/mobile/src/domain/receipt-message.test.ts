@@ -23,7 +23,7 @@ describe('receiptMessage', () => {
         'Referencia: K7Q2M9X4TB',
         'Monto recibido: $300.10',
         'Concepto: Pedido de pan',
-        'Fecha del banco: 18 de noviembre de 2026, 5:06 a.m.',
+        'Fecha del banco: 18 de noviembre de 2026, 05:06 h',
         'Cuenta: Panadería Aurora SA de CV · ···· 4821',
         'No es un comprobante fiscal.',
       ].join('\n'),
@@ -38,7 +38,7 @@ describe('receiptMessage', () => {
     const message = receiptMessage(receipt({ concept: null, datedBy: 'reception' }));
 
     expect(message).not.toContain('Concepto');
-    expect(message).toContain('Fecha de recepción: 18 de noviembre de 2026, 5:06 a.m.');
+    expect(message).toContain('Fecha de recepción: 18 de noviembre de 2026, 05:06 h');
   });
 
   it('opens a sale under review with the review warning instead of a reception heading', () => {

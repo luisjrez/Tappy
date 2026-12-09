@@ -150,7 +150,7 @@ describe('charge receipt', () => {
     const message = sharedMessage(share);
     expect(message).toContain('Referencia: K7Q2M9X4TB');
     expect(message).toContain('Monto recibido: $300.10');
-    expect(message).toContain('Fecha del banco: 8 de diciembre de 2026, 12:05 p.m.');
+    expect(message).toContain('Fecha del banco: 8 de diciembre de 2026, 12:05 h');
     expect(message).toContain('···· 4821');
     expect(message).toContain('Simulado');
     expect(message).not.toContain('TX-SECRET-ID-1');
