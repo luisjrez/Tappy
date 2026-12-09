@@ -54,6 +54,7 @@ export const qrColors = {
 };
 
 export const textScale = {
+  compact: 1.3,
   display: 1.5,
   body: 2,
 };
@@ -68,3 +69,5 @@ export const fonts = {
 export const space = { 4: 4, 8: 8, 12: 12, 16: 16, 20: 20, 24: 24, 32: 32, 48: 48 };
 
 export const radius = { sm: 8, md: 12, lg: 16, pill: 999 };
+
+export const touchTarget = 48;

@@ -159,4 +159,18 @@ describe('history', () => {
     ]);
     expect(screen.queryByTestId('history-search')).toBeNull();
   });
+
+  it('gives every filter a touch target of at least 48 points', async () => {
+    routeFetch({
+      'GET /auth/me': me,
+      'GET /merchants': singleMerchant,
+      'GET /sales': page([], null),
+    });
+    await openHistory();
+
+    await screen.findByTestId('history-filter-all');
+    for (const chip of screen.getAllByTestId(/^history-filter-/)) {
+      expect(chip).toHaveStyle({ minHeight: 48 });
+    }
+  });
 });

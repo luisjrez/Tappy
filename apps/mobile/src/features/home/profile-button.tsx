@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { initialsOf } from '@/domain/initials';
 import { useMerchantSelection } from '@/features/merchant/selected-merchant';
-import { fonts, radius, textScale } from '@/theme/tokens';
+import { fonts, radius, textScale, touchTarget } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
 
 export const ProfileButton = ({ email }: { email: string }) => {
@@ -21,7 +21,8 @@ export const ProfileButton = ({ email }: { email: string }) => {
       style={[styles.avatar, { backgroundColor: colors.brand }]}
     >
       <Text
-        maxFontSizeMultiplier={textScale.body}
+        testID="home-profile-initials"
+        maxFontSizeMultiplier={textScale.display}
         style={[styles.initials, { color: colors.onBrand }]}
       >
         {initialsOf(name)}
@@ -32,8 +33,8 @@ export const ProfileButton = ({ email }: { email: string }) => {
 
 const styles = StyleSheet.create({
   avatar: {
-    width: 48,
-    height: 48,
+    width: touchTarget,
+    height: touchTarget,
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',

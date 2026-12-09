@@ -1,11 +1,12 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, RefreshControl, StyleSheet, Text } from 'react-native';
 
 import { problemKind } from '@/api/problem';
 import type { SaleSummary } from '@/api/sales';
 import { chargeStateOf } from '@/charge/charge-state';
 import { AppButton } from '@/components/app-button';
+import { ScreenScrollView } from '@/components/screen-scroll-view';
 import { StatusBadge } from '@/components/status-badge';
 import { RestoringScreen } from '@/features/session/session-status-screen';
 import { useSession } from '@/session/session-context';
@@ -25,6 +26,7 @@ import {
   WaitingPayment,
 } from './charge-states';
 import { quotaWaitSeconds, useSale } from './queries';
+import { useChargeAnnouncement } from './use-charge-announcement';
 import { useQrAttempt } from './use-qr-attempt';
 
 const updatedFormatter = new Intl.DateTimeFormat('es-MX', {
@@ -69,6 +71,10 @@ export const ChargeDetailScreen = () => {
   const sale = useSale(id);
   const [refreshing, setRefreshing] = useState(false);
   const { request: qrRequest, requestQr: handleRequestQr } = useQrAttempt(id, sale.data);
+  useChargeAnnouncement(
+    sale.data === undefined ? null : chargeStateOf(sale.data),
+    sale.data?.amountCents ?? 0,
+  );
 
   if (state.status === 'restoring') {
     return <RestoringScreen />;
@@ -99,7 +105,7 @@ export const ChargeDetailScreen = () => {
   const canRetry = chargeState === 'retry_available';
 
   return (
-    <ScrollView
+    <ScreenScrollView
       testID="charge-detail-screen"
       style={{ backgroundColor: colors.canvas }}
       contentContainerStyle={styles.content}
@@ -192,7 +198,7 @@ export const ChargeDetailScreen = () => {
         variant="secondary"
         onPress={goHome}
       />
-    </ScrollView>
+    </ScreenScrollView>
   );
 };
 

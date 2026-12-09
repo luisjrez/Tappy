@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor } from 'expo-router/testing-library';
+import { TextInput } from 'react-native';
 
 import { memorySessionStorage } from '@/test-utils/memory-session-storage';
 import { renderApp, testApiUrl } from '@/test-utils/render-app';
@@ -103,6 +104,15 @@ describe('login', () => {
     await fireEvent.press(screen.getByTestId('login-submit'));
 
     expect(await screen.findByTestId('home-identity')).toBeOnTheScreen();
+  });
+
+  it('moves from the email to the password with the keyboard', async () => {
+    const focus = jest.spyOn(TextInput.prototype, 'focus');
+    await openLogin();
+
+    await fireEvent(screen.getByTestId('login-email'), 'submitEditing');
+
+    expect(focus.mock.contexts.map((input) => input.props.testID)).toEqual(['login-password']);
   });
 
   it('marks invalid fields next to their inputs', async () => {

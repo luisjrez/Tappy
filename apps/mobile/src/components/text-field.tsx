@@ -1,4 +1,12 @@
-import { StyleSheet, Text, TextInput, type TextInputProps, View } from 'react-native';
+import type { Ref } from 'react';
+import {
+  StyleSheet,
+  Text,
+  TextInput,
+  type TextInputInstance,
+  type TextInputProps,
+  View,
+} from 'react-native';
 
 import { fonts, radius, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
@@ -15,13 +23,15 @@ type TextFieldProps = Pick<
   | 'returnKeyType'
   | 'onSubmitEditing'
   | 'editable'
+  | 'submitBehavior'
 > & {
+  ref?: Ref<TextInputInstance>;
   testID: string;
   label: string;
   error?: string;
 };
 
-export const TextField = ({ testID, label, error, ...input }: TextFieldProps) => {
+export const TextField = ({ ref, testID, label, error, ...input }: TextFieldProps) => {
   const colors = useColors();
   const borderColor = error ? colors.error : colors.textSecondary;
   return (
@@ -33,6 +43,7 @@ export const TextField = ({ testID, label, error, ...input }: TextFieldProps) =>
         {label}
       </Text>
       <TextInput
+        ref={ref}
         testID={testID}
         accessibilityLabel={label}
         accessibilityHint={error}

@@ -1,0 +1,26 @@
+appId: ${APP_ID}
+name: Open the app on the welcome screen, signing out an existing session
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: '(welcome-title|home-profile)'
+    timeout: 60000
+- runFlow:
+    when:
+      visible:
+        id: home-profile
+    commands:
+      - tapOn:
+          id: home-profile
+      - scrollUntilVisible:
+          element:
+            id: profile-sign-out
+          centerElement: true
+      - waitForAnimationToEnd
+      - tapOn:
+          id: profile-sign-out
+      - extendedWaitUntil:
+          visible:
+            id: welcome-title
+          timeout: 15000

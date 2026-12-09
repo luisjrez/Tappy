@@ -1,0 +1,38 @@
+Page: mx.tappy.mobile.dev
+App: mx.tappy.mobile.dev
+Snapshot: 33 visible nodes
+Warning: possible repeated nav subtree detected.
+@e1 [application] "Tappy Dev"
+  @e2 [navigation-bar] "Cobro"
+    @e3 [button] "Perfil"
+    @e4 [text] "Cobro"
+  @e5 [other] "charge-detail-screen" [scrollable]
+    @e6 [scroll-area] [scrollable]
+      @e7 [other] "Pendiente"
+        @e8 [other] "charge-status-icon"
+          @e9 [image] "clock"
+      @e10 [text] "Esperando a tu cliente"
+        @e11 [text] "Esperando a tu cliente"
+      @e12 [text] "1,000,000 pesos"
+        @e13 [text] "1,000,000 pesos"
+      @e14 [image] "Código QR para pagar 1,000,000 pesos"
+      @e15 [text] "Tu cliente lo escanea desde la app de su banco."
+        @e16 [text] [same label as parent]
+      @e17 [text] "Vence a las 5:44 a.m."
+        @e18 [text] "Vence a las 5:44 a.m."
+      @e19 [text] "Panadería Aurora Demo SA de CV"
+        @e20 [text] [same label as parent]
+      @e21 [text] "Cuenta ···· 0012"
+        @e22 [text] "Cuenta ···· 0012"
+      @e23 [text] "PBPRAP7AGC"
+        @e24 [text] "PBPRAP7AGC"
+      @e25 [text] "Entrega el pedido solo cuando veas «Pago recibido»."
+        @e26 [text] [same label as parent]
+      @e27 [text] "Salir de esta pantalla no cancela el cobro: el QR sigue vigente hasta las 5:44 a.m."
+        @e28 [text] [same label as parent]
+      @e29 [button] "Volver a Inicio"
+      @e30 [other] "Vertical scroll bar, 2 pages" [scrollable]
+      @e31 [other] "Horizontal scroll bar, 1 page" [scrollable]
+      @e32 [other] "Vertical scroll bar, 2 pages" [scrollable]
+      @e33 [other] "Horizontal scroll bar, 1 page" [scrollable]
+      [content below scroll-area hidden]

@@ -1,0 +1,56 @@
+appId: ${APP_ID}
+name: M18 keyboard — the login and new charge actions stay reachable above the keyboard
+---
+- runFlow: flows/start-signed-out.yaml
+- scrollUntilVisible:
+    element:
+      id: welcome-login-button
+    centerElement: true
+- waitForAnimationToEnd
+- tapOn:
+    id: welcome-login-button
+- tapOn:
+    id: login-email
+- inputText: ${EMAIL}
+- pressKey: Enter
+- inputText: ${PASSWORD}
+- scrollUntilVisible:
+    element:
+      id: login-submit
+    centerElement: true
+    visibilityPercentage: 100
+    timeout: 5000
+- takeScreenshot: login-keyboard
+- tapOn:
+    id: login-submit
+- extendedWaitUntil:
+    visible:
+      id: '(merchant-option-${MERCHANT_ID}|merchant-name)'
+    timeout: 30000
+- runFlow:
+    when:
+      visible:
+        id: merchant-option-${MERCHANT_ID}
+    commands:
+      - tapOn:
+          id: merchant-option-${MERCHANT_ID}
+- scrollUntilVisible:
+    element:
+      id: home-new-charge
+    centerElement: true
+- waitForAnimationToEnd
+- tapOn:
+    id: home-new-charge
+- tapOn:
+    id: charge-amount
+- inputText: '300.10'
+- tapOn:
+    id: charge-concept
+- inputText: Pedido de prueba
+- scrollUntilVisible:
+    element:
+      id: charge-review
+    centerElement: true
+    visibilityPercentage: 100
+    timeout: 5000
+- takeScreenshot: charge-keyboard

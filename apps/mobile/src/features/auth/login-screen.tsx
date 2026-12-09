@@ -1,9 +1,9 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { ScrollView, StyleSheet, Text } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRef, useState } from 'react';
+import { StyleSheet, Text, type TextInputInstance } from 'react-native';
 
 import { AppButton } from '@/components/app-button';
+import { ScreenScrollView } from '@/components/screen-scroll-view';
 import { TextField } from '@/components/text-field';
 import { useSession } from '@/session/session-context';
 import { fonts, space, textScale } from '@/theme/tokens';
@@ -22,6 +22,7 @@ export const LoginScreen = ({ apiUrl }: { apiUrl: string }) => {
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<LoginFeedback>(noFeedback);
+  const passwordInput = useRef<TextInputInstance>(null);
   const canSubmit = email.trim() !== '' && password !== '' && !submitting;
 
   const submit = async () => {
@@ -44,74 +45,75 @@ export const LoginScreen = ({ apiUrl }: { apiUrl: string }) => {
   const handleSubmit = () => {
     void submit();
   };
+  const focusPassword = () => passwordInput.current?.focus();
 
   return (
-    <SafeAreaView style={[styles.screen, { backgroundColor: colors.canvas }]} edges={['bottom']}>
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        automaticallyAdjustKeyboardInsets
+    <ScreenScrollView
+      style={[styles.screen, { backgroundColor: colors.canvas }]}
+      contentContainerStyle={styles.content}
+    >
+      <Text
+        testID="login-title"
+        accessibilityRole="header"
+        maxFontSizeMultiplier={textScale.display}
+        style={[styles.title, { color: colors.textPrimary }]}
       >
+        Inicia sesión
+      </Text>
+      <Text
+        maxFontSizeMultiplier={textScale.body}
+        style={[styles.body, { color: colors.textSecondary }]}
+      >
+        Usa la cuenta de operador que te dio tu administrador.
+      </Text>
+      <TextField
+        testID="login-email"
+        label="Correo"
+        value={email}
+        onChangeText={setEmail}
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoComplete="email"
+        textContentType="username"
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={focusPassword}
+        editable={!submitting}
+        error={feedback.fields.email}
+      />
+      <TextField
+        ref={passwordInput}
+        testID="login-password"
+        label="Contraseña"
+        value={password}
+        onChangeText={setPassword}
+        secureTextEntry
+        autoCapitalize="none"
+        autoComplete="current-password"
+        textContentType="password"
+        returnKeyType="go"
+        onSubmitEditing={handleSubmit}
+        editable={!submitting}
+        error={feedback.fields.password}
+      />
+      {feedback.general ? (
         <Text
-          testID="login-title"
-          accessibilityRole="header"
-          maxFontSizeMultiplier={textScale.display}
-          style={[styles.title, { color: colors.textPrimary }]}
-        >
-          Inicia sesión
-        </Text>
-        <Text
+          testID="login-error"
+          accessibilityRole="alert"
+          accessibilityLiveRegion="polite"
           maxFontSizeMultiplier={textScale.body}
-          style={[styles.body, { color: colors.textSecondary }]}
+          style={[styles.error, { color: colors.error }]}
         >
-          Usa la cuenta de operador que te dio tu administrador.
+          {feedback.general}
         </Text>
-        <TextField
-          testID="login-email"
-          label="Correo"
-          value={email}
-          onChangeText={setEmail}
-          keyboardType="email-address"
-          autoCapitalize="none"
-          autoComplete="email"
-          textContentType="username"
-          returnKeyType="next"
-          editable={!submitting}
-          error={feedback.fields.email}
-        />
-        <TextField
-          testID="login-password"
-          label="Contraseña"
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-          autoCapitalize="none"
-          autoComplete="current-password"
-          textContentType="password"
-          returnKeyType="go"
-          onSubmitEditing={handleSubmit}
-          editable={!submitting}
-          error={feedback.fields.password}
-        />
-        {feedback.general ? (
-          <Text
-            testID="login-error"
-            accessibilityRole="alert"
-            accessibilityLiveRegion="polite"
-            maxFontSizeMultiplier={textScale.body}
-            style={[styles.error, { color: colors.error }]}
-          >
-            {feedback.general}
-          </Text>
-        ) : null}
-        <AppButton
-          testID="login-submit"
-          label={submitting ? 'Entrando…' : 'Entrar'}
-          onPress={handleSubmit}
-          disabled={!canSubmit}
-        />
-      </ScrollView>
-    </SafeAreaView>
+      ) : null}
+      <AppButton
+        testID="login-submit"
+        label={submitting ? 'Entrando…' : 'Entrar'}
+        onPress={handleSubmit}
+        disabled={!canSubmit}
+      />
+    </ScreenScrollView>
   );
 };
 

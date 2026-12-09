@@ -4,7 +4,7 @@ import type { DayTotal, PeriodSummary } from '@/api/summary';
 import { type PeriodKind, periodLabel } from '@/domain/calendar-date';
 import { formatMXN, spokenMXN } from '@/domain/money';
 import { toReceivedSummary } from '@/domain/summary-view';
-import { fonts, radius, space, textScale } from '@/theme/tokens';
+import { fonts, radius, space, textScale, touchTarget } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
 
 type PeriodOption = { kind: PeriodKind; label: string };
@@ -171,7 +171,7 @@ export const DayList = ({ days }: { days: DayTotal[] }) => (
 const styles = StyleSheet.create({
   tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },
   tab: {
-    minHeight: 44,
+    minHeight: touchTarget,
     borderWidth: 1.5,
     borderRadius: radius.pill,
     paddingHorizontal: space[16],
