@@ -1,33 +1,13 @@
 appId: ${APP_ID}
 name: M18 accessibility tour — login, charge and queries against the isolated backend
 ---
-- launchApp
-- extendedWaitUntil:
-    visible:
-      id: '(welcome-title|home-profile)'
-    timeout: 60000
-- runFlow:
-    when:
-      visible:
-        id: home-profile
-    commands:
-      - tapOn:
-          id: home-profile
-      - scrollUntilVisible:
-          element:
-            id: profile-sign-out
-          centerElement: true
-      - tapOn:
-          id: profile-sign-out
-      - extendedWaitUntil:
-          visible:
-            id: welcome-title
-          timeout: 15000
+- runFlow: flows/start-signed-out.yaml
 - takeScreenshot: 01-welcome
 - scrollUntilVisible:
     element:
       id: welcome-login-button
     centerElement: true
+- waitForAnimationToEnd
 - tapOn:
     id: welcome-login-button
 - extendedWaitUntil:
@@ -50,6 +30,7 @@ name: M18 accessibility tour — login, charge and queries against the isolated 
     element:
       id: merchant-option-${MERCHANT_ID}
     centerElement: true
+- waitForAnimationToEnd
 - tapOn:
     id: merchant-option-${MERCHANT_ID}
 - extendedWaitUntil:
@@ -61,6 +42,7 @@ name: M18 accessibility tour — login, charge and queries against the isolated 
     element:
       id: home-new-charge
     centerElement: true
+- waitForAnimationToEnd
 - tapOn:
     id: home-new-charge
 - extendedWaitUntil:
@@ -74,6 +56,7 @@ name: M18 accessibility tour — login, charge and queries against the isolated 
     element:
       id: charge-concept
     centerElement: true
+- waitForAnimationToEnd
 - tapOn:
     id: charge-concept
 - inputText: Pedido de prueba sintetico
@@ -89,6 +72,7 @@ name: M18 accessibility tour — login, charge and queries against the isolated 
       id: charge-confirm
     centerElement: true
 - scroll
+- waitForAnimationToEnd
 - tapOn:
     id: charge-confirm
 - extendedWaitUntil:
@@ -101,6 +85,7 @@ name: M18 accessibility tour — login, charge and queries against the isolated 
       id: charge-show-qr
     centerElement: true
 - scroll
+- waitForAnimationToEnd
 - tapOn:
     id: charge-show-qr
 - extendedWaitUntil:
@@ -118,6 +103,7 @@ name: M18 accessibility tour — login, charge and queries against the isolated 
       id: charge-done
     centerElement: true
 - scroll
+- waitForAnimationToEnd
 - tapOn:
     id: charge-done
 - extendedWaitUntil:

@@ -32,13 +32,12 @@ export const StatusBadge = ({ testID, status }: { testID: string; status: string
   const color = toneColor(presentation.tone, colors);
   return (
     <View testID={testID} style={[styles.badge, { borderColor: color }]} accessible>
-      <View
+      <AppSymbol
         testID={`${testID}-icon`}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      >
-        <AppSymbol name={symbols[presentation.icon]} size={18} tintColor={color} />
-      </View>
+        name={symbols[presentation.icon]}
+        size={18}
+        tintColor={color}
+      />
       <Text maxFontSizeMultiplier={textScale.body} style={[styles.label, { color }]}>
         {presentation.label}
       </Text>

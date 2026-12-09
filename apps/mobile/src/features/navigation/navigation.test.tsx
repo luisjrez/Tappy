@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor } from 'expo-router/testing-library';
-import { Text } from 'react-native';
+import { Platform, Text } from 'react-native';
 
 import { HistoryScreen } from '@/features/history/history-screen';
 import { HomeScreen } from '@/features/home/home-screen';
@@ -104,7 +104,7 @@ describe('home and daily navigation', () => {
     jest.restoreAllMocks();
   });
 
-  it('keeps the tab title, tab labels and profile initials inside their frames with large text', async () => {
+  it('keeps the tab title, iOS tab labels and profile initials inside their frames with large text', async () => {
     const { rendered } = openApp({
       'GET /merchants': merchants(['m-1', 'Panadería Aurora']),
       'GET /merchants/m-1/receiver': receiver,
@@ -118,7 +118,23 @@ describe('home and daily navigation', () => {
     expect(title).toHaveProp('maxFontSizeMultiplier', 1.5);
     expect(title).toHaveProp('accessibilityRole', 'header');
     expect(screen.getByTestId('home-profile-initials')).toHaveProp('maxFontSizeMultiplier', 1.5);
-    expect(screen.getByTestId('tab-label-Historial')).toHaveProp('maxFontSizeMultiplier', 1.3);
+    expect(screen.getByTestId('tab-label-Historial')).toHaveProp('maxFontSizeMultiplier', 1);
+  });
+
+  it('lets Android tab labels grow with large text because its tab bar has room for them', async () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    const { rendered } = openApp({
+      'GET /merchants': merchants(['m-1', 'Panadería Aurora']),
+      'GET /merchants/m-1/receiver': receiver,
+      'GET /merchants/m-1/summary': daily('m-1', 0),
+      'GET /sales': page([]),
+    });
+    await rendered;
+
+    expect(await screen.findByTestId('tab-label-Historial')).toHaveProp(
+      'maxFontSizeMultiplier',
+      1.3,
+    );
   });
 
   it('shows received today from the daily summary and recent charges as a partial list', async () => {

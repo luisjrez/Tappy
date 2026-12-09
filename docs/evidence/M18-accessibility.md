@@ -19,11 +19,11 @@ Ticket: [#164](https://github.com/luisjrez/Tappy/issues/164) · Historia: [MW5 #
 - **Texto grande:**
   - Título de pestaña con `maxFontSizeMultiplier` 1.5, una línea y rol de encabezado (a AX5 se cortaba).
   - Iniciales del avatar a 1.5 (se salían del círculo).
-  - Etiquetas de pestaña a 1.3.
+  - Etiquetas de pestaña: en iOS no crecen, como la barra de pestañas nativa de UIKit (el lector usa la etiqueta). En Android crecen hasta 1.3×. Tamaño 10, el del rótulo por defecto de la librería: con 12, el iPhone SE (barra de 49 pt sin inset inferior) recortaba las letras aun con texto normal.
 - **Iconos** (`AppSymbol`):
   - En Android, `expo-symbols` dibuja un glifo de fuente que crecía con `fontScale` y se recortaba en su caja (insignias de estado y pestañas a 2.0). Ahora el glifo compensa la escala y conserva la caja.
   - Los iconos son decorativos (siempre hay texto al lado) y quedan ocultos al lector. TalkBack exponía el glifo privado `U+E8B5` como texto de la insignia.
-- **Tamaño táctil:** `touchTarget = 48`; los chips de Historial y las pestañas de periodo de Resumen tienen al menos 48 de alto.
+- **Tamaño táctil:** `touchTarget = 48`. Los chips de Historial, las pestañas de periodo de Resumen y el avatar de Inicio miden al menos 48. Auditoría del resto: botones 56, campos 52, filas de lista 56, tarjetas de cobro más de 48 con su relleno, y botón atrás nativo 44 pt en iOS / 48 dp en Android. El número de paso de Ayuda (36) y la fila de día de Resumen (44) no son interactivos.
 
 ## Red / Green
 
@@ -41,11 +41,11 @@ Ticket: [#164](https://github.com/luisjrez/Tappy/issues/164) · Historia: [MW5 #
 
 ## Trazabilidad
 
-| UC → AC → TC           | Automatizada                                                                                                                                                                                                                                                             | Manual / nativa                                                                                                                                                                                                                        | Resultado                                                                                           |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| M18-UC01 → AC01 → TC01 | Pruebas de teclado, texto grande, áreas seguras e iconos (arriba). `e2e/a11y-tour.yaml`: login, nuevo cobro por el monto máximo, revisión, QR, Inicio con cobro en curso, Historial, Resumen, Ayuda y Perfil, todo con Enter del teclado y `scrollUntilVisible` centrado | Recorrido de Maestro en los 4 dispositivos, normal y 200 %, claro y oscuro (tabla abajo). Rotación: `orientation: 'portrait'` en `app.config.ts` (M01 §2.1: solo vertical)                                                             | **PASS** — 8/8 recorridos                                                                           |
-| M18-UC02 → AC02 → TC02 | Anuncios (arriba). El importe lleva etiqueta hablada («300 pesos con 10 centavos») y el QR «Código QR para pagar 300 pesos con 10 centavos» desde M09                                                                                                                    | **TalkBack** (Pixel, API 36): árbol de accesibilidad de la pantalla del QR y anuncio real de «Pago recibido» al llegar el webhook sintético. **VoiceOver**: el simulador de iOS no lo trae; se auditó el árbol de accesibilidad de iOS | **PASS con limitación** — TalkBack ejecutado; VoiceOver en un iPhone físico **NOT_RUN** (ver abajo) |
-| M18-UC03 → AC03 → TC03 | Tamaño táctil ≥ 48                                                                                                                                                                                                                                                       | Contraste WCAG sobre los tokens de `src/theme/tokens.ts` en ambos temas (tabla abajo). Movimiento: la app no tiene animaciones propias                                                                                                 | **PASS**                                                                                            |
+| UC → AC → TC           | Automatizada                                                                                                                                                                                                                                                             | Manual / nativa                                                                                                                                                                                                                                            | Resultado                                                                                                                 |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| M18-UC01 → AC01 → TC01 | Pruebas de teclado, texto grande, áreas seguras e iconos (arriba). `e2e/a11y-tour.yaml`: login, nuevo cobro por el monto máximo, revisión, QR, Inicio con cobro en curso, Historial, Resumen, Ayuda y Perfil, todo con Enter del teclado y `scrollUntilVisible` centrado | Recorrido de Maestro en los 4 dispositivos, normal y 200 %, claro y oscuro (tabla abajo). Rotación: `orientation: 'portrait'` en `app.config.ts` (M01 §2.1: solo vertical)                                                                                 | **PASS** — 8/8 recorridos, más el iPhone SE a AX5 después de corregir las etiquetas de pestaña                            |
+| M18-UC02 → AC02 → TC02 | Anuncios (arriba). El importe lleva etiqueta hablada («300 pesos con 10 centavos») y el QR «Código QR para pagar 300 pesos con 10 centavos» desde M09                                                                                                                    | **TalkBack** (Pixel, API 36): árbol de accesibilidad de la pantalla del QR y anuncio real de «Pago recibido» al llegar el webhook sintético. **VoiceOver**: el simulador de iOS no lo trae; se auditó el árbol de accesibilidad de iOS                     | **Pendiente** — TalkBack PASS; VoiceOver **NOT_RUN** (necesita un iPhone físico). No cuenta como PASS                     |
+| M18-UC03 → AC03 → TC03 | Tamaño táctil ≥ 48                                                                                                                                                                                                                                                       | Contraste WCAG calculado sobre los tokens de `src/theme/tokens.ts` en ambos temas (tabla abajo). Movimiento: recorrido completo en el iPhone 16 Pro con «Reducir movimiento» activado, AX5 y oscuro ([recorrido](M18/tour-pro-dark-ax5-reduce-motion.png)) | **PASS con limitación** — contraste calculado, no medido en pantalla; Android con animaciones en 0 sin recorrido completo |
 
 ### UC01 — Recorrido por dispositivo
 
@@ -58,6 +58,7 @@ Candidato con los cambios de este ticket. Cada recorrido entra con el teclado, c
 | Emulador 360 dp, API 24      | **PASS** — [recorrido](M18/tour-small-default.png) | **PASS** (2.0, claro: Android 7 no tiene tema oscuro) — [recorrido](M18/tour-small-200.png) |
 | Pixel 9 Pro XL, API 36       | **PASS** — [recorrido](M18/tour-pixel-default.png) | **PASS** (2.0) — [recorrido](M18/tour-pixel-dark-200.png)                                   |
 
+- Los recorridos del iPhone SE a AX5 y de API 24 a 2.0 se repitieron después de corregir las etiquetas de pestaña; las capturas enlazadas son las de esa corrida.
 - En ninguna captura se cortan importes ni acciones. A 2.0 en API 24 las etiquetas de pestaña quedan justas pero completas.
 - Maestro no detecta si el teclado tapa un control. `e2e/keyboard.yaml` exige que «Entrar» y «Revisar cobro» se vean al 100 % con el teclado abierto, después de desplazarse.
 - Fallos de herramienta durante las corridas, ninguno de la app:
@@ -70,11 +71,12 @@ Candidato con los cambios de este ticket. Cada recorrido entra con el teclado, c
 
 Antes/después:
 
-| Caso                                                                        | Antes                                     | Después                                    |
-| --------------------------------------------------------------------------- | ----------------------------------------- | ------------------------------------------ |
-| Teclado de Android tapa «Entrar» (Pixel, 2.0)                               | [antes](M18/android-keyboard-before.png)  | [después](M18/android-keyboard-after.png)  |
-| Título de pestaña cortado a AX5 (iPhone SE)                                 | [antes](M18/ios-se-ax5-header-before.png) | [después](M18/ios-se-ax5-header-after.png) |
-| Iconos recortados a 2.0: insignia «Pendiente» y pestañas (Pixel, Historial) | [antes](M18/android-200-icons-before.png) | [después](M18/android-200-icons-after.png) |
+| Caso                                                                                                | Antes                                                    | Después                                          |
+| --------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------ |
+| Teclado de Android tapa «Entrar» (Pixel, 2.0)                                                       | [antes](M18/android-keyboard-before.png)                 | [después](M18/android-keyboard-after.png)        |
+| Título de pestaña cortado a AX5 (iPhone SE)                                                         | [antes](M18/ios-se-ax5-header-before.png)                | [después](M18/ios-se-ax5-header-after.png)       |
+| Iconos recortados a 2.0: insignia «Pendiente» y pestañas (Pixel, Historial)                         | [antes](M18/android-200-icons-before.png)                | [después](M18/android-200-icons-after.png)       |
+| Etiquetas de pestaña recortadas en el iPhone SE (rótulo propio a 12; hallazgo de la review de Spec) | [antes](M18/ios-se-tab-labels-before.png) (texto normal) | [después](M18/ios-se-tab-labels-after.png) (AX5) |
 
 ### UC02 — Lector de pantalla
 
@@ -133,14 +135,32 @@ Contraste WCAG 2.x calculado sobre los valores de `src/theme/tokens.ts`:
 | #000000 / #FFFFFF              | QR                                | 21.00    | 21.00    | 3      |
 
 - `border` solo dibuja el contorno de tarjetas. Es decorativo: el contenido de la tarjeta ya tiene su propio contraste, y WCAG 1.4.11 no lo exige. El borde de los campos usa `textSecondary` (7.76 / 9.91) y el de los botones y chips `brand` (7.56 / 12.67), así que el `border.control` que pedía M01 §2.3 lo cubren esos tokens.
-- Movimiento: no hay animaciones propias (ni Reanimated ni `Animated` en `src/`). Solo `ActivityIndicator`, `RefreshControl` y las transiciones nativas de navegación, que siguen el ajuste «Reducir movimiento» del sistema. Los estados siempre se muestran como texto.
+- Movimiento: no hay animaciones propias (ni Reanimated ni `Animated` en `src/`). Solo `ActivityIndicator`, `RefreshControl` y las transiciones nativas de navegación, que siguen el ajuste del sistema. Los estados siempre se muestran como texto.
+  - iOS: el recorrido completo pasa en el iPhone 16 Pro con «Reducir movimiento» (AX5, oscuro).
+  - Android: con las animaciones del sistema en 0, Maestro no completó el recorrido. En el Pixel se colgó al escribir; en API 24 tocó «Cerrar sesión» sin que llegara el toque (el backend no registró `logout`).
+  - Lo mismo pasó en el iPhone SE con «Reducir movimiento». Ahí, «Cerrar sesión» pulsado con agent-device cerró sesión (`POST /auth/logout` 204, pantalla «Cerraste sesión.»), y en API 24 con animaciones en 0 también (`logout` 204). La app responde; el fallo es de Maestro con animaciones reducidas.
+  - Android con animaciones en 0 queda **sin recorrido completo**.
+
+## Limitaciones y decisiones pendientes
+
+Observaciones de la review de Spec (2026-12-09):
+
+| Tema                          | Estado                                                                                                                                                                                        |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| VoiceOver en un iPhone físico | **NOT_RUN**. El simulador no lo trae. AC02 queda pendiente hasta ejecutarlo o hasta que el dueño del producto acepte la limitación                                                            |
+| Orden de foco de TalkBack     | Tomado del árbol de accesibilidad (`uiautomator dump`). Los gestos inyectados no movieron el foco en el emulador                                                                              |
+| Teclado                       | Se cubrió el teclado del sistema (M01: «teclado del sistema»): Enter avanza entre campos y los botones quedan sobre el teclado. Teclado físico (Full Keyboard Access, Tab/D-pad): **NOT_RUN** |
+| Temas y escalas               | Cada dispositivo corrió claro con texto normal y oscuro al 200 %. Cada tema y cada escala quedan cubiertos; las cuatro combinaciones no                                                       |
+| Contraste                     | Calculado sobre los tokens; no medido con un inspector sobre la pantalla renderizada                                                                                                          |
+| Límites de texto              | Título de pestaña 1.5×, iniciales 1.5×, etiquetas de pestaña fijas en iOS y 1.3× en Android. El cuerpo sigue en 2× y los montos grandes en 1.5× (M17). **Decisión del dueño del producto**    |
+| `border.control` (M01 §2.3)   | Sin token propio. Los bordes de controles usan `textSecondary` y `brand`, que pasan 3:1                                                                                                       |
 
 ## Checks
 
 `npm run verify` en `apps/mobile` (Node 22.18) con salida 0:
 
 - storybook:generate, Prettier, ESLint y `tsc`;
-- Jest **298/298** en 54 suites;
+- Jest **299/299** en 54 suites;
 - `node --test` **6/6**.
 
 Antes de este ticket había 284 pruebas de Jest (M17).

@@ -1,6 +1,6 @@
 import { Tabs } from 'expo-router';
 import type { SymbolViewProps } from 'expo-symbols';
-import { type ColorValue, StyleSheet, Text } from 'react-native';
+import { type ColorValue, Platform, StyleSheet, Text } from 'react-native';
 
 import { AppSymbol } from '@/components/app-symbol';
 import { fonts, textScale } from '@/theme/tokens';
@@ -36,7 +36,7 @@ const TabLabel = ({ color, children }: TabLabelProps) => (
   <Text
     testID={`tab-label-${children}`}
     numberOfLines={1}
-    maxFontSizeMultiplier={textScale.compact}
+    maxFontSizeMultiplier={Platform.OS === 'ios' ? 1 : textScale.compact}
     style={[styles.tabLabel, { color }]}
   >
     {children}
@@ -85,5 +85,5 @@ export const TabsLayout = () => {
 
 const styles = StyleSheet.create({
   headerTitle: { fontFamily: fonts.semibold, fontSize: 17 },
-  tabLabel: { fontFamily: fonts.medium, fontSize: 12 },
+  tabLabel: { fontFamily: fonts.medium, fontSize: 10 },
 });

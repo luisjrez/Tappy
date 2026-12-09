@@ -2,12 +2,11 @@ import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, RefreshControl, StyleSheet, Text } from 'react-native';
 
-import { ScreenScrollView } from '@/components/screen-scroll-view';
 import { problemKind } from '@/api/problem';
 import type { SaleSummary } from '@/api/sales';
-import { useChargeAnnouncement } from '@/charge/charge-announcement';
 import { chargeStateOf } from '@/charge/charge-state';
 import { AppButton } from '@/components/app-button';
+import { ScreenScrollView } from '@/components/screen-scroll-view';
 import { StatusBadge } from '@/components/status-badge';
 import { RestoringScreen } from '@/features/session/session-status-screen';
 import { useSession } from '@/session/session-context';
@@ -27,6 +26,7 @@ import {
   WaitingPayment,
 } from './charge-states';
 import { quotaWaitSeconds, useSale } from './queries';
+import { useChargeAnnouncement } from './use-charge-announcement';
 import { useQrAttempt } from './use-qr-attempt';
 
 const updatedFormatter = new Intl.DateTimeFormat('es-MX', {

@@ -52,11 +52,7 @@ export const ListRow = ({
   const spoken = detail === undefined ? label : `${label}, ${detail}`;
   const content = (
     <>
-      <View
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        style={[styles.icon, { backgroundColor: colors.subtle }]}
-      >
+      <View style={[styles.icon, { backgroundColor: colors.subtle }]}>
         <AppSymbol
           name={icon}
           size={20}

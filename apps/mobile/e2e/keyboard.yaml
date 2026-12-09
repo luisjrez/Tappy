@@ -1,32 +1,12 @@
 appId: ${APP_ID}
 name: M18 keyboard — the login and new charge actions stay reachable above the keyboard
 ---
-- launchApp
-- extendedWaitUntil:
-    visible:
-      id: '(welcome-title|home-profile)'
-    timeout: 60000
-- runFlow:
-    when:
-      visible:
-        id: home-profile
-    commands:
-      - tapOn:
-          id: home-profile
-      - scrollUntilVisible:
-          element:
-            id: profile-sign-out
-          centerElement: true
-      - tapOn:
-          id: profile-sign-out
-      - extendedWaitUntil:
-          visible:
-            id: welcome-title
-          timeout: 15000
+- runFlow: flows/start-signed-out.yaml
 - scrollUntilVisible:
     element:
       id: welcome-login-button
     centerElement: true
+- waitForAnimationToEnd
 - tapOn:
     id: welcome-login-button
 - tapOn:
@@ -58,6 +38,7 @@ name: M18 keyboard — the login and new charge actions stay reachable above the
     element:
       id: home-new-charge
     centerElement: true
+- waitForAnimationToEnd
 - tapOn:
     id: home-new-charge
 - tapOn:
