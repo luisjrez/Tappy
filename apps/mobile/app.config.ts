@@ -17,6 +17,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
 
   return {
     ...config,
+    owner: 'manueljf',
     name: identity.name,
     slug: 'tappy',
     version: '0.1.0',
@@ -54,5 +55,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ],
     ],
     experiments: { typedRoutes: true, reactCompiler: true },
+    extra: {
+      eas: { projectId: '7f2bad27-4d84-47bb-a712-9eef6a5edd77' },
+      commit: process.env.EAS_BUILD_GIT_COMMIT_HASH ?? null,
+    },
   };
 };

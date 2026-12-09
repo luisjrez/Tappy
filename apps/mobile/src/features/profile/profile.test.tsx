@@ -75,6 +75,7 @@ describe('profile', () => {
     expect(screen.getByTestId('profile-terms-pending')).toHaveTextContent(
       /aún no están publicados/,
     );
+    expect(screen.getByTestId('profile-build')).toHaveTextContent(/Versión \S+ · .+ · iOS · /);
   });
 
   it('opens from the avatar on Home and signs out from the profile', async () => {

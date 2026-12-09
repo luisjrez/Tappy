@@ -1,0 +1,23 @@
+appId: ${APP_ID}
+name: M20 install smoke — the installed build opens and names itself
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: welcome-title
+    timeout: 60000
+- assertVisible:
+    id: environment-badge-text
+    text: ${BADGE}
+- takeScreenshot: 01-welcome
+- tapOn:
+    id: welcome-help-button
+- scrollUntilVisible:
+    element:
+      id: help-build
+    centerElement: true
+- assertVisible:
+    id: help-build
+    text: ${BUILD}
+- takeScreenshot: 02-help-build

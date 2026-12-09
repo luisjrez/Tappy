@@ -15,9 +15,12 @@
     "preview": {
       "distribution": "internal",
       "environment": "preview",
-      "android": { "buildType": "apk" },
+      "android": {
+        "buildType": "apk"
+      },
       "env": {
-        "EXPO_PUBLIC_TAPPY_ENV": "preview"
+        "EXPO_PUBLIC_TAPPY_ENV": "preview",
+        "EXPO_PUBLIC_TAPPY_API_URL": "https://tappy-dev.taild64193.ts.net"
       }
     }
   }

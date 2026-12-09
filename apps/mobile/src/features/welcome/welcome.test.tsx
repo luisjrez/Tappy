@@ -69,6 +69,16 @@ describe('welcome', () => {
     );
   });
 
+  it('names the installed build in help so testers can report it', async () => {
+    await renderApp(preview);
+
+    await fireEvent.press(screen.getByTestId('welcome-help-button'));
+
+    expect(await screen.findByTestId('help-build')).toHaveTextContent(
+      /^Versión \S+ · (Prueba|Desarrollo|Configuración no válida) · iOS · \S+/,
+    );
+  });
+
   it('starts the operator sign in from the welcome', async () => {
     await renderApp(preview);
 
