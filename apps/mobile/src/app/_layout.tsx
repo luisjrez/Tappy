@@ -71,6 +71,8 @@ export default function RootLayout() {
       <Stack.Screen name="help" options={{ title: 'Ayuda' }} />
       <Stack.Screen name="storybook" options={{ headerShown: false }} />
       <Stack.Screen name="login" options={{ title: 'Entrar' }} />
+      <Stack.Screen name="forgot-password" options={{ title: 'Recuperar acceso' }} />
+      <Stack.Screen name="password-reset" options={{ title: 'Contraseña nueva' }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Inicio' }} />
       <Stack.Screen name="profile" options={{ title: 'Perfil' }} />
       <Stack.Screen name="charge/new" options={{ title: 'Nuevo cobro' }} />

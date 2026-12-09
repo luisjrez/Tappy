@@ -5,6 +5,7 @@ import * as buttonStories from '@/components/app-button.stories';
 import * as listStories from '@/components/list-group.stories';
 import * as saleRowStories from '@/components/sale-row.stories';
 import * as statusStories from '@/components/status-badge.stories';
+import * as recoveryStories from '@/features/auth/recovery-notice.stories';
 import * as reviewStories from '@/features/charge/charge-form.stories';
 import * as ledgerStories from '@/features/charge/charge-ledger.stories';
 import * as chargeStateStories from '@/features/charge/charge-states.stories';
@@ -25,6 +26,7 @@ const modules = [
   { name: 'sale-row', testID: '', stories: composeStories(saleRowStories) },
   { name: 'list', testID: '', stories: composeStories(listStories) },
   { name: 'demo', testID: '', stories: composeStories(demoStories) },
+  { name: 'recovery', testID: '', stories: composeStories(recoveryStories) },
 ];
 
 const storyTestID = (parameters: unknown, fallback: string): string => {

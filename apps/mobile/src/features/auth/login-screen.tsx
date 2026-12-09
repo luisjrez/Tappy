@@ -50,6 +50,7 @@ export const LoginScreen = ({ apiUrl, guide }: LoginScreenProps) => {
     void submit();
   };
   const focusPassword = () => passwordInput.current?.focus();
+  const openRecovery = () => router.push('/forgot-password');
 
   return (
     <ScreenScrollView
@@ -128,6 +129,15 @@ export const LoginScreen = ({ apiUrl, guide }: LoginScreenProps) => {
         onPress={handleSubmit}
         disabled={!canSubmit}
       />
+      {guide ? null : (
+        <AppButton
+          testID="login-forgot"
+          label="Olvidé mi contraseña"
+          variant="secondary"
+          onPress={openRecovery}
+          disabled={submitting}
+        />
+      )}
     </ScreenScrollView>
   );
 };

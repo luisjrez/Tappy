@@ -143,6 +143,7 @@ describe('demo mode', () => {
     expect(screen.getByTestId('login-demo-guide')).toHaveTextContent(
       /cuenta de demostración.*No uses datos reales/,
     );
+    expect(screen.queryByTestId('login-forgot')).toBeNull();
     await fireEvent.press(screen.getByTestId('login-submit'));
 
     expect(await screen.findByTestId('home-screen')).toBeOnTheScreen();
