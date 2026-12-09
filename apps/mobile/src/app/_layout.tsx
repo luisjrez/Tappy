@@ -10,10 +10,24 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { appEnvironment } from '@/config/runtime';
+import { secureSessionStorage } from '@/session/secure-session-storage';
 import { SessionProvider } from '@/session/session-context';
+import { createSessionManager } from '@/session/session-manager';
 import { useColors } from '@/theme/use-colors';
 
 SplashScreen.preventAutoHideAsync();
+
+const environment = appEnvironment();
+
+const sessionManager =
+  environment === null
+    ? null
+    : createSessionManager({
+        apiUrl: environment.apiUrl,
+        storage: secureSessionStorage(environment.name),
+        now: () => new Date(),
+      });
 
 export default function RootLayout() {
   const colors = useColors();
@@ -35,7 +49,7 @@ export default function RootLayout() {
     return null;
   }
   return (
-    <SessionProvider>
+    <SessionProvider manager={sessionManager}>
       <StatusBar style="auto" />
       <Stack
         screenOptions={{

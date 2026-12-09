@@ -5,9 +5,21 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppButton } from '@/components/app-button';
 import { EnvironmentBadge } from '@/components/environment-badge';
 import type { AppEnvironment } from '@/config/environment';
+import type { SignOutResult } from '@/session/session-manager';
 import { brandSurface, fonts, space, textScale } from '@/theme/tokens';
 
-export const WelcomeScreen = ({ environment }: { environment: AppEnvironment | null }) => {
+const signOutNotices: Record<SignOutResult, string> = {
+  revoked: 'Cerraste sesión.',
+  local_only:
+    'Saliste en este teléfono, pero no pudimos avisar al servidor. Tu sesión se cerrará sola cuando venza.',
+};
+
+type WelcomeScreenProps = {
+  environment: AppEnvironment | null;
+  lastSignOut?: SignOutResult | null;
+};
+
+export const WelcomeScreen = ({ environment, lastSignOut = null }: WelcomeScreenProps) => {
   const router = useRouter();
   const openHelp = () => router.push('/help');
   const openLogin = () => router.push('/login');
@@ -24,6 +36,17 @@ export const WelcomeScreen = ({ environment }: { environment: AppEnvironment | n
           tappy
         </Text>
         <EnvironmentBadge environment={environment} />
+        {lastSignOut === null ? null : (
+          <Text
+            testID="session-notice"
+            accessibilityRole="alert"
+            accessibilityLiveRegion="polite"
+            maxFontSizeMultiplier={textScale.body}
+            style={[styles.notice, { color: brandSurface.text }]}
+          >
+            {signOutNotices[lastSignOut]}
+          </Text>
+        )}
         <View style={styles.copy}>
           <Text
             testID="welcome-title"
@@ -65,4 +88,5 @@ const styles = StyleSheet.create({
   copy: { gap: space[12] },
   title: { fontFamily: fonts.bold, fontSize: 34 },
   body: { fontFamily: fonts.regular, fontSize: 17 },
+  notice: { fontFamily: fonts.medium, fontSize: 16 },
 });

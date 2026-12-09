@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 import { brandSurface, fonts, radius, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
 
-export type AppButtonVariant = 'primary' | 'onBrand' | 'inverse';
+export type AppButtonVariant = 'primary' | 'secondary' | 'onBrand' | 'inverse';
 
 type AppButtonProps = {
   testID: string;
@@ -25,6 +25,7 @@ export const AppButton = ({
   const colors = useColors();
   const palettes: Record<AppButtonVariant, { background: string; border: string; text: string }> = {
     primary: { background: colors.brand, border: colors.brand, text: colors.onBrand },
+    secondary: { background: 'transparent', border: colors.brand, text: colors.brand },
     onBrand: { background: 'transparent', border: brandSurface.text, text: brandSurface.text },
     inverse: {
       background: brandSurface.text,
