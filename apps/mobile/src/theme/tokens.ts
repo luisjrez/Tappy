@@ -46,6 +46,8 @@ export const darkColors: ColorTokens = {
 export const brandSurface = {
   background: '#185C46',
   text: '#FFFFFF',
+  accent: '#9AE6C0',
+  onAccent: '#102018',
 };
 
 export const qrColors = {

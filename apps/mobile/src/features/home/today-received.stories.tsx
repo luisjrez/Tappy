@@ -1,17 +1,25 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
+import type { ReactNode } from 'react';
 import { fn } from 'storybook/test';
 
 import { LONGEST_AMOUNT_CENTS } from '@/catalog/fixtures';
 import { StoryFrame } from '@/catalog/story-frame';
+import { BrandBand } from '@/components/brand-band';
 
-import { TodayReceivedCard } from './home-cards';
+import { TodayReceivedHero } from './home-cards';
+
+const OnBrand = (Story: () => ReactNode) => (
+  <BrandBand>
+    <Story />
+  </BrandBand>
+);
 
 const UPDATED_AT = Date.UTC(2026, 11, 8, 18, 5);
 
 const meta = {
   title: 'Inicio/Recibido hoy',
-  component: TodayReceivedCard,
-  decorators: [StoryFrame],
+  component: TodayReceivedHero,
+  decorators: [OnBrand, StoryFrame],
   args: {
     state: {
       kind: 'ready',
@@ -27,7 +35,7 @@ const meta = {
     state: 'ready',
     testID: 'home-today-received',
   },
-} satisfies Meta<typeof TodayReceivedCard>;
+} satisfies Meta<typeof TodayReceivedHero>;
 
 export default meta;
 

@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { BrandBand } from '@/components/brand-band';
 import { ActiveChargeBanner, chargeRecoveryKey } from '@/features/charge/active-charge-banner';
 import { PendingSaleBanner, pendingSaleKey } from '@/features/charge/pending-sale-banner';
 import { MerchantPanel } from '@/features/merchant/merchant-panel';
@@ -10,12 +11,12 @@ import { merchantsKey } from '@/features/merchant/queries';
 import { summaryKey } from '@/features/summary/queries';
 import { RestoringScreen } from '@/features/session/session-status-screen';
 import { useSession } from '@/session/session-context';
-import { fonts, space, textScale } from '@/theme/tokens';
+import { brandSurface, fonts, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
 
-import { HomeSections } from './home-sections';
+import { HomeHero, HomeSections } from './home-sections';
 import { ProfileButton } from './profile-button';
-import { recentSalesKey } from './queries';
+import { pendingSalesKey, recentSalesKey } from './queries';
 
 export const HomeScreen = () => {
   const colors = useColors();
@@ -36,6 +37,7 @@ export const HomeScreen = () => {
       queryClient.invalidateQueries({ queryKey: chargeRecoveryKey }),
       queryClient.invalidateQueries({ queryKey: summaryKey }),
       queryClient.invalidateQueries({ queryKey: recentSalesKey }),
+      queryClient.invalidateQueries({ queryKey: pendingSalesKey }),
     ]);
     setRefreshing(false);
   };
@@ -46,7 +48,6 @@ export const HomeScreen = () => {
     <ScrollView
       testID="home-screen"
       style={{ backgroundColor: colors.canvas }}
-      contentContainerStyle={styles.content}
       contentInsetAdjustmentBehavior="automatic"
       refreshControl={
         <RefreshControl
@@ -57,34 +58,31 @@ export const HomeScreen = () => {
         />
       }
     >
-      <View style={styles.greeting}>
-        <Text
-          accessibilityRole="header"
-          maxFontSizeMultiplier={textScale.display}
-          style={[styles.title, { color: colors.textPrimary }]}
-        >
-          Hola
-        </Text>
-        <ProfileButton email={state.identity.email} />
+      <BrandBand>
+        <View style={styles.greeting}>
+          <Text
+            testID="home-identity"
+            maxFontSizeMultiplier={textScale.body}
+            style={styles.identity}
+          >
+            Entraste como operador: {state.identity.email}
+          </Text>
+          <ProfileButton email={state.identity.email} />
+        </View>
+        <HomeHero />
+      </BrandBand>
+      <View style={styles.content}>
+        <PendingSaleBanner />
+        <ActiveChargeBanner />
+        <MerchantPanel nameShown={false} />
+        <HomeSections />
       </View>
-      <Text
-        testID="home-identity"
-        maxFontSizeMultiplier={textScale.body}
-        style={[styles.body, { color: colors.textSecondary }]}
-      >
-        Entraste como operador: {state.identity.email}
-      </Text>
-      <PendingSaleBanner />
-      <ActiveChargeBanner />
-      <MerchantPanel />
-      <HomeSections />
     </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
   content: { padding: space[24], gap: space[16] },
-  greeting: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  title: { fontFamily: fonts.bold, fontSize: 28 },
-  body: { fontFamily: fonts.regular, fontSize: 17 },
+  greeting: { flexDirection: 'row', alignItems: 'center', gap: space[16] },
+  identity: { flex: 1, fontFamily: fonts.regular, fontSize: 15, color: brandSurface.text },
 });

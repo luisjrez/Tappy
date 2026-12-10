@@ -3,8 +3,10 @@ import type { SymbolViewProps } from 'expo-symbols';
 import { type ColorValue, Platform, StyleSheet, Text } from 'react-native';
 
 import { AppSymbol } from '@/components/app-symbol';
-import { fonts, textScale } from '@/theme/tokens';
+import { brandSurface, fonts, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
+
+import { brandHeader } from './brand-header';
 
 type TabIconProps = { color: ColorValue; size: number };
 
@@ -15,20 +17,17 @@ const tabIcon = (name: SymbolViewProps['name']) => {
   return TabIcon;
 };
 
-const TabHeaderTitle = ({ children }: { children: string }) => {
-  const colors = useColors();
-  return (
-    <Text
-      testID="tab-header-title"
-      accessibilityRole="header"
-      numberOfLines={1}
-      maxFontSizeMultiplier={textScale.display}
-      style={[styles.headerTitle, { color: colors.brand }]}
-    >
-      {children}
-    </Text>
-  );
-};
+const TabHeaderTitle = ({ children }: { children: string }) => (
+  <Text
+    testID="tab-header-title"
+    accessibilityRole="header"
+    numberOfLines={1}
+    maxFontSizeMultiplier={textScale.display}
+    style={[styles.headerTitle, { color: brandSurface.text }]}
+  >
+    {children}
+  </Text>
+);
 
 type TabLabelProps = { color: ColorValue; children: string };
 
@@ -53,8 +52,7 @@ export const TabsLayout = () => {
   return (
     <Tabs
       screenOptions={{
-        headerTintColor: colors.brand,
-        headerStyle: { backgroundColor: colors.canvas },
+        ...brandHeader,
         headerTitle: TabHeaderTitle,
         sceneStyle: { backgroundColor: colors.canvas },
         tabBarActiveTintColor: colors.brand,

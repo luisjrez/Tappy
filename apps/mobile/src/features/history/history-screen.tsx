@@ -1,4 +1,4 @@
-import { Redirect, useRouter } from 'expo-router';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 
 import type { SaleRow } from '@/api/history';
@@ -27,9 +27,12 @@ const morePages = (history: HistoryQuery): MorePages => {
   return history.isFetchingNextPage ? 'loading' : 'available';
 };
 
-const HistoryContent = ({ merchantId }: { merchantId: string }) => {
+const initialFilter = (status: unknown): Filter =>
+  filters.find((option) => option.status !== null && option.status === status) ?? filters[0];
+
+const HistoryContent = ({ merchantId, status }: { merchantId: string; status: unknown }) => {
   const router = useRouter();
-  const [filter, setFilter] = useState<Filter>(filters[0]);
+  const [filter, setFilter] = useState<Filter>(() => initialFilter(status));
   const history = useHistory(merchantId, filter.status);
   const rows = history.data ? uniqueRows(history.data.pages) : [];
   const openSale = (saleId: string) =>
@@ -54,12 +57,16 @@ const HistoryContent = ({ merchantId }: { merchantId: string }) => {
   );
 };
 
-const renderHistory = (merchant: Merchant) => (
-  <HistoryContent key={merchant.id} merchantId={merchant.id} />
-);
-
 export const HistoryScreen = () => {
+  const { status } = useLocalSearchParams();
   const { state } = useSession();
+  const renderHistory = (merchant: Merchant) => (
+    <HistoryContent
+      key={`${merchant.id}-${String(status)}`}
+      merchantId={merchant.id}
+      status={status}
+    />
+  );
   if (state.status === 'restoring') {
     return <RestoringScreen />;
   }

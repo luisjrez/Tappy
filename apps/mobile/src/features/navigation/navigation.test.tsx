@@ -158,12 +158,49 @@ describe('home and daily navigation', () => {
     const [summaryRequest] = requestsTo(fetchSpy, '/merchants/m-1/summary');
     expect(summaryRequest.url.searchParams.get('period')).toBe('day');
     expect(summaryRequest.url.searchParams.get('date')).toBeNull();
-    const [recentRequest] = requestsTo(fetchSpy, '/sales');
-    expect(recentRequest.url.searchParams.get('merchant_id')).toBe('m-1');
-    expect(recentRequest.url.searchParams.get('limit')).toBe('5');
+    const recentRequest = requestsTo(fetchSpy, '/sales').find(
+      (request) => request.url.searchParams.get('status') === null,
+    );
+    expect(recentRequest?.url.searchParams.get('merchant_id')).toBe('m-1');
+    expect(recentRequest?.url.searchParams.get('limit')).toBe('5');
 
     await fireEvent.press(screen.getByTestId('home-recent-s2'));
     expect(await screen.findByTestId('charge-route')).toBeOnTheScreen();
+  });
+
+  it('counts the pending charges on Home and opens History showing only them', async () => {
+    const { fetchSpy, rendered } = openApp({
+      'GET /merchants': merchants(['m-1', 'Panadería Aurora']),
+      'GET /merchants/m-1/receiver': receiver,
+      'GET /merchants/m-1/summary': daily('m-1', 0),
+      'GET /sales': page([sale('s3', 'm-1', 'open', 5000), sale('s2', 'm-1', 'open', 12000)]),
+    });
+    await rendered;
+
+    expect(await screen.findByTestId('merchant-name')).toHaveTextContent('Panadería Aurora');
+    expect(await screen.findByTestId('home-pending-count')).toHaveTextContent('2');
+    const pendingRequest = requestsTo(fetchSpy, '/sales').find(
+      (request) => request.url.searchParams.get('status') === 'open',
+    );
+    expect(pendingRequest?.url.searchParams.get('merchant_id')).toBe('m-1');
+
+    await fireEvent.press(screen.getByTestId('home-pending'));
+
+    expect(await screen.findByTestId('history-filter-open')).toHaveProp('accessibilityState', {
+      selected: true,
+    });
+  });
+
+  it('says there are more pending charges than it counted', async () => {
+    const { rendered } = openApp({
+      'GET /merchants': merchants(['m-1', 'Panadería Aurora']),
+      'GET /merchants/m-1/receiver': receiver,
+      'GET /merchants/m-1/summary': daily('m-1', 0),
+      'GET /sales': page([sale('s2', 'm-1', 'open', 12000)], 'c-1'),
+    });
+    await rendered;
+
+    expect(await screen.findByTestId('home-pending-count')).toHaveTextContent('1+');
   });
 
   it('keeps each home section independent when one of them fails or is empty', async () => {

@@ -1,13 +1,13 @@
 import { render, screen } from '@testing-library/react-native';
 
-import { TodayReceivedCard } from './home-cards';
+import { TodayReceivedHero } from './home-cards';
 
 const retry = jest.fn();
 
-describe('TodayReceivedCard', () => {
+describe('TodayReceivedHero', () => {
   it('keeps the largest received amount on one line and shrinks it instead of wrapping', async () => {
     await render(
-      <TodayReceivedCard
+      <TodayReceivedHero
         state={{
           kind: 'ready',
           refreshFailed: false,
