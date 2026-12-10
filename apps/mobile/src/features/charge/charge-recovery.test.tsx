@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { fireEvent, screen } from 'expo-router/testing-library';
+import { fireEvent, screen, waitFor } from 'expo-router/testing-library';
 
 import { HomeScreen } from '@/features/home/home-screen';
 import { routeFetch } from '@/test-utils/fetch-routes';
@@ -121,6 +121,36 @@ describe('charge recovery', () => {
       'attempt-key-before-1',
     );
   });
+
+  it('explains like the Pen that a charge being verified cannot be checked while offline', async () => {
+    const fetchSpy = routeFetch({
+      'GET /auth/me': me(),
+      'GET /sales/sale-1': [
+        sale('open', [attempt('reconciling', 'wait_for_verification')]),
+        'offline',
+      ],
+    });
+    await renderApp(
+      { index: () => null, 'charge/[saleId]': ChargeDetailScreen },
+      { initialUrl: '/charge/sale-1', storage: signedInStorage() },
+    );
+    expect(await screen.findByTestId('charge-verifying')).toBeOnTheScreen();
+
+    expect(await screen.findByTestId('charge-offline', {}, slow)).toHaveTextContent(
+      /Aún no podemos comprobar este pago/,
+    );
+    expect(screen.getByTestId('charge-outcome-status')).toHaveTextContent(/^Sin conexión · /);
+    expect(screen.getByTestId('charge-fact-state')).toHaveTextContent('EstadoSin comprobar');
+    expect(screen.getByTestId('charge-reference')).toHaveTextContent('ReferenciaK7Q2M9X4TB');
+    expect(screen.getByTestId('charge-outcome-tip')).toHaveTextContent(
+      'Entrega el pedido solo cuando veas «Pago recibido».',
+    );
+    expect(screen.queryByTestId('charge-verifying')).toBeNull();
+    const before = fetchSpy.mock.calls.length;
+    await fireEvent.press(screen.getByTestId('charge-offline-retry'));
+
+    await waitFor(() => expect(fetchSpy.mock.calls.length).toBeGreaterThan(before));
+  }, 20000);
 
   it('marks the charge as unchecked while offline and keeps its reference until it can ask again', async () => {
     routeFetch({

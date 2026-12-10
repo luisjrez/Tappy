@@ -7,6 +7,7 @@ import { space } from '@/theme/tokens';
 
 import {
   NotCurrent,
+  OfflineOutcome,
   Preparing,
   QuotaNotice,
   ReceivedDetails,
@@ -159,6 +160,26 @@ export const NoVigente: Story = {
     testID: 'charge-not-current',
     ticket: 'M11',
     design: 'Pen F6JGRG · 01·06 Solicitud vencida (HCyuX)',
+  },
+};
+
+export const SinConexion: Story = {
+  render: () => (
+    <View>
+      <OutcomeHero tone="offline" onClose={stayHere} />
+      <View style={styles.outcome}>
+        <OfflineOutcome
+          sale={catalogSale({ amountCents: 45000 })}
+          checkedAt={new Date('2026-12-08T16:42:00Z')}
+        />
+      </View>
+    </View>
+  ),
+  parameters: {
+    state: 'offline',
+    testID: 'charge-offline',
+    ticket: 'M17c',
+    design: 'Pen KdSOf · Sin conexión',
   },
 };
 

@@ -339,6 +339,27 @@ export const NotCurrent = ({ sale }: { sale: SaleSummary }) => (
   />
 );
 
+const offlineFacts = (sale: SaleSummary): Fact[] => [
+  { testID: 'charge-fact-amount', label: 'Monto', value: formatMXN(sale.amountCents) },
+  { testID: 'charge-fact-method', label: 'Método', value: 'QR CoDi' },
+  { testID: 'charge-fact-state', label: 'Estado', value: 'Sin comprobar' },
+  { testID: 'charge-reference', label: 'Referencia', value: sale.reference },
+];
+
+type OfflineOutcomeProps = { sale: SaleSummary; checkedAt: Date };
+
+export const OfflineOutcome = ({ sale, checkedAt }: OfflineOutcomeProps) => (
+  <OutcomeBody
+    testID="charge-offline"
+    tone="offline"
+    status={{ icon: 'wifi-off', text: `Sin conexión · ${expiryTime(checkedAt.toISOString())}` }}
+    title="Aún no podemos comprobar este pago"
+    message="Cuando vuelva el internet revisaremos con el banco si ya llegó. Por ahora no está confirmado."
+    facts={offlineFacts(sale)}
+    tip={{ icon: 'hand', text: 'Entrega el pedido solo cuando veas «Pago recibido».' }}
+  />
+);
+
 export const Unknown = () => (
   <OutcomeMessage
     testID="charge-unknown"
