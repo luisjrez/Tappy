@@ -4,7 +4,7 @@ import type { DayTotal, PeriodSummary } from '@/api/summary';
 import { type PeriodKind, periodLabel } from '@/domain/calendar-date';
 import { formatMXN, spokenMXN } from '@/domain/money';
 import { toReceivedSummary } from '@/domain/summary-view';
-import { fonts, radius, space, textScale, touchTarget } from '@/theme/tokens';
+import { brandSurface, fonts, radius, space, textScale, touchTarget } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
 
 type PeriodOption = { kind: PeriodKind; label: string };
@@ -14,6 +14,8 @@ export const periodOptions: PeriodOption[] = [
   { kind: 'week', label: 'Semana' },
   { kind: 'month', label: 'Mes' },
 ];
+
+const HERO_AMOUNT_MIN_SCALE = 0.4;
 
 const timezoneNames = new Map([['America/Mexico_City', 'Horario de Ciudad de México']]);
 
@@ -26,7 +28,6 @@ const PeriodTab = ({
   selected: boolean;
   onSelect: (kind: PeriodKind) => void;
 }) => {
-  const colors = useColors();
   const select = () => onSelect(option.kind);
   return (
     <Pressable
@@ -34,14 +35,11 @@ const PeriodTab = ({
       accessibilityRole="tab"
       accessibilityState={{ selected }}
       onPress={select}
-      style={[
-        styles.tab,
-        { borderColor: colors.brand, backgroundColor: selected ? colors.brand : 'transparent' },
-      ]}
+      style={[styles.tab, selected ? styles.tabSelected : null]}
     >
       <Text
         maxFontSizeMultiplier={textScale.body}
-        style={[styles.tabLabel, { color: selected ? colors.onBrand : colors.brand }]}
+        style={[styles.tabLabel, selected ? styles.tabLabelSelected : null]}
       >
         {option.label}
       </Text>
@@ -73,37 +71,49 @@ const receptionDatedLine = (count: number): string =>
     ? '1 transferencia fechada por la hora de recepción porque el banco no informó la hora de pago.'
     : `${count} transferencias fechadas por la hora de recepción porque el banco no informó la hora de pago.`;
 
-export const SummaryTotals = ({ summary }: { summary: PeriodSummary }) => {
-  const colors = useColors();
+export const SummaryHero = ({ summary }: { summary: PeriodSummary }) => {
   const view = toReceivedSummary(summary.counts);
-  const secondary = [styles.body, { color: colors.textSecondary }];
   return (
-    <View style={[styles.card, { borderColor: colors.border, backgroundColor: colors.surface }]}>
+    <View style={styles.hero}>
       <Text
         testID="summary-period"
         accessibilityRole="header"
         maxFontSizeMultiplier={textScale.body}
-        style={[styles.period, { color: colors.textPrimary }]}
+        style={styles.heroPeriod}
       >
         {periodLabel(summary.period, summary.start, summary.end)}
       </Text>
-      <Text testID="summary-timezone" maxFontSizeMultiplier={textScale.body} style={secondary}>
-        {timezoneNames.get(summary.timezone) ?? summary.timezone}
-      </Text>
-      <Text maxFontSizeMultiplier={textScale.body} style={secondary}>
+      <Text maxFontSizeMultiplier={textScale.body} style={styles.heroNote}>
         {view.title}
       </Text>
       <Text
         testID="summary-received"
         accessibilityLabel={`Recibido ${spokenMXN(summary.counts.received_amount_cents)}`}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={HERO_AMOUNT_MIN_SCALE}
         maxFontSizeMultiplier={textScale.display}
-        style={[styles.amount, { color: colors.textPrimary }]}
+        style={styles.heroAmount}
       >
         {view.amount}
       </Text>
-      <Text testID="summary-transfers" maxFontSizeMultiplier={textScale.body} style={secondary}>
+      <Text
+        testID="summary-transfers"
+        maxFontSizeMultiplier={textScale.body}
+        style={styles.heroNote}
+      >
         {view.transfers}
       </Text>
+    </View>
+  );
+};
+
+export const SummaryDetails = ({ summary }: { summary: PeriodSummary }) => {
+  const colors = useColors();
+  const view = toReceivedSummary(summary.counts);
+  const secondary = [styles.body, { color: colors.textSecondary }];
+  return (
+    <View style={[styles.card, { borderColor: colors.border, backgroundColor: colors.surface }]}>
       <Text testID="summary-covered" maxFontSizeMultiplier={textScale.body} style={secondary}>
         {view.coveredSales}
       </Text>
@@ -130,6 +140,9 @@ export const SummaryTotals = ({ summary }: { summary: PeriodSummary }) => {
           {receptionDatedLine(summary.receptionDatedTransfers)}
         </Text>
       ) : null}
+      <Text testID="summary-timezone" maxFontSizeMultiplier={textScale.body} style={secondary}>
+        {timezoneNames.get(summary.timezone) ?? summary.timezone}
+      </Text>
     </View>
   );
 };
@@ -169,18 +182,34 @@ export const DayList = ({ days }: { days: DayTotal[] }) => (
 );
 
 const styles = StyleSheet.create({
-  tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },
-  tab: {
-    minHeight: touchTarget,
-    borderWidth: 1.5,
+  tabs: {
+    flexDirection: 'row',
+    padding: space[4],
+    gap: space[4],
     borderRadius: radius.pill,
-    paddingHorizontal: space[16],
+    backgroundColor: brandSurface.track,
+  },
+  tab: {
+    flex: 1,
+    minHeight: touchTarget,
+    borderRadius: radius.pill,
+    paddingHorizontal: space[8],
+    alignItems: 'center',
     justifyContent: 'center',
   },
-  tabLabel: { fontFamily: fonts.semibold, fontSize: 15 },
+  tabSelected: { backgroundColor: brandSurface.text },
+  tabLabel: { fontFamily: fonts.semibold, fontSize: 16, color: brandSurface.text },
+  tabLabelSelected: { color: brandSurface.background },
+  hero: { gap: space[4], paddingTop: space[16] },
+  heroPeriod: { fontFamily: fonts.semibold, fontSize: 17, color: brandSurface.text },
+  heroNote: { fontFamily: fonts.regular, fontSize: 15, color: brandSurface.text },
+  heroAmount: {
+    fontFamily: fonts.bold,
+    fontSize: 40,
+    fontVariant: ['tabular-nums'],
+    color: brandSurface.text,
+  },
   card: { borderWidth: 1, borderRadius: radius.md, padding: space[16], gap: space[8] },
-  period: { fontFamily: fonts.semibold, fontSize: 20 },
-  amount: { fontFamily: fonts.bold, fontSize: 34, fontVariant: ['tabular-nums'] },
   body: { fontFamily: fonts.regular, fontSize: 15 },
   dayRow: {
     minHeight: 44,

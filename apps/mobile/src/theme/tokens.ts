@@ -48,6 +48,7 @@ export const brandSurface = {
   text: '#FFFFFF',
   accent: '#9AE6C0',
   onAccent: '#102018',
+  track: 'rgba(255, 255, 255, 0.16)',
 };
 
 export const qrColors = {
