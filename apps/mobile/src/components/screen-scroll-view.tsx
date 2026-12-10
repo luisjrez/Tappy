@@ -56,6 +56,7 @@ export const ScreenScrollView = ({
       contentContainerStyle={[contentContainerStyle, { paddingBottom: bottomSpace + space[24] }]}
       refreshControl={refreshControl}
       keyboardShouldPersistTaps="handled"
+      contentInsetAdjustmentBehavior="automatic"
       automaticallyAdjustKeyboardInsets
     >
       {children}

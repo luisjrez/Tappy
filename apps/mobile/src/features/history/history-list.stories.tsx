@@ -15,11 +15,21 @@ const meta = {
       data: [
         catalogRow({ id: 'sale-1', status: 'paid' }),
         catalogRow({ id: 'sale-2', status: 'open', concept: 'Café de olla', amountCents: 4500 }),
-        catalogRow({ id: 'sale-3', status: 'review', reference: 'P3W8N2C6LD' }),
+        catalogRow({
+          id: 'sale-3',
+          status: 'review',
+          reference: 'P3W8N2C6LD',
+          createdAt: '2026-12-07T23:40:00Z',
+        }),
       ],
     },
     filterKey: 'all',
     more: 'available',
+    today: '2026-12-08',
+    receivedByDay: new Map([
+      ['2026-12-08', 30010],
+      ['2026-12-07', 0],
+    ]),
     onSelectFilter: fn(),
     onLoadMore: fn(),
     onRetry: fn(),

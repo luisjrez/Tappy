@@ -87,7 +87,7 @@ const ReceiverCard = ({ merchant }: { merchant: Merchant }) => {
   );
 };
 
-export const MerchantPanel = () => {
+export const MerchantPanel = ({ nameShown = true }: { nameShown?: boolean }) => {
   const colors = useColors();
   const { merchants, selection, choose, startChanging } = useMerchantSelection();
   const retry = () => {
@@ -121,14 +121,16 @@ export const MerchantPanel = () => {
     case 'selected':
       return (
         <View style={styles.section}>
-          <Text
-            testID="merchant-name"
-            accessibilityRole="header"
-            maxFontSizeMultiplier={textScale.display}
-            style={[styles.merchant, { color: colors.textPrimary }]}
-          >
-            {selection.merchant.name}
-          </Text>
+          {nameShown ? (
+            <Text
+              testID="merchant-name"
+              accessibilityRole="header"
+              maxFontSizeMultiplier={textScale.display}
+              style={[styles.merchant, { color: colors.textPrimary }]}
+            >
+              {selection.merchant.name}
+            </Text>
+          ) : null}
           {merchants.data.length > 1 ? (
             <AppButton
               testID="merchant-change"

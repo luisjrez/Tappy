@@ -1,3 +1,5 @@
+export const businessTimeZone = 'America/Mexico_City';
+
 export type PeriodKind = 'day' | 'week' | 'month';
 
 const DAY_MS = 86_400_000;

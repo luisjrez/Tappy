@@ -2,15 +2,22 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import type { SaleSummary } from '@/api/sales';
 import { AmountText } from '@/components/amount-text';
+import { AppSymbol } from '@/components/app-symbol';
+import { BrandBand } from '@/components/brand-band';
 import { PaymentQr } from '@/components/payment-qr';
+import {
+  type DetailItem,
+  type ExpiryNotice,
+  expiryNotice,
+  receivedDetails,
+} from '@/domain/charge-details';
 import { formatMXN, spokenMXN } from '@/domain/money';
 import { lastDigits } from '@/domain/receiver-status';
-import { fonts, space, textScale } from '@/theme/tokens';
+import { brandSurface, fonts, radius, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
+import { useLargeText } from '@/theme/use-large-text';
 
 import { OutcomeMessage } from './charge-form';
-
-const timeFormatter = new Intl.DateTimeFormat('es-MX', { hour: 'numeric', minute: '2-digit' });
 
 const Line = ({ testID, children }: { testID?: string; children: string }) => {
   const colors = useColors();
@@ -25,10 +32,73 @@ const Line = ({ testID, children }: { testID?: string; children: string }) => {
   );
 };
 
-export const WaitingPayment = ({ sale, payload }: { sale: SaleSummary; payload: string }) => {
+const heroLine = (concept: string | null): string =>
+  concept === null ? 'Cobro con QR CoDi' : concept;
+
+export const WaitingHero = ({ sale }: { sale: SaleSummary }) => (
+  <BrandBand testID="charge-waiting-hero">
+    <View style={styles.heroTitleRow}>
+      <AppSymbol
+        name={{ ios: 'hourglass', android: 'hourglass_empty' }}
+        size={22}
+        tintColor={brandSurface.accent}
+      />
+      <Text
+        accessibilityRole="header"
+        maxFontSizeMultiplier={textScale.body}
+        style={styles.heroTitle}
+      >
+        Esperando a tu cliente
+      </Text>
+    </View>
+    <AmountText
+      testID="charge-qr-amount"
+      cents={sale.amountCents}
+      size="large"
+      color={brandSurface.text}
+    />
+    <Text maxFontSizeMultiplier={textScale.body} style={styles.heroNote}>
+      {heroLine(sale.concept)}
+    </Text>
+  </BrandBand>
+);
+
+const ExpiryCard = ({ notice }: { notice: ExpiryNotice }) => {
   const colors = useColors();
+  return (
+    <View
+      testID="charge-qr-expiry"
+      accessible
+      accessibilityLabel={`${notice.remaining}, a las ${notice.time}`}
+      style={[
+        styles.expiry,
+        { backgroundColor: colors.warningSurface, borderColor: colors.warning },
+      ]}
+    >
+      <AppSymbol name={{ ios: 'timer', android: 'timer' }} size={28} tintColor={colors.warning} />
+      <View style={styles.expiryText}>
+        <Text
+          maxFontSizeMultiplier={textScale.body}
+          style={[styles.expiryTitle, { color: colors.warning }]}
+        >
+          {notice.remaining}
+        </Text>
+        <Text
+          maxFontSizeMultiplier={textScale.body}
+          style={[styles.expiryNote, { color: colors.warning }]}
+        >
+          {`a las ${notice.time}`}
+        </Text>
+      </View>
+    </View>
+  );
+};
+
+type WaitingPaymentProps = { sale: SaleSummary; payload: string; now: Date };
+
+export const WaitingPayment = ({ sale, payload, now }: WaitingPaymentProps) => {
   const attempt = sale.latestAttempt;
-  const expiresAt = attempt?.expiresAt ? new Date(attempt.expiresAt) : null;
+  const notice = expiryNotice(attempt?.expiresAt ?? null, now);
   return (
     <View style={styles.section}>
       {attempt?.simulated ? (
@@ -39,23 +109,13 @@ export const WaitingPayment = ({ sale, payload }: { sale: SaleSummary; payload: 
           tone="warning"
         />
       ) : null}
-      <Text
-        accessibilityRole="header"
-        maxFontSizeMultiplier={textScale.display}
-        style={[styles.title, { color: colors.textPrimary }]}
-      >
-        Esperando a tu cliente
-      </Text>
-      <AmountText testID="charge-qr-amount" cents={sale.amountCents} size="large" />
       <PaymentQr
         testID="charge-qr"
         payload={payload}
         accessibilityLabel={`Código QR para pagar ${spokenMXN(sale.amountCents)}`}
       />
       <Line>Tu cliente lo escanea desde la app de su banco.</Line>
-      {expiresAt ? (
-        <Line testID="charge-qr-expiry">{`Vence a las ${timeFormatter.format(expiresAt)}`}</Line>
-      ) : null}
+      {notice === null ? null : <ExpiryCard notice={notice} />}
       <Line testID="charge-qr-beneficiary">{sale.beneficiaryName}</Line>
       <Line>{`Cuenta ···· ${lastDigits(sale.maskedAccount)}`}</Line>
       <Line testID="charge-qr-reference">{sale.reference}</Line>
@@ -67,9 +127,9 @@ export const WaitingPayment = ({ sale, payload }: { sale: SaleSummary; payload: 
         </Line>
       ) : null}
       <Line testID="charge-leave-note">
-        {expiresAt
-          ? `Salir de esta pantalla no cancela el cobro: el QR sigue vigente hasta las ${timeFormatter.format(expiresAt)}`
-          : 'Salir de esta pantalla no cancela el cobro.'}
+        {notice === null
+          ? 'Salir de esta pantalla no cancela el cobro.'
+          : `Salir de esta pantalla no cancela el cobro: el QR sigue vigente hasta las ${notice.time}`}
       </Line>
     </View>
   );
@@ -98,23 +158,75 @@ export const Verifying = ({ expired }: { expired: boolean }) => (
   />
 );
 
-export const Received = ({ sale }: { sale: SaleSummary }) => {
+export const ReceivedHero = ({ sale }: { sale: SaleSummary }) => (
+  <BrandBand testID="charge-received">
+    <View accessible style={styles.heroBlock}>
+      <View style={styles.heroTitleRow}>
+        <AppSymbol
+          name={{ ios: 'checkmark.circle', android: 'check_circle' }}
+          size={22}
+          tintColor={brandSurface.accent}
+        />
+        <Text
+          accessibilityRole="header"
+          maxFontSizeMultiplier={textScale.body}
+          style={styles.heroTitle}
+        >
+          Pago recibido
+        </Text>
+      </View>
+      <AmountText
+        testID="charge-received-amount"
+        cents={sale.amountCents}
+        size="large"
+        color={brandSurface.text}
+      />
+      {sale.latestAttempt?.simulated ? (
+        <Text
+          testID="charge-received-simulated"
+          maxFontSizeMultiplier={textScale.body}
+          style={styles.heroNote}
+        >
+          Pago simulado: no es dinero real.
+        </Text>
+      ) : (
+        <Text maxFontSizeMultiplier={textScale.body} style={styles.heroNote}>
+          Confirmado por el banco vía CoDi. Ya puedes entregar el pedido.
+        </Text>
+      )}
+    </View>
+  </BrandBand>
+);
+
+const DetailCell = ({ item }: { item: DetailItem }) => {
   const colors = useColors();
   return (
-    <View testID="charge-received" accessible style={styles.section}>
+    <View testID={`charge-detail-${item.key}`} accessible style={styles.cell}>
       <Text
-        accessibilityRole="header"
-        maxFontSizeMultiplier={textScale.display}
-        style={[styles.title, { color: colors.success }]}
+        maxFontSizeMultiplier={textScale.body}
+        style={[styles.cellLabel, { color: colors.textSecondary }]}
       >
-        Pago recibido
+        {item.label}
       </Text>
-      <AmountText testID="charge-received-amount" cents={sale.amountCents} size="large" />
-      {sale.latestAttempt?.simulated ? (
-        <Line testID="charge-received-simulated">Pago simulado: no es dinero real.</Line>
-      ) : (
-        <Line>Confirmado por el banco. Ya puedes entregar el pedido.</Line>
-      )}
+      <Text
+        maxFontSizeMultiplier={textScale.body}
+        style={[styles.cellValue, { color: colors.textPrimary }]}
+      >
+        {item.value}
+      </Text>
+    </View>
+  );
+};
+
+export const ReceivedDetails = ({ sale }: { sale: SaleSummary }) => {
+  const largeText = useLargeText();
+  return (
+    <View testID="charge-received-details" style={styles.grid}>
+      {receivedDetails(sale).map((item) => (
+        <View key={item.key} style={largeText || item.wide ? styles.fullCell : styles.halfCell}>
+          <DetailCell item={item} />
+        </View>
+      ))}
     </View>
   );
 };
@@ -164,6 +276,26 @@ export const QuotaNotice = ({ seconds }: { seconds: number }) => (
 
 const styles = StyleSheet.create({
   section: { gap: space[12] },
-  title: { fontFamily: fonts.bold, fontSize: 26 },
   body: { fontFamily: fonts.regular, fontSize: 17 },
+  heroBlock: { gap: space[8] },
+  heroTitleRow: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
+  heroTitle: { fontFamily: fonts.bold, fontSize: 20, color: brandSurface.text, flexShrink: 1 },
+  heroNote: { fontFamily: fonts.regular, fontSize: 15, color: brandSurface.text },
+  expiry: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[12],
+    padding: space[16],
+    borderWidth: 1,
+    borderRadius: radius.md,
+  },
+  expiryText: { flexShrink: 1, gap: space[4] },
+  expiryTitle: { fontFamily: fonts.bold, fontSize: 20 },
+  expiryNote: { fontFamily: fonts.medium, fontSize: 15 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space[20] },
+  halfCell: { width: '50%', paddingRight: space[12] },
+  fullCell: { width: '100%' },
+  cell: { gap: space[4] },
+  cellLabel: { fontFamily: fonts.regular, fontSize: 15 },
+  cellValue: { fontFamily: fonts.semibold, fontSize: 17 },
 });

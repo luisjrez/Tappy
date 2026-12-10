@@ -2,12 +2,13 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import type { PeriodSummary } from '@/api/summary';
 import { AppButton } from '@/components/app-button';
+import { BrandBand } from '@/components/brand-band';
 import type { PeriodKind } from '@/domain/calendar-date';
 import { failed, type Remote } from '@/lib/remote';
 import { fonts, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
 
-import { DayList, PeriodTabs, SummaryTotals } from './summary-parts';
+import { DayList, PeriodTabs, SummaryDetails, SummaryHero } from './summary-parts';
 
 export type SummaryFailure = 'no_access' | 'unreachable';
 
@@ -39,55 +40,60 @@ export const SummaryView = ({
 }: SummaryViewProps) => {
   const colors = useColors();
   return (
-    <View style={styles.content}>
-      <PeriodTabs selected={period} onSelect={onSelectPeriod} />
-      {state.kind === 'loading' ? (
-        <ActivityIndicator testID="summary-loading" color={colors.brand} />
-      ) : null}
-      {failed(state) ? (
-        <View testID="summary-error" style={styles.section}>
-          <Text
-            maxFontSizeMultiplier={textScale.body}
-            style={[styles.body, { color: colors.textSecondary }]}
-          >
-            {failureMessages[failure]}
-          </Text>
-          <AppButton
-            testID="summary-retry"
-            label="Reintentar"
-            variant="secondary"
-            onPress={onRetry}
-          />
-        </View>
-      ) : null}
-      {state.kind === 'ready' ? (
-        <>
-          <SummaryTotals summary={state.data} />
-          <View style={styles.navigation}>
+    <View>
+      <BrandBand testID="summary-band">
+        <PeriodTabs selected={period} onSelect={onSelectPeriod} />
+        {state.kind === 'ready' ? <SummaryHero summary={state.data} /> : null}
+      </BrandBand>
+      <View style={styles.content}>
+        {state.kind === 'loading' ? (
+          <ActivityIndicator testID="summary-loading" color={colors.brand} />
+        ) : null}
+        {failed(state) ? (
+          <View testID="summary-error" style={styles.section}>
+            <Text
+              maxFontSizeMultiplier={textScale.body}
+              style={[styles.body, { color: colors.textSecondary }]}
+            >
+              {failureMessages[failure]}
+            </Text>
             <AppButton
-              testID="summary-previous"
-              label="Periodo anterior"
+              testID="summary-retry"
+              label="Reintentar"
               variant="secondary"
-              onPress={onPrevious}
+              onPress={onRetry}
             />
-            {canGoForward ? (
-              <AppButton
-                testID="summary-next"
-                label="Periodo siguiente"
-                variant="secondary"
-                onPress={onNext}
-              />
-            ) : null}
           </View>
-          {state.data.period === 'day' ? null : <DayList days={state.data.days} />}
-        </>
-      ) : null}
+        ) : null}
+        {state.kind === 'ready' ? (
+          <>
+            <SummaryDetails summary={state.data} />
+            <View style={styles.navigation}>
+              <AppButton
+                testID="summary-previous"
+                label="Periodo anterior"
+                variant="secondary"
+                onPress={onPrevious}
+              />
+              {canGoForward ? (
+                <AppButton
+                  testID="summary-next"
+                  label="Periodo siguiente"
+                  variant="secondary"
+                  onPress={onNext}
+                />
+              ) : null}
+            </View>
+            {state.data.period === 'day' ? null : <DayList days={state.data.days} />}
+          </>
+        ) : null}
+      </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  content: { gap: space[16] },
+  content: { padding: space[24], gap: space[16] },
   section: { gap: space[12] },
   navigation: { gap: space[8] },
   body: { fontFamily: fonts.regular, fontSize: 15 },

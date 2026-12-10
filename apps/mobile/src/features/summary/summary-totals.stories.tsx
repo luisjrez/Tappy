@@ -1,8 +1,20 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
 
-import type { PeriodSummary } from '@/api/summary';
+import { View } from 'react-native';
 
-import { SummaryTotals } from './summary-parts';
+import type { PeriodSummary } from '@/api/summary';
+import { BrandBand } from '@/components/brand-band';
+
+import { SummaryDetails, SummaryHero } from './summary-parts';
+
+const SummaryTotals = ({ summary }: { summary: PeriodSummary }) => (
+  <View>
+    <BrandBand>
+      <SummaryHero summary={summary} />
+    </BrandBand>
+    <SummaryDetails summary={summary} />
+  </View>
+);
 
 const week: PeriodSummary = {
   period: 'week',

@@ -1,4 +1,4 @@
-import { act, fireEvent, screen } from 'expo-router/testing-library';
+import { act, fireEvent, screen, within } from 'expo-router/testing-library';
 
 import { routeFetch } from '@/test-utils/fetch-routes';
 import { renderApp, signedInStorage } from '@/test-utils/render-app';
@@ -92,6 +92,11 @@ describe('summary', () => {
     );
     expect(screen.getByTestId('summary-period')).toHaveTextContent('lunes 7 de diciembre');
     expect(screen.getByTestId('summary-timezone')).toHaveTextContent(/Ciudad de México/);
+    const band = within(screen.getByTestId('summary-band'));
+    expect(band.getByTestId('summary-period-day')).toBeOnTheScreen();
+    expect(band.getByTestId('summary-received')).toBeOnTheScreen();
+    expect(band.getByTestId('summary-transfers')).toBeOnTheScreen();
+    expect(band.queryByTestId('summary-covered')).toBeNull();
     const [first] = summaryRequests(fetchSpy);
     expect(first.searchParams.get('period')).toBe('day');
     expect(first.searchParams.get('date')).toBeNull();

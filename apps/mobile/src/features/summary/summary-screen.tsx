@@ -1,6 +1,6 @@
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet } from 'react-native';
+import { RefreshControl, ScrollView } from 'react-native';
 
 import { problemKind } from '@/api/problem';
 import type { PeriodKind } from '@/domain/calendar-date';
@@ -9,7 +9,6 @@ import { MerchantGate } from '@/features/merchant/merchant-gate';
 import { RestoringScreen } from '@/features/session/session-status-screen';
 import { useSession } from '@/session/session-context';
 import { remoteOf } from '@/lib/remote';
-import { space } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
 
 import { currentPeriod, nextPeriod, type PeriodCursor, previousPeriod } from './period-navigation';
@@ -58,7 +57,6 @@ const SummaryContent = ({ merchantId, initialKind }: SummaryContentProps) => {
     <ScrollView
       testID="summary-screen"
       style={{ backgroundColor: colors.canvas }}
-      contentContainerStyle={styles.content}
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -97,7 +95,3 @@ export const SummaryScreen = () => {
   }
   return <MerchantGate>{renderSummary}</MerchantGate>;
 };
-
-const styles = StyleSheet.create({
-  content: { padding: space[24] },
-});

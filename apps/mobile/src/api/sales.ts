@@ -10,6 +10,7 @@ export type Transfer = {
   occurredAt: string | null;
   datedBy: string;
   receivedAt: string;
+  providerTransactionId: string | null;
 };
 
 export type SaleException = {
@@ -45,7 +46,8 @@ const parseTransfer = (value: unknown): Transfer | null => {
   if (amountCents === undefined || occurredAt === undefined || !datedBy || !receivedAt) {
     return null;
   }
-  return { amountCents, occurredAt, datedBy, receivedAt };
+  const providerTransactionId = stringField(value, 'provider_transaction_id') ?? null;
+  return { amountCents, occurredAt, datedBy, receivedAt, providerTransactionId };
 };
 
 const parseException = (value: unknown): SaleException | null => {

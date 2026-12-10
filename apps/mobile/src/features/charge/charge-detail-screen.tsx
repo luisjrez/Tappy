@@ -1,6 +1,6 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, RefreshControl, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
 import { problemKind } from '@/api/problem';
 import type { SaleSummary } from '@/api/sales';
@@ -21,10 +21,12 @@ import {
   NotCurrent,
   Preparing,
   QuotaNotice,
-  Received,
+  ReceivedDetails,
+  ReceivedHero,
   UnderReview,
   Unknown,
   Verifying,
+  WaitingHero,
   WaitingPayment,
 } from './charge-states';
 import { quotaWaitSeconds, useSale } from './queries';
@@ -38,12 +40,36 @@ const updatedFormatter = new Intl.DateTimeFormat('es-MX', {
   second: '2-digit',
 });
 
-const ChargeBody = ({ sale }: { sale: SaleSummary }) => {
+type Hero = 'waiting' | 'received' | null;
+
+const heroOf = (sale: SaleSummary): Hero => {
+  switch (chargeStateOf(sale)) {
+    case 'waiting_payment':
+      return sale.latestAttempt?.qrPayload ? 'waiting' : null;
+    case 'received':
+      return 'received';
+    default:
+      return null;
+  }
+};
+
+const ChargeHero = ({ sale }: { sale: SaleSummary }) => {
+  switch (heroOf(sale)) {
+    case 'waiting':
+      return <WaitingHero sale={sale} />;
+    case 'received':
+      return <ReceivedHero sale={sale} />;
+    case null:
+      return null;
+  }
+};
+
+const ChargeBody = ({ sale, checkedAt }: { sale: SaleSummary; checkedAt: Date }) => {
   const state = chargeStateOf(sale);
   switch (state) {
     case 'waiting_payment':
       return sale.latestAttempt?.qrPayload ? (
-        <WaitingPayment sale={sale} payload={sale.latestAttempt.qrPayload} />
+        <WaitingPayment sale={sale} payload={sale.latestAttempt.qrPayload} now={checkedAt} />
       ) : (
         <Unknown />
       );
@@ -53,7 +79,7 @@ const ChargeBody = ({ sale }: { sale: SaleSummary }) => {
     case 'verifying':
       return <Verifying expired={sale.latestAttempt?.status === 'expired'} />;
     case 'received':
-      return <Received sale={sale} />;
+      return <ReceivedDetails sale={sale} />;
     case 'under_review':
       return <UnderReview sale={sale} />;
     case 'retry_available':
@@ -113,7 +139,6 @@ export const ChargeDetailScreen = () => {
     <ScreenScrollView
       testID="charge-detail-screen"
       style={{ backgroundColor: colors.canvas }}
-      contentContainerStyle={styles.content}
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -123,88 +148,93 @@ export const ChargeDetailScreen = () => {
         />
       }
     >
-      {sale.isPending ? <ActivityIndicator testID="charge-loading" color={colors.brand} /> : null}
-      {removed ? (
-        <OutcomeMessage
-          testID="charge-not-found"
-          title="No encontramos este cobro"
-          message="No existe o ya no tienes acceso a él. Revisa el historial de tu comercio."
-          tone="error"
-        />
-      ) : null}
-      {sale.isError && visible === undefined && !removed ? (
-        <>
-          <Text
-            maxFontSizeMultiplier={textScale.body}
-            style={[styles.body, { color: colors.textSecondary }]}
-          >
-            No pudimos cargar el cobro. Revisa tu internet e intenta de nuevo.
-          </Text>
-          <AppButton testID="charge-detail-retry" label="Reintentar" onPress={retry} />
-        </>
-      ) : null}
-      {unchecked ? (
-        <OutcomeMessage
-          testID="charge-unchecked"
-          title="Sin comprobar"
-          message={`No hay conexión. Última actualización: ${updatedFormatter.format(new Date(sale.dataUpdatedAt))}. No entregues el pedido hasta ver «Pago recibido».`}
-          tone="warning"
-        />
-      ) : null}
-      {quotaSeconds !== null && visible !== undefined ? (
-        <QuotaNotice seconds={quotaSeconds} />
-      ) : null}
-      {visible ? (
-        <>
-          <StatusBadge testID="charge-status" status={visible.status} />
-          <ChargeBody sale={visible} />
-          {chargeStateOf(visible) === 'waiting_payment' ? null : (
+      {visible ? <ChargeHero sale={visible} /> : null}
+      <View style={styles.content}>
+        {sale.isPending ? <ActivityIndicator testID="charge-loading" color={colors.brand} /> : null}
+        {removed ? (
+          <OutcomeMessage
+            testID="charge-not-found"
+            title="No encontramos este cobro"
+            message="No existe o ya no tienes acceso a él. Revisa el historial de tu comercio."
+            tone="error"
+          />
+        ) : null}
+        {sale.isError && visible === undefined && !removed ? (
+          <>
             <Text
-              testID="charge-reference"
-              accessibilityLabel={`Referencia ${visible.reference.split('').join(' ')}`}
               maxFontSizeMultiplier={textScale.body}
-              style={[styles.reference, { color: colors.textPrimary }]}
+              style={[styles.body, { color: colors.textSecondary }]}
             >
-              {visible.reference}
+              No pudimos cargar el cobro. Revisa tu internet e intenta de nuevo.
             </Text>
-          )}
-          {visible.status !== 'open' || visible.transfers.length > 0 ? (
-            <ChargeLedger sale={visible} />
-          ) : null}
-        </>
-      ) : null}
-      {qrRequest.kind === 'uncertain' ? (
-        <OutcomeMessage
-          testID="charge-qr-uncertain"
-          title="No sabemos si se generó el QR"
-          message="Reintenta: pediremos el mismo QR y no se duplicará."
-          tone="warning"
-        />
-      ) : null}
-      {canRequestQr || qrRequest.kind === 'uncertain' ? (
+            <AppButton testID="charge-detail-retry" label="Reintentar" onPress={retry} />
+          </>
+        ) : null}
+        {unchecked ? (
+          <OutcomeMessage
+            testID="charge-unchecked"
+            title="Sin comprobar"
+            message={`No hay conexión. Última actualización: ${updatedFormatter.format(new Date(sale.dataUpdatedAt))}. No entregues el pedido hasta ver «Pago recibido».`}
+            tone="warning"
+          />
+        ) : null}
+        {quotaSeconds !== null && visible !== undefined ? (
+          <QuotaNotice seconds={quotaSeconds} />
+        ) : null}
+        {visible ? (
+          <>
+            {heroOf(visible) === null ? (
+              <StatusBadge testID="charge-status" status={visible.status} />
+            ) : null}
+            <ChargeBody sale={visible} checkedAt={new Date(sale.dataUpdatedAt)} />
+            {chargeState === 'waiting_payment' || chargeState === 'received' ? null : (
+              <Text
+                testID="charge-reference"
+                accessibilityLabel={`Referencia ${visible.reference.split('').join(' ')}`}
+                maxFontSizeMultiplier={textScale.body}
+                style={[styles.reference, { color: colors.textPrimary }]}
+              >
+                {visible.reference}
+              </Text>
+            )}
+            {visible.status !== 'open' || visible.transfers.length > 0 ? (
+              <ChargeLedger sale={visible} />
+            ) : null}
+          </>
+        ) : null}
+        {qrRequest.kind === 'uncertain' ? (
+          <OutcomeMessage
+            testID="charge-qr-uncertain"
+            title="No sabemos si se generó el QR"
+            message="Reintenta: pediremos el mismo QR y no se duplicará."
+            tone="warning"
+          />
+        ) : null}
+        {canRequestQr || qrRequest.kind === 'uncertain' ? (
+          <AppButton
+            testID="charge-show-qr"
+            label={qrRequest.kind === 'requesting' ? 'Generando QR…' : 'Mostrar QR'}
+            onPress={handleRequestQr}
+            disabled={qrRequest.kind === 'requesting'}
+          />
+        ) : null}
+        {canRetry && qrRequest.kind !== 'uncertain' ? (
+          <AppButton
+            testID="charge-new-qr"
+            label={qrRequest.kind === 'requesting' ? 'Generando QR…' : 'Generar QR nuevo'}
+            onPress={handleRequestQr}
+            disabled={qrRequest.kind === 'requesting'}
+          />
+        ) : null}
+        {canShareReceipt ? <ShareReceipt saleId={id} /> : null}
+        {demo && chargeState === 'waiting_payment' ? <SimulatePaymentButton saleId={id} /> : null}
         <AppButton
-          testID="charge-show-qr"
-          label={qrRequest.kind === 'requesting' ? 'Generando QR…' : 'Mostrar QR'}
-          onPress={handleRequestQr}
-          disabled={qrRequest.kind === 'requesting'}
+          testID="charge-done"
+          label="Volver a Inicio"
+          variant="secondary"
+          onPress={goHome}
         />
-      ) : null}
-      {canRetry && qrRequest.kind !== 'uncertain' ? (
-        <AppButton
-          testID="charge-new-qr"
-          label={qrRequest.kind === 'requesting' ? 'Generando QR…' : 'Generar QR nuevo'}
-          onPress={handleRequestQr}
-          disabled={qrRequest.kind === 'requesting'}
-        />
-      ) : null}
-      {canShareReceipt ? <ShareReceipt saleId={id} /> : null}
-      {demo && chargeState === 'waiting_payment' ? <SimulatePaymentButton saleId={id} /> : null}
-      <AppButton
-        testID="charge-done"
-        label="Volver a Inicio"
-        variant="secondary"
-        onPress={goHome}
-      />
+      </View>
     </ScreenScrollView>
   );
 };

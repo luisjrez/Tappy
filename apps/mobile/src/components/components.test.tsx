@@ -86,10 +86,50 @@ describe('SaleRowItem', () => {
         statusTestID="row-status"
         amountTestID="row-amount"
         row={catalogRow({ amountCents: LONGEST_AMOUNT_CENTS })}
+        moment="date-time"
         onOpen={jest.fn()}
       />,
     );
   };
+
+  it('reads like the Pen row: concept, then status and time as text', async () => {
+    await render(
+      <SaleRowItem
+        testID="row"
+        statusTestID="row-status"
+        amountTestID="row-amount"
+        row={catalogRow({ status: 'paid' })}
+        moment="time"
+        onOpen={jest.fn()}
+      />,
+    );
+
+    expect(screen.getByTestId('row-status-title')).toHaveTextContent('Pedido de pan');
+    expect(screen.getByTestId('row-status')).toHaveTextContent(/^Pago recibido · 12:03/);
+    expect(screen.getByTestId('row-status-icon', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByTestId('row-amount')).toHaveTextContent('$300.10');
+  });
+
+  it('says the day too when the list is not grouped by day', async () => {
+    await renderRow(1);
+
+    expect(screen.getByTestId('row-status')).toHaveTextContent(/^Pendiente · 8 dic, 12:03/);
+  });
+
+  it('falls back to the reference when the charge has no concept', async () => {
+    await render(
+      <SaleRowItem
+        testID="row"
+        statusTestID="row-status"
+        amountTestID="row-amount"
+        row={catalogRow({ concept: null })}
+        moment="time"
+        onOpen={jest.fn()}
+      />,
+    );
+
+    expect(screen.getByTestId('row-status-title')).toHaveTextContent('K7Q2M9X4TB');
+  });
 
   it('keeps the amount on one line beside the status at the default text size', async () => {
     await renderRow(1);

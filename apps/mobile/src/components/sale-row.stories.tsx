@@ -14,6 +14,7 @@ const meta = {
     statusTestID: 'story-sale-row-status',
     amountTestID: 'story-sale-row-amount',
     row: catalogRow(),
+    moment: 'date-time',
     onOpen: ignoreOpen,
   },
   parameters: {

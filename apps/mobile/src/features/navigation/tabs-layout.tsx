@@ -1,9 +1,10 @@
 import { Tabs } from 'expo-router';
 import type { SymbolViewProps } from 'expo-symbols';
-import { type ColorValue, Platform, StyleSheet, Text } from 'react-native';
+import { type ColorValue, Platform, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppSymbol } from '@/components/app-symbol';
-import { fonts, textScale } from '@/theme/tokens';
+import { brandSurface, fonts, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
 
 type TabIconProps = { color: ColorValue; size: number };
@@ -15,18 +16,27 @@ const tabIcon = (name: SymbolViewProps['name']) => {
   return TabIcon;
 };
 
-const TabHeaderTitle = ({ children }: { children: string }) => {
-  const colors = useColors();
+const TabHeader = ({ title }: { title: string }) => {
+  const insets = useSafeAreaInsets();
   return (
-    <Text
-      testID="tab-header-title"
-      accessibilityRole="header"
-      numberOfLines={1}
-      maxFontSizeMultiplier={textScale.display}
-      style={[styles.headerTitle, { color: colors.brand }]}
+    <View
+      testID="tab-header"
+      style={[
+        styles.header,
+        { paddingTop: insets.top + space[16], backgroundColor: brandSurface.background },
+      ]}
     >
-      {children}
-    </Text>
+      <Text
+        testID="tab-header-title"
+        accessibilityRole="header"
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        maxFontSizeMultiplier={textScale.display}
+        style={styles.headerTitle}
+      >
+        {title}
+      </Text>
+    </View>
   );
 };
 
@@ -43,6 +53,10 @@ const TabLabel = ({ color, children }: TabLabelProps) => (
   </Text>
 );
 
+const renderTabHeader = ({ options }: { options: { title?: string } }) => (
+  <TabHeader title={options.title ?? ''} />
+);
+
 const homeIcon = tabIcon({ ios: 'house', android: 'home' });
 const historyIcon = tabIcon({ ios: 'list.bullet.rectangle', android: 'receipt_long' });
 const summaryIcon = tabIcon({ ios: 'calendar', android: 'calendar_month' });
@@ -53,9 +67,7 @@ export const TabsLayout = () => {
   return (
     <Tabs
       screenOptions={{
-        headerTintColor: colors.brand,
-        headerStyle: { backgroundColor: colors.canvas },
-        headerTitle: TabHeaderTitle,
+        header: renderTabHeader,
         sceneStyle: { backgroundColor: colors.canvas },
         tabBarActiveTintColor: colors.brand,
         tabBarInactiveTintColor: colors.textSecondary,
@@ -84,6 +96,7 @@ export const TabsLayout = () => {
 };
 
 const styles = StyleSheet.create({
-  headerTitle: { fontFamily: fonts.semibold, fontSize: 17 },
+  header: { paddingHorizontal: space[24], paddingBottom: space[8] },
+  headerTitle: { fontFamily: fonts.bold, fontSize: 34, color: brandSurface.text },
   tabLabel: { fontFamily: fonts.medium, fontSize: 10 },
 });
