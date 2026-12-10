@@ -6,6 +6,7 @@ import { formatMXN, spokenMXN } from '@/domain/money';
 import { toReceivedSummary } from '@/domain/summary-view';
 import { brandSurface, fonts, radius, space, textScale, touchTarget } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
+import { useLargeText } from '@/theme/use-large-text';
 
 type PeriodOption = { kind: PeriodKind; label: string };
 
@@ -53,18 +54,25 @@ export const PeriodTabs = ({
 }: {
   selected: PeriodKind;
   onSelect: (kind: PeriodKind) => void;
-}) => (
-  <View accessibilityRole="tablist" style={styles.tabs}>
-    {periodOptions.map((option) => (
-      <PeriodTab
-        key={option.kind}
-        option={option}
-        selected={option.kind === selected}
-        onSelect={onSelect}
-      />
-    ))}
-  </View>
-);
+}) => {
+  const largeText = useLargeText();
+  return (
+    <View
+      testID="summary-periods"
+      accessibilityRole="tablist"
+      style={[styles.tabs, largeText ? styles.tabsStacked : null]}
+    >
+      {periodOptions.map((option) => (
+        <PeriodTab
+          key={option.kind}
+          option={option}
+          selected={option.kind === selected}
+          onSelect={onSelect}
+        />
+      ))}
+    </View>
+  );
+};
 
 const receptionDatedLine = (count: number): string =>
   count === 1
@@ -197,6 +205,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  tabsStacked: { flexDirection: 'column', borderRadius: radius.lg },
   tabSelected: { backgroundColor: brandSurface.text },
   tabLabel: { fontFamily: fonts.semibold, fontSize: 16, color: brandSurface.text },
   tabLabelSelected: { color: brandSurface.background },

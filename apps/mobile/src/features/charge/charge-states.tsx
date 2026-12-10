@@ -223,7 +223,10 @@ export const ReceivedDetails = ({ sale }: { sale: SaleSummary }) => {
   return (
     <View testID="charge-received-details" style={styles.grid}>
       {receivedDetails(sale).map((item) => (
-        <View key={item.key} style={largeText ? styles.fullCell : styles.halfCell}>
+        <View
+          key={item.key}
+          style={largeText || item.key === 'tracking' ? styles.fullCell : styles.halfCell}
+        >
           <DetailCell item={item} />
         </View>
       ))}

@@ -10,6 +10,7 @@ import { formatMXN, spokenMXN } from '@/domain/money';
 import type { Remote } from '@/lib/remote';
 import { brandSurface, fonts, space, textScale, touchTarget } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
+import { useLargeText } from '@/theme/use-large-text';
 
 export type Filter = { key: string; label: string; status: string | null };
 
@@ -26,25 +27,31 @@ const FilterMenu = ({
 }: {
   filterKey: string;
   onSelect: (key: string) => void;
-}) => (
-  <View testID="history-filter-row" style={styles.menuRow}>
-    <Text maxFontSizeMultiplier={textScale.body} style={styles.menuLabel}>
-      Mostrar
-    </Text>
-    <Host matchContents colorScheme="dark" seedColor={brandSurface.text}>
-      <Picker
-        testID="history-filter"
-        accessibilityLabel="Filtrar cobros"
-        selectedValue={filterKey}
-        onValueChange={onSelect}
-      >
-        {filters.map((option) => (
-          <Picker.Item key={option.key} label={option.label} value={option.key} />
-        ))}
-      </Picker>
-    </Host>
-  </View>
-);
+}) => {
+  const largeText = useLargeText();
+  return (
+    <View
+      testID="history-filter-row"
+      style={[styles.menuRow, largeText ? styles.menuRowStacked : null]}
+    >
+      <Text maxFontSizeMultiplier={textScale.body} style={styles.menuLabel}>
+        Mostrar
+      </Text>
+      <Host matchContents colorScheme="dark" seedColor={brandSurface.text}>
+        <Picker
+          testID="history-filter"
+          accessibilityLabel="Filtrar cobros"
+          selectedValue={filterKey}
+          onValueChange={onSelect}
+        >
+          {filters.map((option) => (
+            <Picker.Item key={option.key} label={option.label} value={option.key} />
+          ))}
+        </Picker>
+      </Host>
+    </View>
+  );
+};
 
 type DaySectionProps = {
   group: DayGroup<SaleRow>;
@@ -185,6 +192,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: space[12],
   },
+  menuRowStacked: { flexDirection: 'column', alignItems: 'flex-start' },
   menuLabel: { fontFamily: fonts.medium, fontSize: 17, color: brandSurface.text },
   dayHeader: {
     flexDirection: 'row',
