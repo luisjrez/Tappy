@@ -7,6 +7,7 @@ export type ColorTokens = {
   border: string;
   brand: string;
   brandTint: string;
+  keypad: string;
   onBrand: string;
   success: string;
   warning: string;
@@ -24,6 +25,7 @@ export const lightColors: ColorTokens = {
   border: '#D5DDD5',
   brand: '#185C46',
   brandTint: '#E6F1EA',
+  keypad: '#D9DED8',
   onBrand: '#FFFFFF',
   success: '#236949',
   warning: '#77551B',
@@ -41,6 +43,7 @@ export const darkColors: ColorTokens = {
   border: '#45524A',
   brand: '#9AE6C0',
   brandTint: '#1F3A2E',
+  keypad: '#2A312D',
   onBrand: '#102018',
   success: '#8FE0B0',
   warning: '#F2D28A',

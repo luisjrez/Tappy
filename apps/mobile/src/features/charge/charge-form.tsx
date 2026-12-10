@@ -1,73 +1,9 @@
-import { useRef } from 'react';
-import { StyleSheet, Text, type TextInputInstance, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { AmountText } from '@/components/amount-text';
-import { AppButton } from '@/components/app-button';
-import { TextField } from '@/components/text-field';
 import { lastDigits } from '@/domain/receiver-status';
 import { fonts, radius, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
-
-type CaptureFormProps = {
-  amount: string;
-  concept: string;
-  amountError?: string;
-  conceptError?: string;
-  onAmountChange: (value: string) => void;
-  onConceptChange: (value: string) => void;
-  onReview: () => void;
-};
-
-export const CaptureForm = ({
-  amount,
-  concept,
-  amountError,
-  conceptError,
-  onAmountChange,
-  onConceptChange,
-  onReview,
-}: CaptureFormProps) => {
-  const conceptInput = useRef<TextInputInstance>(null);
-  const focusConcept = () => conceptInput.current?.focus();
-  const canReview = amount.trim() !== '';
-  const reviewFromKeyboard = () => {
-    if (canReview) {
-      onReview();
-    }
-  };
-  return (
-    <View style={styles.section}>
-      <TextField
-        testID="charge-amount"
-        label="¿Cuánto vas a cobrar? (MXN)"
-        value={amount}
-        onChangeText={onAmountChange}
-        keyboardType="decimal-pad"
-        returnKeyType="next"
-        submitBehavior="submit"
-        onSubmitEditing={focusConcept}
-        error={amountError}
-      />
-      <TextField
-        ref={conceptInput}
-        testID="charge-concept"
-        label="Concepto (opcional)"
-        value={concept}
-        onChangeText={onConceptChange}
-        autoCapitalize="sentences"
-        returnKeyType="done"
-        onSubmitEditing={reviewFromKeyboard}
-        error={conceptError}
-      />
-      <AppButton
-        testID="charge-review"
-        label="Revisar cobro"
-        onPress={onReview}
-        disabled={!canReview}
-      />
-    </View>
-  );
-};
 
 export type Payee = {
   beneficiaryName: string;

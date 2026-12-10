@@ -6,6 +6,7 @@ import * as listStories from '@/components/list-group.stories';
 import * as saleRowStories from '@/components/sale-row.stories';
 import * as statusStories from '@/components/status-badge.stories';
 import * as recoveryStories from '@/features/auth/recovery-notice.stories';
+import * as captureStories from '@/features/charge/charge-capture.stories';
 import * as reviewStories from '@/features/charge/charge-form.stories';
 import * as ledgerStories from '@/features/charge/charge-ledger.stories';
 import * as chargeStateStories from '@/features/charge/charge-states.stories';
@@ -27,6 +28,7 @@ const modules = [
   { name: 'charge-state', testID: '', stories: composeStories(chargeStateStories) },
   { name: 'share-receipt', testID: '', stories: composeStories(shareReceiptStories) },
   { name: 'ledger', testID: '', stories: composeStories(ledgerStories) },
+  { name: 'capture', testID: '', stories: composeStories(captureStories) },
   { name: 'review', testID: '', stories: composeStories(reviewStories) },
   { name: 'sale-row', testID: '', stories: composeStories(saleRowStories) },
   { name: 'list', testID: '', stories: composeStories(listStories) },

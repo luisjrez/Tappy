@@ -100,7 +100,10 @@ export default function RootLayout() {
         options={{ headerShown: false, title: 'Inicio', statusBarStyle: 'light' }}
       />
       <Stack.Screen name="profile" options={{ ...brandLargeScreen, title: 'Perfil' }} />
-      <Stack.Screen name="charge/new" options={{ ...brandLargeScreen, title: 'Nuevo cobro' }} />
+      <Stack.Screen
+        name="charge/new"
+        options={{ headerShown: false, title: 'Nuevo cobro', statusBarStyle: 'light' }}
+      />
       <Stack.Screen name="charge/[saleId]" options={{ ...brandScreen, title: 'Cobro' }} />
     </Stack>
   );
