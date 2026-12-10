@@ -42,7 +42,9 @@ export const expiryNotice = (expiresAt: string | null, now: Date): ExpiryNotice 
   };
 };
 
-export type DetailItem = { key: string; label: string; value: string };
+export type DetailItem = { key: string; label: string; value: string; wide?: boolean };
+
+const HALF_CELL_CHARACTERS = 15;
 
 type ReceivedSale = { reference: string; concept: string | null; transfers: Transfer[] };
 
@@ -71,6 +73,15 @@ export const receivedDetails = (sale: ReceivedSale, today: string): DetailItem[]
     { key: 'method', label: 'Método', value: 'QR CoDi' },
     ...(sale.concept === null ? [] : [{ key: 'concept', label: 'Concepto', value: sale.concept }]),
     { key: 'reference', label: 'Referencia', value: sale.reference },
-    ...(tracking === null ? [] : [{ key: 'tracking', label: 'Clave de rastreo', value: tracking }]),
+    ...(tracking === null
+      ? []
+      : [
+          {
+            key: 'tracking',
+            label: 'Clave de rastreo',
+            value: tracking,
+            wide: tracking.length > HALF_CELL_CHARACTERS,
+          },
+        ]),
   ];
 };

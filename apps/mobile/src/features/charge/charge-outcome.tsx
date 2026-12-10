@@ -9,7 +9,7 @@ import { useLargeText } from '@/theme/use-large-text';
 
 export type OutcomeTone = 'expired' | 'offline';
 
-export type Fact = { testID: string; label: string; value: string };
+export type Fact = { testID: string; label: string; value: string; wide?: boolean };
 
 const penStatusBar = 50;
 
@@ -55,11 +55,13 @@ export const OutcomeHero = ({ tone, onClose }: OutcomeHeroProps) => {
 type FactGridProps = { facts: Fact[]; labelSize: number; rowGap: number };
 
 const rowsOf = (facts: Fact[], perRow: number): Fact[][] =>
-  facts.reduce<Fact[][]>((rows, fact, index) => {
-    if (index % perRow === 0) {
-      rows.push([fact]);
+  facts.reduce<Fact[][]>((rows, fact) => {
+    const last = rows.at(-1);
+    const fits = last !== undefined && last.length < perRow && !last[0].wide && !fact.wide;
+    if (fits) {
+      last.push(fact);
     } else {
-      rows[rows.length - 1].push(fact);
+      rows.push([fact]);
     }
     return rows;
   }, []);

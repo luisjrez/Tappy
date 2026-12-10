@@ -40,6 +40,18 @@ describe('expiryNotice', () => {
 });
 
 describe('receivedDetails', () => {
+  it('keeps a Pen-length tracking key in its half cell and widens a longer one', () => {
+    const short = receivedDetails({ ...sale, transfers: [transfer()] }, TODAY);
+    const long = receivedDetails(
+      { ...sale, transfers: [transfer({ providerTransactionId: 'MBAN01002612090000123456789' })] },
+      TODAY,
+    );
+    expect(short.filter((item) => item.wide)).toEqual([]);
+    expect(long.filter((item) => item.wide).map((item) => item.label)).toEqual([
+      'Clave de rastreo',
+    ]);
+  });
+
   it('says today before the date of a payment made today', () => {
     const details = receivedDetails({ ...sale, transfers: [transfer()] }, '2026-11-09');
     expect(details[0].value).toBe('Hoy, 9 nov 2026');

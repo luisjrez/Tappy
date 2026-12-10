@@ -290,6 +290,7 @@ const receivedFacts = (sale: SaleSummary, today: string): Fact[] =>
     testID: `charge-detail-${item.key}`,
     label: item.label,
     value: item.value,
+    wide: item.wide,
   }));
 
 type ReceivedDetailsProps = { sale: SaleSummary; today: string };
