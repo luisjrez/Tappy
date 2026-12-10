@@ -11,7 +11,12 @@ import * as ledgerStories from '@/features/charge/charge-ledger.stories';
 import * as chargeStateStories from '@/features/charge/charge-states.stories';
 import * as shareReceiptStories from '@/features/charge/share-receipt.stories';
 import * as demoStories from '@/features/demo/demo-controls.stories';
+import * as historyStories from '@/features/history/history-list.stories';
+import * as recentStories from '@/features/home/recent-sales.stories';
+import * as todayStories from '@/features/home/today-received.stories';
+import * as profileStories from '@/features/profile/profile-view.stories';
 import * as summaryStories from '@/features/summary/summary-totals.stories';
+import * as summaryScreenStories from '@/features/summary/summary-view.stories';
 import { isRecord } from '@/lib/guards';
 
 const modules = [
@@ -26,6 +31,11 @@ const modules = [
   { name: 'sale-row', testID: '', stories: composeStories(saleRowStories) },
   { name: 'list', testID: '', stories: composeStories(listStories) },
   { name: 'demo', testID: '', stories: composeStories(demoStories) },
+  { name: 'home-today', testID: '', stories: composeStories(todayStories) },
+  { name: 'home-recent', testID: '', stories: composeStories(recentStories) },
+  { name: 'history', testID: '', stories: composeStories(historyStories) },
+  { name: 'summary-screen', testID: '', stories: composeStories(summaryScreenStories) },
+  { name: 'profile', testID: '', stories: composeStories(profileStories) },
   { name: 'recovery', testID: '', stories: composeStories(recoveryStories) },
 ];
 

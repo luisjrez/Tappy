@@ -6,3 +6,7 @@ ledger--con-incidencia
 sale-row--monto-maximo
 summary--semana
 list--acciones
+home-today--recibido-hoy-monto-maximo
+history--monto-maximo
+summary-screen--semana-con-cobros
+profile--con-cuenta
