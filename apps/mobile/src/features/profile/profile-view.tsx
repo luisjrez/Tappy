@@ -7,6 +7,7 @@ import { initialsOf } from '@/domain/initials';
 import { lastDigits, type ReceiverLookup } from '@/domain/receiver-status';
 import type { Remote } from '@/lib/remote';
 import { brandSurface, fonts, radius, space, textScale } from '@/theme/tokens';
+import { useLargeText } from '@/theme/use-large-text';
 
 const receiverDetail = (state: Remote<ReceiverLookup>): string => {
   if (state.kind === 'loading') {
@@ -40,42 +41,49 @@ type ProfileViewProps = {
 
 type ProfileBandProps = { title: string; identityLine: string; onBack: () => void };
 
-export const ProfileBand = ({ title, identityLine, onBack }: ProfileBandProps) => (
-  <BrandBand
-    testID="profile-band"
-    underStatusBar
-    statusGap={space[4]}
-    gap={space[4]}
-    bottom={22}
-    deco={profileDeco}
-  >
-    <BandBack testID="profile-back" label="Inicio" onPress={onBack} />
-    <View style={styles.header}>
-      <View
-        style={styles.avatar}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      >
-        <Text maxFontSizeMultiplier={textScale.body} style={styles.initials}>
-          {initialsOf(title)}
-        </Text>
-      </View>
-      <View style={styles.headerText}>
-        <Text
-          testID="profile-merchant"
-          accessibilityRole="header"
-          maxFontSizeMultiplier={textScale.display}
-          style={styles.title}
+export const ProfileBand = ({ title, identityLine, onBack }: ProfileBandProps) => {
+  const largeText = useLargeText();
+  return (
+    <BrandBand
+      testID="profile-band"
+      underStatusBar
+      statusGap={space[4]}
+      gap={space[4]}
+      bottom={22}
+      deco={profileDeco}
+    >
+      <BandBack testID="profile-back" label="Inicio" onPress={onBack} />
+      <View testID="profile-header" style={largeText ? styles.headerStacked : styles.header}>
+        <View
+          style={styles.avatar}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
         >
-          {title}
-        </Text>
-        <Text testID="profile-identity" maxFontSizeMultiplier={textScale.body} style={styles.body}>
-          {identityLine}
-        </Text>
+          <Text maxFontSizeMultiplier={1} style={styles.initials}>
+            {initialsOf(title)}
+          </Text>
+        </View>
+        <View style={styles.headerText}>
+          <Text
+            testID="profile-merchant"
+            accessibilityRole="header"
+            maxFontSizeMultiplier={textScale.display}
+            style={styles.title}
+          >
+            {title}
+          </Text>
+          <Text
+            testID="profile-identity"
+            maxFontSizeMultiplier={textScale.body}
+            style={styles.body}
+          >
+            {identityLine}
+          </Text>
+        </View>
       </View>
-    </View>
-  </BrandBand>
-);
+    </BrandBand>
+  );
+};
 
 export const ProfileView = ({
   receiver,
@@ -144,6 +152,7 @@ const profileDeco = { top: 60, opacity: 0.1 };
 const styles = StyleSheet.create({
   content: { gap: 22 },
   header: { flexDirection: 'row', alignItems: 'center', gap: space[16], paddingTop: space[4] },
+  headerStacked: { gap: space[12], paddingTop: space[4] },
   avatar: {
     width: 72,
     height: 72,
@@ -153,7 +162,7 @@ const styles = StyleSheet.create({
     backgroundColor: brandSurface.accent,
   },
   initials: { fontFamily: fonts.bold, fontSize: 26, color: brandSurface.background },
-  headerText: { flex: 1, gap: space[4] },
+  headerText: { flexShrink: 1, flexGrow: 1, gap: space[4] },
   title: { fontFamily: fonts.bold, fontSize: 24, color: brandSurface.text },
   body: { fontFamily: fonts.regular, fontSize: 16, color: brandSurface.muted },
 });
