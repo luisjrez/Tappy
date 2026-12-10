@@ -81,6 +81,30 @@ Resultado final: ver [Verificación](#verificación).
 - `ios`: 31/31, `ios-dark`: 31/31, `ios-large` (AX5): 15/15. Todas aprobadas y en PASS contra la baseline nueva.
 - Revisión AX5 (contraste AA, nada recortado, montos completos): montos máximos completos en todas las capturas; único ajuste, el encabezado del perfil (ver Red/Green).
 
+## Segunda revisión píxel a píxel
+
+Se revisó otra vez cada ventana superponiendo la captura del simulador sobre el frame del Pen, a 1:1 y a 3×. Se midieron las filas de texto en píxeles.
+
+- **Catálogo**: las historias de pantalla completa (`layout: 'fullscreen'`) ya no se dibujan dentro del marco con relleno de 24 pt. Ese marco hacía que Nuevo cobro y las demás pantallas se vieran con márgenes que la app no tiene. Las historias repiten el contenedor real de su pantalla, botones de abajo incluidos.
+- **Esperando pago**:
+  - Barra de 52 pt con el chevron a 16 pt del borde y sin símbolo decorativo, como el Pen.
+  - El aviso «Entrega el pedido…» y el botón quedan anclados abajo.
+  - QR de 236 pt contando el borde.
+  - Tarjeta de vencimiento con separación de 2 pt y el borde incluido en su medida.
+- **Pago recibido**: sin símbolo decorativo; en el render del Pen no se ve.
+- **QR vencido y Sin conexión**: la banda clara empieza en la misma línea que las demás bandas (`bandTop`); antes medía 12 pt de más.
+- **Día sin cobros**: contenedor del Pen (16/28/16, separación de 14) y 34 pt entre el texto y «Hacer un cobro».
+- **Perfil**:
+  - Correo y rol en dos líneas, como «giro» y «dueña» del Pen.
+  - Barra con «‹ Inicio» a 16 pt del borde.
+- **Bienvenida**: título y descripción bajan 3 pt y 1 pt. Con un `lineHeight` menor que el natural de Inter, iOS sube los glifos, mientras que el Pen reparte el interlineado arriba y abajo.
+- **Inicio, Historial, Resumen, Ayuda y Entrar**: coinciden en banda, filas y separaciones. Solo cambian las partes excluidas por M01.
+- **Destello al navegar**: iOS 26 redondea las esquinas de la pantalla durante la transición y deja ver el contenedor del Stack. Ese contenedor tomaba el fondo del tema de navegación por defecto: blanco, o blanco y luego negro en modo oscuro. Ahora el tema de navegación pone el verde de marca detrás de las pantallas (`navigation-theme.ts`). Se comprobó grabando la transición Inicio → Perfil → Inicio en claro y en oscuro.
+- **Verificación**:
+  - Jest 500/500; `tsc` y `npm run lint` limpios.
+  - Detector visual con baselines nuevas, revisadas una por una: `ios` 32/32, `ios-dark` 32/32, `ios-large` 15/15.
+  - Los componentes que no son pantalla completa no cambiaron.
+
 ## Pendiente / No aplica
 
 - En `capture--con-monto` aparece una píldora «Next» abajo a la derecha. Viene de la barra del teclado de iOS 26 en el simulador, no de la app; falta confirmarlo en un dispositivo real.
