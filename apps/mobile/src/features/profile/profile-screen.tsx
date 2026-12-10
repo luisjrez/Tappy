@@ -1,8 +1,12 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Redirect, useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { ScreenScrollView } from '@/components/screen-scroll-view';
 import { ListGroup, ListRow } from '@/components/list-group';
+import { useDemoMode } from '@/demo/demo-mode';
+import { demoServer } from '@/demo/demo-server';
+import { forgetDemoData } from '@/demo/demo-storage';
 import { initialsOf } from '@/domain/initials';
 import { lastDigits } from '@/domain/receiver-status';
 import { useReceiver } from '@/features/merchant/queries';
@@ -38,6 +42,7 @@ export const ProfileScreen = () => {
   const router = useRouter();
   const { state, signOut } = useSession();
   const { selection } = useMerchantSelection();
+  const demo = useDemoMode();
 
   if (state.status === 'restoring') {
     return <RestoringScreen />;
@@ -57,6 +62,14 @@ export const ProfileScreen = () => {
   };
   const handleSignOut = () => {
     void leave();
+  };
+  const restartDemo = async () => {
+    await forgetDemoData(AsyncStorage);
+    demoServer.reset();
+    await leave();
+  };
+  const handleRestartDemo = () => {
+    void restartDemo();
   };
   const openHelp = () => router.navigate('/support');
 
@@ -133,6 +146,17 @@ export const ProfileScreen = () => {
           onPress={handleSignOut}
         />
       </ListGroup>
+      {demo ? (
+        <ListGroup title="Demostración">
+          <ListRow
+            testID="profile-demo-reset"
+            icon={{ ios: 'arrow.counterclockwise', android: 'restart_alt' }}
+            label="Reiniciar demostración"
+            detail="Vuelve a los cobros de ejemplo y cierra la sesión."
+            onPress={handleRestartDemo}
+          />
+        </ListGroup>
+      ) : null}
     </ScreenScrollView>
   );
 };

@@ -1,12 +1,21 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
+import { lazy, Suspense } from 'react';
 
 import { CatalogGate } from '@/catalog/catalog-gate';
-import { VisualStory } from '@/catalog/visual-story';
 import { appEnvironment, isCatalogEnabled } from '@/config/runtime';
+
+const VisualStory = lazy(async () => {
+  const catalog = await import('@/catalog/visual-story');
+  return { default: catalog.VisualStory };
+});
 
 const StoryFromRoute = () => {
   const { story } = useLocalSearchParams();
-  return <VisualStory id={typeof story === 'string' ? story : ''} />;
+  return (
+    <Suspense fallback={null}>
+      <VisualStory id={typeof story === 'string' ? story : ''} />
+    </Suspense>
+  );
 };
 
 export default function CatalogStory() {

@@ -1,5 +1,7 @@
 import { randomUUID } from 'expo-crypto';
 
+import { DEMO_API_URL } from '@/config/environment';
+import { demoServer } from '@/demo/demo-server';
 import { isRecord, numberField, stringField } from '@/lib/guards';
 
 export type HttpMethod = 'GET' | 'POST' | 'PUT';
@@ -101,7 +103,8 @@ export const requestJson = async (
   const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? REQUEST_TIMEOUT_MS);
   let response: Response;
   try {
-    response = await fetch(`${baseUrl}${request.path}`, {
+    const send = baseUrl === DEMO_API_URL ? demoServer.fetch : fetch;
+    response = await send(`${baseUrl}${request.path}`, {
       method: request.method,
       headers,
       body: request.body === undefined ? undefined : JSON.stringify(request.body),

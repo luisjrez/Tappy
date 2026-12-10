@@ -12,6 +12,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { appEnvironment } from '@/config/runtime';
+import { DemoFrame } from '@/features/demo/demo-frame';
 import { secureSessionStorage } from '@/session/secure-session-storage';
 import { AppProviders } from '@/session/app-providers';
 import { createSessionManager } from '@/session/session-manager';
@@ -21,6 +22,8 @@ import { useColors } from '@/theme/use-colors';
 SplashScreen.preventAutoHideAsync();
 
 const environment = appEnvironment();
+
+const demo = environment?.name === 'demo';
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 30_000 } },
@@ -56,30 +59,36 @@ export default function RootLayout() {
   if (!ready) {
     return null;
   }
+  const navigator = (
+    <Stack
+      screenOptions={{
+        headerTintColor: colors.brand,
+        headerStyle: { backgroundColor: colors.canvas },
+        contentStyle: { backgroundColor: colors.canvas },
+      }}
+    >
+      <Stack.Screen name="index" options={{ headerShown: false, title: 'Bienvenida' }} />
+      <Stack.Screen name="help" options={{ title: 'Ayuda' }} />
+      <Stack.Screen name="storybook" options={{ headerShown: false }} />
+      <Stack.Screen name="login" options={{ title: 'Entrar' }} />
+      <Stack.Screen name="forgot-password" options={{ title: 'Recuperar acceso' }} />
+      <Stack.Screen name="password-reset" options={{ title: 'Contraseña nueva' }} />
+      <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Inicio' }} />
+      <Stack.Screen name="profile" options={{ title: 'Perfil' }} />
+      <Stack.Screen name="charge/new" options={{ title: 'Nuevo cobro' }} />
+      <Stack.Screen name="charge/[saleId]" options={{ title: 'Cobro' }} />
+    </Stack>
+  );
   return (
     <AppProviders
       manager={sessionManager}
       apiUrl={environment?.apiUrl ?? null}
       storageScope={environment?.name ?? 'unconfigured'}
       queryClient={queryClient}
+      demo={demo}
     >
       <StatusBar style="auto" />
-      <Stack
-        screenOptions={{
-          headerTintColor: colors.brand,
-          headerStyle: { backgroundColor: colors.canvas },
-          contentStyle: { backgroundColor: colors.canvas },
-        }}
-      >
-        <Stack.Screen name="index" options={{ headerShown: false, title: 'Bienvenida' }} />
-        <Stack.Screen name="help" options={{ title: 'Ayuda' }} />
-        <Stack.Screen name="storybook" options={{ headerShown: false }} />
-        <Stack.Screen name="login" options={{ title: 'Entrar' }} />
-        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Inicio' }} />
-        <Stack.Screen name="profile" options={{ title: 'Perfil' }} />
-        <Stack.Screen name="charge/new" options={{ title: 'Nuevo cobro' }} />
-        <Stack.Screen name="charge/[saleId]" options={{ title: 'Cobro' }} />
-      </Stack>
+      {demo ? <DemoFrame>{navigator}</DemoFrame> : navigator}
     </AppProviders>
   );
 }

@@ -69,6 +69,24 @@ export const PagoRecibido: Story = {
   },
 };
 
+export const PagoRecibidoSimulado: Story = {
+  render: () => (
+    <Received
+      sale={catalogSale({
+        status: 'paid',
+        covered: true,
+        latestAttempt: catalogAttempt({ status: 'paid', simulated: true }),
+      })}
+    />
+  ),
+  parameters: {
+    state: 'paid-simulated',
+    testID: 'charge-received-simulated',
+    ticket: 'M26',
+    design: 'Pen F6JGRG · 01·05 Pago recibido (N0Qhon)',
+  },
+};
+
 export const EnRevision: Story = {
   render: () => (
     <UnderReview sale={catalogSale({ status: 'review', confirmedAmountCents: 60020 })} />

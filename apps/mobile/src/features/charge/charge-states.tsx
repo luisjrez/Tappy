@@ -110,7 +110,11 @@ export const Received = ({ sale }: { sale: SaleSummary }) => {
         Pago recibido
       </Text>
       <AmountText testID="charge-received-amount" cents={sale.amountCents} size="large" />
-      <Line>Confirmado por el banco. Ya puedes entregar el pedido.</Line>
+      {sale.latestAttempt?.simulated ? (
+        <Line testID="charge-received-simulated">Pago simulado: no es dinero real.</Line>
+      ) : (
+        <Line>Confirmado por el banco. Ya puedes entregar el pedido.</Line>
+      )}
     </View>
   );
 };

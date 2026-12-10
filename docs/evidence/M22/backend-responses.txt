@@ -1,0 +1,12 @@
+# M22 · respuestas del backend aislado (127.0.0.1:8010), sanitizadas
+old session /auth/me after reset: 401
+login with old password: 401
+login with new password: 200
+reuse of the same link (API): 400
+emails in Mailpit: 1 ['Reset your Tappy password']
+token in backend log: 0
+unknown address in backend log: 0
+known address in backend log: 0
+confirm calls before=4 after=4
+restore: request 202 → deliver sent=2 (enlace + aviso «Your Tappy password was changed») → confirm 204 → login con la contraseña original 200
+web fallback GET /password-reset: 200 text/html; charset=utf-8

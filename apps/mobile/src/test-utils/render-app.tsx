@@ -24,10 +24,17 @@ export const signedInStorage = (email = 'operadora.a@tappy.example'): MemorySess
 
 export const renderApp = (
   routes: Record<string, ComponentType>,
-  options: { initialUrl: string; storage: MemorySessionStorage },
+  options: {
+    initialUrl: string;
+    storage: MemorySessionStorage;
+    apiUrl?: string;
+    demo?: boolean;
+  },
 ) => {
+  const apiUrl = options.apiUrl ?? testApiUrl;
+  const demo = options.demo ?? false;
   const manager = createSessionManager({
-    apiUrl: testApiUrl,
+    apiUrl,
     storage: options.storage,
     now: () => new Date(),
   });
@@ -37,9 +44,10 @@ export const renderApp = (
   const Wrapper = ({ children }: { children: ReactNode }) => (
     <AppProviders
       manager={manager}
-      apiUrl={testApiUrl}
-      storageScope="test"
+      apiUrl={apiUrl}
+      storageScope={demo ? 'demo' : 'test'}
       queryClient={queryClient}
+      demo={demo}
     >
       {children}
     </AppProviders>

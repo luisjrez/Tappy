@@ -15,9 +15,22 @@
     "preview": {
       "distribution": "internal",
       "environment": "preview",
-      "android": { "buildType": "apk" },
+      "android": {
+        "buildType": "apk"
+      },
       "env": {
         "EXPO_PUBLIC_TAPPY_ENV": "preview"
+      }
+    },
+    "demo": {
+      "distribution": "internal",
+      "environment": "preview",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_TAPPY_ENV": "demo",
+        "EXPO_PUBLIC_TAPPY_API_URL": ""
       }
     }
   }
