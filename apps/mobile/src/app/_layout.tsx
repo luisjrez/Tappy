@@ -13,7 +13,6 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { appEnvironment } from '@/config/runtime';
-import { brandLargeScreen } from '@/features/navigation/brand-header';
 import { DemoFrame } from '@/features/demo/demo-frame';
 import { secureSessionStorage } from '@/session/secure-session-storage';
 import { AppProviders } from '@/session/app-providers';
@@ -99,7 +98,10 @@ export default function RootLayout() {
         name="(tabs)"
         options={{ headerShown: false, title: 'Inicio', statusBarStyle: 'light' }}
       />
-      <Stack.Screen name="profile" options={{ ...brandLargeScreen, title: 'Perfil' }} />
+      <Stack.Screen
+        name="profile"
+        options={{ headerShown: false, title: 'Perfil', statusBarStyle: 'light' }}
+      />
       <Stack.Screen
         name="charge/new"
         options={{ headerShown: false, title: 'Nuevo cobro', statusBarStyle: 'light' }}

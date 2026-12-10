@@ -5,19 +5,21 @@ import { AppIcon, type IconName } from '@/components/app-icon';
 import { fonts, radius, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
 
-type ListGroupProps = { testID?: string; title: string; children: ReactNode };
+type ListGroupProps = { testID?: string; title?: string; children: ReactNode };
 
 export const ListGroup = ({ testID, title, children }: ListGroupProps) => {
   const colors = useColors();
   return (
     <View style={styles.group}>
-      <Text
-        accessibilityRole="header"
-        maxFontSizeMultiplier={textScale.body}
-        style={[styles.groupTitle, { color: colors.textSecondary }]}
-      >
-        {title}
-      </Text>
+      {title === undefined ? null : (
+        <Text
+          accessibilityRole="header"
+          maxFontSizeMultiplier={textScale.body}
+          style={[styles.groupTitle, { color: colors.textSecondary }]}
+        >
+          {title}
+        </Text>
+      )}
       <View testID={testID} style={[styles.card, { backgroundColor: colors.surface }]}>
         <View style={styles.rows}>{children}</View>
       </View>
@@ -43,12 +45,15 @@ export const ListRow = ({
   onPress,
 }: ListRowProps) => {
   const colors = useColors();
-  const color = tone === 'danger' ? colors.error : colors.textPrimary;
+  const danger = tone === 'danger';
+  const color = danger ? colors.error : colors.textPrimary;
   const spoken = detail === undefined ? label : `${label}, ${detail}`;
   const content = (
     <>
-      <View style={[styles.icon, { backgroundColor: colors.brandTint }]}>
-        <AppIcon name={icon} size={18} color={tone === 'danger' ? colors.error : colors.brand} />
+      <View
+        style={[styles.icon, { backgroundColor: danger ? colors.errorTint : colors.brandTint }]}
+      >
+        <AppIcon name={icon} size={18} color={danger ? colors.error : colors.brand} />
       </View>
       <View style={[styles.body, { borderBottomColor: colors.border }]}>
         <View style={styles.text}>
@@ -64,7 +69,7 @@ export const ListRow = ({
             </Text>
           )}
         </View>
-        {onPress === undefined ? null : (
+        {onPress === undefined || danger ? null : (
           <AppIcon
             testID={`${testID}-chevron`}
             name="chevron-right"

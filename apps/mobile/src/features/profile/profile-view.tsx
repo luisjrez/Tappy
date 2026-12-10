@@ -1,11 +1,12 @@
 import { StyleSheet, Text, View } from 'react-native';
 
+import { BrandBand } from '@/components/brand-band';
+import { BandBack } from '@/components/form-band';
 import { ListGroup, ListRow } from '@/components/list-group';
 import { initialsOf } from '@/domain/initials';
 import { lastDigits, type ReceiverLookup } from '@/domain/receiver-status';
 import type { Remote } from '@/lib/remote';
-import { fonts, radius, space, textScale } from '@/theme/tokens';
-import { useColors } from '@/theme/use-colors';
+import { brandSurface, fonts, radius, space, textScale } from '@/theme/tokens';
 
 const receiverDetail = (state: Remote<ReceiverLookup>): string => {
   if (state.kind === 'loading') {
@@ -29,8 +30,6 @@ const ReceiverRow = ({ state }: { state: Remote<ReceiverLookup> }) => (
 );
 
 type ProfileViewProps = {
-  title: string;
-  identityLine: string;
   receiver: Remote<ReceiverLookup> | null;
   onChangeMerchant: (() => void) | null;
   demo: boolean;
@@ -39,121 +38,122 @@ type ProfileViewProps = {
   onRestartDemo: () => void;
 };
 
+type ProfileBandProps = { title: string; identityLine: string; onBack: () => void };
+
+export const ProfileBand = ({ title, identityLine, onBack }: ProfileBandProps) => (
+  <BrandBand
+    testID="profile-band"
+    underStatusBar
+    statusGap={space[4]}
+    gap={space[4]}
+    bottom={22}
+    deco={profileDeco}
+  >
+    <BandBack testID="profile-back" label="Inicio" onPress={onBack} />
+    <View style={styles.header}>
+      <View
+        style={styles.avatar}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
+        <Text maxFontSizeMultiplier={textScale.body} style={styles.initials}>
+          {initialsOf(title)}
+        </Text>
+      </View>
+      <View style={styles.headerText}>
+        <Text
+          testID="profile-merchant"
+          accessibilityRole="header"
+          maxFontSizeMultiplier={textScale.display}
+          style={styles.title}
+        >
+          {title}
+        </Text>
+        <Text testID="profile-identity" maxFontSizeMultiplier={textScale.body} style={styles.body}>
+          {identityLine}
+        </Text>
+      </View>
+    </View>
+  </BrandBand>
+);
+
 export const ProfileView = ({
-  title,
-  identityLine,
   receiver,
   onChangeMerchant,
   demo,
   onHelp,
   onSignOut,
   onRestartDemo,
-}: ProfileViewProps) => {
-  const colors = useColors();
-  return (
-    <View style={styles.content}>
-      <View style={styles.header}>
-        <View
-          style={[styles.avatar, { backgroundColor: colors.brand }]}
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-        >
-          <Text
-            maxFontSizeMultiplier={textScale.body}
-            style={[styles.initials, { color: colors.onBrand }]}
-          >
-            {initialsOf(title)}
-          </Text>
-        </View>
-        <View style={styles.headerText}>
-          <Text
-            testID="profile-merchant"
-            accessibilityRole="header"
-            maxFontSizeMultiplier={textScale.display}
-            style={[styles.title, { color: colors.textPrimary }]}
-          >
-            {title}
-          </Text>
-          <Text
-            testID="profile-identity"
-            maxFontSizeMultiplier={textScale.body}
-            style={[styles.body, { color: colors.textSecondary }]}
-          >
-            {identityLine}
-          </Text>
-        </View>
-      </View>
-      {receiver === null ? null : (
-        <ListGroup title="Negocio">
-          <ReceiverRow state={receiver} />
-          {onChangeMerchant === null ? null : (
-            <ListRow
-              testID="profile-change-merchant"
-              icon="store"
-              label="Cambiar comercio"
-              onPress={onChangeMerchant}
-            />
-          )}
-        </ListGroup>
-      )}
-      <ListGroup title="Preferencias">
-        <ListRow
-          testID="profile-text-size"
-          icon={'a-large-small'}
-          label="Tamaño de texto"
-          detail="Tappy usa el tamaño de letra de tu teléfono. Cámbialo en los ajustes de accesibilidad del teléfono."
-        />
-      </ListGroup>
-      <ListGroup title="Soporte">
-        <ListRow
-          testID="profile-help"
-          icon={'circle-question-mark'}
-          label="Ayuda"
-          onPress={onHelp}
-        />
-        <ListRow
-          testID="profile-terms-pending"
-          icon={'file-text'}
-          label="Términos y privacidad"
-          detail="Los términos y el aviso de privacidad aún no están publicados."
-        />
-      </ListGroup>
-      <ListGroup title="Sesión">
-        <ListRow
-          testID="profile-sign-out"
-          icon={'log-out'}
-          label="Cerrar sesión"
-          tone="danger"
-          onPress={onSignOut}
-        />
-      </ListGroup>
-      {demo ? (
-        <ListGroup title="Demostración">
+}: ProfileViewProps) => (
+  <View style={styles.content}>
+    {receiver === null ? null : (
+      <ListGroup title="Negocio">
+        <ReceiverRow state={receiver} />
+        {onChangeMerchant === null ? null : (
           <ListRow
-            testID="profile-demo-reset"
-            icon={'rotate-ccw'}
-            label="Reiniciar demostración"
-            detail="Vuelve a los cobros de ejemplo y cierra la sesión."
-            onPress={onRestartDemo}
+            testID="profile-change-merchant"
+            icon="store"
+            label="Cambiar comercio"
+            onPress={onChangeMerchant}
           />
-        </ListGroup>
-      ) : null}
-    </View>
-  );
-};
+        )}
+      </ListGroup>
+    )}
+    <ListGroup title="Preferencias">
+      <ListRow
+        testID="profile-text-size"
+        icon={'a-large-small'}
+        label="Tamaño de texto"
+        detail="Tappy usa el tamaño de letra de tu teléfono. Cámbialo en los ajustes de accesibilidad del teléfono."
+      />
+    </ListGroup>
+    <ListGroup title="Soporte">
+      <ListRow testID="profile-help" icon={'circle-question-mark'} label="Ayuda" onPress={onHelp} />
+      <ListRow
+        testID="profile-terms-pending"
+        icon={'file-text'}
+        label="Términos y privacidad"
+        detail="Los términos y el aviso de privacidad aún no están publicados."
+      />
+    </ListGroup>
+    <ListGroup>
+      <ListRow
+        testID="profile-sign-out"
+        icon={'log-out'}
+        label="Cerrar sesión"
+        tone="danger"
+        onPress={onSignOut}
+      />
+    </ListGroup>
+    {demo ? (
+      <ListGroup title="Demostración">
+        <ListRow
+          testID="profile-demo-reset"
+          icon={'rotate-ccw'}
+          label="Reiniciar demostración"
+          detail="Vuelve a los cobros de ejemplo y cierra la sesión."
+          onPress={onRestartDemo}
+        />
+      </ListGroup>
+    ) : null}
+  </View>
+);
+
+const profileDeco = { top: 60, opacity: 0.1 };
 
 const styles = StyleSheet.create({
-  content: { gap: space[24] },
-  header: { flexDirection: 'row', alignItems: 'center', gap: space[16] },
+  content: { gap: 22 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: space[16], paddingTop: space[4] },
   avatar: {
-    width: 64,
-    height: 64,
+    width: 72,
+    height: 72,
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: brandSurface.accent,
   },
-  initials: { fontFamily: fonts.bold, fontSize: 22 },
+  initials: { fontFamily: fonts.bold, fontSize: 26, color: brandSurface.background },
   headerText: { flex: 1, gap: space[4] },
-  title: { fontFamily: fonts.bold, fontSize: 24 },
-  body: { fontFamily: fonts.regular, fontSize: 15 },
+  title: { fontFamily: fonts.bold, fontSize: 24, color: brandSurface.text },
+  body: { fontFamily: fonts.regular, fontSize: 16, color: brandSurface.muted },
 });

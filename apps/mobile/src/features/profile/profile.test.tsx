@@ -117,6 +117,23 @@ describe('profile', () => {
     expect(screen.getByTestId('profile-receiver')).not.toHaveTextContent(/aún no prepara/);
   });
 
+  it('lays out the profile like the Pen with a back band and a plain sign out row', async () => {
+    routeFetch(routes);
+    await openApp('/home');
+    await fireEvent.press(await screen.findByTestId('home-profile'));
+
+    expect(await screen.findByTestId('profile-band')).toHaveTextContent(/Panadería Aurora/);
+    expect(screen.queryByText('Sesión')).toBeNull();
+    expect(
+      screen.queryByTestId('profile-sign-out-chevron', { includeHiddenElements: true }),
+    ).toBeNull();
+    const back = screen.getByTestId('profile-back');
+    expect(back).toHaveProp('accessibilityLabel', 'Volver a Inicio');
+    await fireEvent.press(back);
+
+    expect(await screen.findByTestId('home-profile')).toBeOnTheScreen();
+  });
+
   it('opens from the avatar on Home and signs out from the profile', async () => {
     routeFetch({ ...routes, 'POST /auth/logout': { status: 204 } });
     await openApp('/home');

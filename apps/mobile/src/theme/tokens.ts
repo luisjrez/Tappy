@@ -15,6 +15,7 @@ export type ColorTokens = {
   warningBorder: string;
   warningStrong: string;
   error: string;
+  errorTint: string;
   focus: string;
   info: string;
   expiredHero: string;
@@ -39,6 +40,7 @@ export const lightColors: ColorTokens = {
   warningBorder: '#E9D3A6',
   warningStrong: '#5C4114',
   error: '#9A3737',
+  errorTint: '#F7E6E4',
   focus: '#245DC7',
   info: '#245DC7',
   expiredHero: '#FBEFD9',
@@ -63,6 +65,7 @@ export const darkColors: ColorTokens = {
   warningBorder: '#5C4A2A',
   warningStrong: '#F2D28A',
   error: '#FFAAA3',
+  errorTint: '#3A2222',
   focus: '#A9C6FF',
   info: '#A9C6FF',
   expiredHero: '#3A2F1C',
