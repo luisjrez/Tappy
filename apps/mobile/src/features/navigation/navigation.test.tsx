@@ -186,9 +186,7 @@ describe('home and daily navigation', () => {
 
     await fireEvent.press(screen.getByTestId('home-pending'));
 
-    expect(await screen.findByTestId('history-filter-open')).toHaveProp('accessibilityState', {
-      selected: true,
-    });
+    expect(await screen.findByTestId('history-filter')).toHaveProp('selection', 'open');
   });
 
   it('says there are more pending charges than it counted', async () => {
