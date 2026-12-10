@@ -184,6 +184,7 @@ const RecentRows = ({ rows, onOpen }: { rows: SaleRow[]; onOpen: (saleId: string
           statusTestID={`home-recent-status-${row.id}`}
           amountTestID={`home-recent-amount-${row.id}`}
           row={row}
+          moment="date-time"
           onOpen={onOpen}
         />
       ))}

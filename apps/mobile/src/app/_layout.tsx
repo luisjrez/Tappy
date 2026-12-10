@@ -12,7 +12,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { appEnvironment } from '@/config/runtime';
-import { brandScreen } from '@/features/navigation/brand-header';
+import { brandLargeScreen, brandScreen } from '@/features/navigation/brand-header';
 import { DemoFrame } from '@/features/demo/demo-frame';
 import { secureSessionStorage } from '@/session/secure-session-storage';
 import { AppProviders } from '@/session/app-providers';
@@ -69,7 +69,7 @@ export default function RootLayout() {
       }}
     >
       <Stack.Screen name="index" options={{ headerShown: false, title: 'Bienvenida' }} />
-      <Stack.Screen name="help" options={{ ...brandScreen, title: 'Ayuda' }} />
+      <Stack.Screen name="help" options={{ ...brandLargeScreen, title: 'Ayuda' }} />
       <Stack.Screen name="storybook" options={{ headerShown: false }} />
       <Stack.Screen name="login" options={{ title: 'Entrar' }} />
       <Stack.Screen name="forgot-password" options={{ title: 'Recuperar acceso' }} />
@@ -78,8 +78,8 @@ export default function RootLayout() {
         name="(tabs)"
         options={{ headerShown: false, title: 'Inicio', statusBarStyle: 'light' }}
       />
-      <Stack.Screen name="profile" options={{ ...brandScreen, title: 'Perfil' }} />
-      <Stack.Screen name="charge/new" options={{ ...brandScreen, title: 'Nuevo cobro' }} />
+      <Stack.Screen name="profile" options={{ ...brandLargeScreen, title: 'Perfil' }} />
+      <Stack.Screen name="charge/new" options={{ ...brandLargeScreen, title: 'Nuevo cobro' }} />
       <Stack.Screen name="charge/[saleId]" options={{ ...brandScreen, title: 'Cobro' }} />
     </Stack>
   );

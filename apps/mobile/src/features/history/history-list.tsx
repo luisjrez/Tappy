@@ -90,6 +90,7 @@ const DaySection = ({ group, today, receivedCents, onOpen }: DaySectionProps) =>
           statusTestID={`history-status-${row.id}`}
           amountTestID={`history-amount-${row.id}`}
           row={row}
+          moment="time"
           onOpen={onOpen}
         />
       ))}

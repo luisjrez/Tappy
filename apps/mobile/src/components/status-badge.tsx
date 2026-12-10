@@ -6,14 +6,14 @@ import { type StatusIcon, type StatusTone, saleStatusPresentation } from '@/doma
 import { type ColorTokens, fonts, radius, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
 
-const symbols: Record<StatusIcon, SymbolViewProps['name']> = {
+export const statusSymbols: Record<StatusIcon, SymbolViewProps['name']> = {
   pending: { ios: 'clock', android: 'schedule' },
   received: { ios: 'checkmark.circle.fill', android: 'check_circle' },
   review: { ios: 'exclamationmark.triangle.fill', android: 'warning' },
   unknown: { ios: 'questionmark.circle', android: 'help' },
 };
 
-const toneColor = (tone: StatusTone, colors: ColorTokens): string => {
+export const toneColor = (tone: StatusTone, colors: ColorTokens): string => {
   switch (tone) {
     case 'success':
       return colors.success;
@@ -34,7 +34,7 @@ export const StatusBadge = ({ testID, status }: { testID: string; status: string
     <View testID={testID} style={[styles.badge, { borderColor: color }]} accessible>
       <AppSymbol
         testID={`${testID}-icon`}
-        name={symbols[presentation.icon]}
+        name={statusSymbols[presentation.icon]}
         size={18}
         tintColor={color}
       />

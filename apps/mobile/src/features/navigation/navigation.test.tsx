@@ -117,6 +117,8 @@ describe('home and daily navigation', () => {
     expect(title).toHaveTextContent('Inicio');
     expect(title).toHaveProp('maxFontSizeMultiplier', 1.5);
     expect(title).toHaveProp('accessibilityRole', 'header');
+    expect(title).toHaveStyle({ fontSize: 34 });
+    expect(screen.getByTestId('tab-header')).toHaveStyle({ backgroundColor: '#185C46' });
     expect(screen.getByTestId('home-profile-initials')).toHaveProp('maxFontSizeMultiplier', 1.5);
     expect(screen.getByTestId('tab-label-Historial')).toHaveProp('maxFontSizeMultiplier', 1);
   });
