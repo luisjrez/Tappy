@@ -1,5 +1,6 @@
 import { fireEvent, screen } from 'expo-router/testing-library';
 
+import { fakeDate } from '@/test-utils/fake-date';
 import { routeFetch } from '@/test-utils/fetch-routes';
 import { renderApp, signedInStorage } from '@/test-utils/render-app';
 
@@ -71,10 +72,12 @@ const slow = { timeout: 8000 };
 
 describe('charge follow up', () => {
   afterEach(() => {
+    jest.useRealTimers();
     jest.restoreAllMocks();
   });
 
   it('requests one QR attempt and shows the exact payload with amount, receiver and reference', async () => {
+    fakeDate('2026-12-08T18:05:00Z');
     const fetchSpy = routeFetch({
       'GET /auth/me': me,
       'GET /sales/sale-1': [sale('open', []), sale('open', [attempt('pending', 'show_qr')])],
@@ -96,9 +99,7 @@ describe('charge follow up', () => {
     );
     expect(screen.getByTestId('charge-simulated')).toHaveTextContent(/simulado/);
     expect(screen.getByTestId('charge-qr-expiry')).toHaveTextContent(/a las 12:15/);
-    expect(screen.getByTestId('charge-qr-expiry')).toHaveTextContent(
-      /^Vence en (\d+ min|menos de 1 min)/,
-    );
+    expect(screen.getByTestId('charge-qr-expiry')).toHaveTextContent(/^Vence en 10 min/);
     const attemptCalls = fetchSpy.mock.calls.filter(([url]) => String(url).endsWith('/attempts'));
     expect(attemptCalls).toHaveLength(1);
     expect(new Headers(attemptCalls[0][1]?.headers).get('Idempotency-Key')).toMatch(

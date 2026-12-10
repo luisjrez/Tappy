@@ -22,7 +22,7 @@ Ticket: [#192](https://github.com/luisjrez/Tappy/issues/192) · Historia: [MW5 #
 | --- | --- |
 | Encabezado verde en Inicio, Nuevo cobro, Esperando pago, Pago recibido, Historial, Resumen, Perfil y Ayuda | `brandHeader` (pestañas) y `brandScreen` (pantallas del stack: Ayuda, Perfil, Nuevo cobro, Cobro) pintan el encabezado nativo con `brandSurface`. `statusBarStyle: 'light'` en esas rutas: iOS usa la apariencia por controlador (`UIViewControllerBasedStatusBarAppearance`), así que `expo-status-bar` no basta. El verde se mantiene en ambos temas (M01) |
 | Inicio: «Recibido hoy» como titular y fila de «Pagos pendientes» | Franja `BrandBand` con identidad, comercio y `TodayReceivedHero` en blanco. `PendingSalesRow` cuenta los cobros `open` (página de 20; muestra «20+» si hay más) y abre Historial filtrado por pendientes (`?status=open`) |
-| Esperando pago: tarjeta ámbar «Vence en N min, a las HH:MM», sin cuenta regresiva | Franja con «Esperando a tu cliente», monto y concepto. `ExpiryCard` con `expiryNotice(expiresAt, now)`. `now` es la hora de la última consulta del cobro (`dataUpdatedAt`): el texto se actualiza con cada consulta, sin temporizador. Menos de un minuto se dice «Vence en menos de 1 min» |
+| Esperando pago: tarjeta ámbar «Vence en N min, a las HH:MM», sin cuenta regresiva | Franja con «Esperando a tu cliente», monto y concepto. `ExpiryCard` con `expiryNotice(expiresAt, now)`. `now` es la hora de la última consulta del cobro (`dataUpdatedAt`): el texto se actualiza con cada consulta, sin temporizador. Menos de un minuto se dice «Vence en menos de 1 min»; si el vencimiento ya pasó, «Ya venció». Los minutos bajan cuando llega una consulta nueva, no con un reloj en pantalla |
 | Pago recibido: fecha, hora, método, concepto, referencia y clave de rastreo | Franja con «Pago recibido», monto y «Confirmado por el banco vía CoDi». `ReceivedDetails` arma la cuadrícula con `receivedDetails(sale)`. La fecha y la hora salen de la última transferencia (`occurred_at` o, si falta, `received_at`, hora de Ciudad de México). La clave de rastreo es `provider_transaction_id` y solo aparece si existe. Una celda sin dato no se muestra |
 | Historial: grupos por día con el total recibido del día; filtro como menú nativo | `groupByDay` agrupa por día de negocio (Ciudad de México): «Hoy», «Ayer» o «Lunes 7 de diciembre». El total de cada día **no suma las filas cargadas**: sale del resumen mensual del backend (`days[].received_amount_cents`), el mismo número que Resumen e Inicio. Si ese resumen no carga, el día se queda sin total en lugar de mostrar uno inventado. El filtro es `Picker` de `@expo/ui` con apariencia `menu`: menú SwiftUI en iOS y Material en Android |
 | Resumen: selector segmentado sobre la franja verde | `PeriodTabs` segmentado sobre `BrandBand`, junto con periodo, monto y transferencias. Debajo quedan ventas cubiertas, revisión e incidencias, fechas por recepción y zona horaria |
@@ -34,7 +34,11 @@ Ticket: [#192](https://github.com/luisjrez/Tappy/issues/192) · Historia: [MW5 #
    - Red: `period-tabs.test.tsx` (3 pruebas) falló.
    - Green: con texto grande los segmentos se apilan y la fila del menú pone el menú bajo «Mostrar».
    - [Antes/después AX5](M17a/ios-large-before-after.png).
-3. **La clave de rastreo se partía en la celda de media columna.** Ahora ocupa el ancho completo. Se vio en la revisión de la captura, antes de aprobar.
+3. **La clave de rastreo se partía en la celda de media columna.** Ahora ocupa el ancho completo (`DetailItem.wide`). Se vio en la revisión de la captura, antes de aprobar.
+4. **Un QR ya vencido decía «Vence en menos de 1 min».** Lo encontró la revisión de spec.
+   - Red: `charge-details.test.ts` → «does not say an expired QR is about to expire» falló.
+   - Green: «Ya venció».
+   - La prueba de pantalla de `charge-follow-up.test.tsx` pasaba solo por este defecto: su vencimiento era anterior al reloj real. Ahora fija la fecha con `fakeDate` (solo `Date`) y espera «Vence en 10 min».
 
 ## Red / Green
 
@@ -47,7 +51,13 @@ Ticket: [#192](https://github.com/luisjrez/Tappy/issues/192) · Historia: [MW5 #
     - `charge-follow-up.test.tsx`: tarjeta de vencimiento y cuadrícula de Pago recibido con la clave de rastreo.
     - `period-tabs.test.tsx`: AX5.
 - Las pruebas de filtros por chips cambiaron al menú: el filtro se elige con el evento `selectionChange` del `Picker` nativo, localizado por testID.
-- Green: **443/443** en Node 22.18. `npm run verify` (stories, Prettier, lint, tsc, Jest, herramienta visual) sale limpio.
+- Red observado antes de implementar:
+  - `history-days.test.ts`: no existía el módulo.
+  - `charge-details.test.ts`: no existía el módulo; después, el defecto 4 y `wide`.
+  - `summary.test.tsx`: «Unable to find an element with testID: summary-band».
+  - `period-tabs.test.tsx`: 3 fallos.
+- Sin Red previo: las pruebas de pantalla de Historial, Inicio y la cuadrícula de Pago recibido se escribieron junto con la implementación. Cubren conducta observable por testID, pero no hay una corrida en rojo guardada.
+- Green: **445/445** en Node 22.18. `npm run verify` (stories, Prettier, lint, tsc, Jest, herramienta visual) sale limpio.
 
 ## Trazabilidad
 
@@ -72,6 +82,19 @@ Ticket: [#192](https://github.com/luisjrez/Tappy/issues/192) · Historia: [MW5 #
    - `maestro test --device <udid> -e APP_ID=mx.tappy.mobile.dev --test-output-dir <carpeta nueva> visual/output/flow-<target>.yaml`
    - `npm run visual:collect -- <target> <carpeta nueva>`
    - `npm run visual:compare -- <target>`
+
+## Revisión Standards / Spec
+
+- **Spec:** la revisión encontró el defecto 4 (corregido). También señaló:
+  - Android NOT_RUN deja UC01 y UC03 parciales.
+  - Dos desviaciones (títulos en el encabezado nativo y filas `SaleRowItem`) no vienen de M01 y requieren el visto bueno del responsable.
+  - El total del día es lo recibido por fecha de transferencia, mientras que las filas se agrupan por fecha de creación. Ya estaba documentado.
+- **Standards:** sin violaciones duras. Se corrigieron:
+  - la regla de la franja duplicada (`heroOf` en lugar de `ChargeHero` + `hasHero`);
+  - la clave mágica `'tracking'` (`DetailItem.wide`);
+  - la zona horaria repetida (`businessTimeZone`);
+  - un estilo sobrante en Resumen.
+- **Quedan como juicio:** estilos de franja similares en tres archivos, el patrón `apiUrl === null` repetido en las consultas y `MerchantPanel nameShown`.
 
 ## Notas
 

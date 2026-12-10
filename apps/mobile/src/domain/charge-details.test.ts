@@ -25,7 +25,11 @@ describe('expiryNotice', () => {
   it('rounds a partial minute up and never shows zero minutes', () => {
     expect(expiryNotice('2026-12-08T16:43:30Z', now)?.remaining).toBe('Vence en 2 min');
     expect(expiryNotice('2026-12-08T16:42:20Z', now)?.remaining).toBe('Vence en menos de 1 min');
-    expect(expiryNotice('2026-12-08T16:41:00Z', now)?.remaining).toBe('Vence en menos de 1 min');
+  });
+
+  it('does not say an expired QR is about to expire', () => {
+    expect(expiryNotice('2026-12-08T16:42:00Z', now)?.remaining).toBe('Ya venció');
+    expect(expiryNotice('2026-12-08T16:41:00Z', now)?.remaining).toBe('Ya venció');
   });
 
   it('has nothing to say without an expiry', () => {
@@ -34,6 +38,13 @@ describe('expiryNotice', () => {
 });
 
 describe('receivedDetails', () => {
+  it('marks only the tracking key as a wide cell', () => {
+    const details = receivedDetails({ ...sale, transfers: [transfer()] });
+    expect(details.filter((item) => item.wide).map((item) => item.label)).toEqual([
+      'Clave de rastreo',
+    ]);
+  });
+
   it('lists date, time, method, concept, reference and the bank tracking key', () => {
     const details = receivedDetails({ ...sale, transfers: [transfer()] });
     expect(details.map((item) => item.label)).toEqual([

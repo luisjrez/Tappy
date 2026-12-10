@@ -1,9 +1,9 @@
-import { shiftDate } from './calendar-date';
+import { businessTimeZone, shiftDate } from './calendar-date';
 
 export type DayGroup<T> = { date: string; rows: T[] };
 
 const businessDay = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'America/Mexico_City',
+  timeZone: businessTimeZone,
   year: 'numeric',
   month: '2-digit',
   day: '2-digit',

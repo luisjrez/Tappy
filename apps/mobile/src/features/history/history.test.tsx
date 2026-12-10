@@ -1,6 +1,7 @@
 import { fireEvent, screen, within } from 'expo-router/testing-library';
 import { Text } from 'react-native';
 
+import { fakeDate } from '@/test-utils/fake-date';
 import { routeFetch } from '@/test-utils/fetch-routes';
 import { renderApp, signedInStorage } from '@/test-utils/render-app';
 
@@ -76,25 +77,6 @@ const monthSummary = (start: string, days: [string, number][]) => ({
     })),
   },
 });
-
-const onlyTheDate: Parameters<typeof jest.useFakeTimers>[0] = {
-  doNotFake: [
-    'hrtime',
-    'nextTick',
-    'performance',
-    'queueMicrotask',
-    'requestAnimationFrame',
-    'cancelAnimationFrame',
-    'requestIdleCallback',
-    'cancelIdleCallback',
-    'setImmediate',
-    'clearImmediate',
-    'setInterval',
-    'clearInterval',
-    'setTimeout',
-    'clearTimeout',
-  ],
-};
 
 const singleMerchant = {
   status: 200,
@@ -209,7 +191,7 @@ describe('history', () => {
   });
 
   it('groups the charges by business day and shows what each day received', async () => {
-    jest.useFakeTimers({ ...onlyTheDate, now: new Date('2026-12-09T20:00:00Z') });
+    fakeDate('2026-12-09T20:00:00Z');
     const fetchSpy = routeFetch({
       'GET /auth/me': me,
       'GET /merchants': singleMerchant,

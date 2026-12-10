@@ -40,22 +40,28 @@ const updatedFormatter = new Intl.DateTimeFormat('es-MX', {
   second: '2-digit',
 });
 
-const ChargeHero = ({ sale }: { sale: SaleSummary }) => {
+type Hero = 'waiting' | 'received' | null;
+
+const heroOf = (sale: SaleSummary): Hero => {
   switch (chargeStateOf(sale)) {
     case 'waiting_payment':
-      return sale.latestAttempt?.qrPayload ? <WaitingHero sale={sale} /> : null;
+      return sale.latestAttempt?.qrPayload ? 'waiting' : null;
     case 'received':
-      return <ReceivedHero sale={sale} />;
+      return 'received';
     default:
       return null;
   }
 };
 
-const hasHero = (sale: SaleSummary): boolean => {
-  const state = chargeStateOf(sale);
-  return (
-    state === 'received' || (state === 'waiting_payment' && Boolean(sale.latestAttempt?.qrPayload))
-  );
+const ChargeHero = ({ sale }: { sale: SaleSummary }) => {
+  switch (heroOf(sale)) {
+    case 'waiting':
+      return <WaitingHero sale={sale} />;
+    case 'received':
+      return <ReceivedHero sale={sale} />;
+    case null:
+      return null;
+  }
 };
 
 const ChargeBody = ({ sale, checkedAt }: { sale: SaleSummary; checkedAt: Date }) => {
@@ -177,9 +183,9 @@ export const ChargeDetailScreen = () => {
         ) : null}
         {visible ? (
           <>
-            {hasHero(visible) ? null : (
+            {heroOf(visible) === null ? (
               <StatusBadge testID="charge-status" status={visible.status} />
-            )}
+            ) : null}
             <ChargeBody sale={visible} checkedAt={new Date(sale.dataUpdatedAt)} />
             {chargeState === 'waiting_payment' || chargeState === 'received' ? null : (
               <Text
