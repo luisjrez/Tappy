@@ -20,6 +20,7 @@ const meta = {
         catalogRow({ id: 'sale-3', status: 'review', reference: 'P3W8N2C6LD' }),
       ],
     },
+    today: '2026-12-08',
     onRetry: fn(),
     onOpen: fn(),
     onOpenAll: fn(),

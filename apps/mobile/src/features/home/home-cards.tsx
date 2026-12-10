@@ -3,8 +3,9 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import type { SaleRow } from '@/api/history';
 import { AppButton } from '@/components/app-button';
 import { AppIcon } from '@/components/app-icon';
-import { SaleRowItem } from '@/components/sale-row';
+import { type RowMoment, SaleRowItem } from '@/components/sale-row';
 import { formatMXN, spokenMXN } from '@/domain/money';
+import { localDate } from '@/domain/history-days';
 import { failed, type Remote } from '@/lib/remote';
 import { brandSurface, fonts, radius, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
@@ -151,13 +152,19 @@ export const PendingSalesRow = ({ state, onOpen }: PendingSalesRowProps) => {
 };
 
 type RecentSalesCardProps = {
+  today: string;
   state: Remote<SaleRow[]>;
   onRetry: () => void;
   onOpen: (saleId: string) => void;
   onOpenAll: () => void;
 };
 
-const RecentRows = ({ rows, onOpen }: { rows: SaleRow[]; onOpen: (saleId: string) => void }) =>
+type RecentRowsProps = { rows: SaleRow[]; today: string; onOpen: (saleId: string) => void };
+
+const recentMoment = (row: SaleRow, today: string): RowMoment =>
+  localDate(row.createdAt) === today ? 'time' : 'date';
+
+const RecentRows = ({ rows, today, onOpen }: RecentRowsProps) =>
   rows.length === 0 ? (
     <Note testID="home-recent-empty">Aún no hay cobros en este comercio.</Note>
   ) : (
@@ -169,7 +176,7 @@ const RecentRows = ({ rows, onOpen }: { rows: SaleRow[]; onOpen: (saleId: string
           statusTestID={`home-recent-status-${row.id}`}
           amountTestID={`home-recent-amount-${row.id}`}
           row={row}
-          moment="date-time"
+          moment={recentMoment(row, today)}
           last={index === rows.length - 1}
           onOpen={onOpen}
         />
@@ -177,7 +184,13 @@ const RecentRows = ({ rows, onOpen }: { rows: SaleRow[]; onOpen: (saleId: string
     </View>
   );
 
-export const RecentSalesCard = ({ state, onRetry, onOpen, onOpenAll }: RecentSalesCardProps) => {
+export const RecentSalesCard = ({
+  state,
+  today,
+  onRetry,
+  onOpen,
+  onOpenAll,
+}: RecentSalesCardProps) => {
   const colors = useColors();
   return (
     <View style={styles.recent}>
@@ -207,7 +220,9 @@ export const RecentSalesCard = ({ state, onRetry, onOpen, onOpenAll }: RecentSal
       </View>
       {state.kind === 'loading' ? <Loading testID="home-recent-loading" /> : null}
       {failed(state) ? <SectionFailure testID="home-recent" onRetry={onRetry} /> : null}
-      {state.kind === 'ready' ? <RecentRows rows={state.data} onOpen={onOpen} /> : null}
+      {state.kind === 'ready' ? (
+        <RecentRows rows={state.data} today={today} onOpen={onOpen} />
+      ) : null}
     </View>
   );
 };

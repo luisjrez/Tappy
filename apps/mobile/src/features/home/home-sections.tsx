@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { localDate } from '@/domain/history-days';
 import type { Merchant } from '@/domain/merchant-selection';
 import { useMerchantSelection } from '@/features/merchant/selected-merchant';
 import { usePeriodSummary } from '@/features/summary/queries';
@@ -47,6 +48,7 @@ const RecentSalesSection = ({ merchantId }: { merchantId: string }) => {
   return (
     <RecentSalesCard
       state={remoteOf(recent)}
+      today={localDate(new Date().toISOString())}
       onRetry={retry}
       onOpen={openSale}
       onOpenAll={openAll}

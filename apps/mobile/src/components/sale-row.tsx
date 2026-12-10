@@ -10,13 +10,18 @@ import { fonts, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
 import { useLargeText } from '@/theme/use-large-text';
 
-export type RowMoment = 'time' | 'date-time';
+export type RowMoment = 'time' | 'date' | 'date-time';
 
 const formatters: Record<RowMoment, Intl.DateTimeFormat> = {
   time: new Intl.DateTimeFormat('es-MX', {
     timeZone: businessTimeZone,
     hour: 'numeric',
     minute: '2-digit',
+  }),
+  date: new Intl.DateTimeFormat('es-MX', {
+    timeZone: businessTimeZone,
+    day: 'numeric',
+    month: 'short',
   }),
   'date-time': new Intl.DateTimeFormat('es-MX', {
     timeZone: businessTimeZone,
