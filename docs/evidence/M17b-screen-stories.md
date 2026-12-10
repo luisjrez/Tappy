@@ -5,8 +5,8 @@ Ticket: [#193](https://github.com/luisjrez/Tappy/issues/193) · Historia: [MW5 #
 ## Escenario
 
 - Modalidad: **antes/después**. El comportamiento de Inicio, Historial, Resumen y Perfil no cambia, salvo los dos defectos que descubrieron las stories nuevas (ver «Defectos encontrados»).
-- Aprobación: el responsable de producto pidió empezar #192/#193 el 2026-12-10.
-- Base: `main` en `c4a4241`. Fecha: 2026-12-10.
+- Aprobación: el responsable de producto pidió empezar #192/#193 el 2026-12-09.
+- Base: `main` en `c4a4241`. Fecha: 2026-12-09.
 - Datos deterministas del catálogo (`src/catalog/fixtures.ts`), sin backend ni datos reales.
 - Dispositivo: iPhone 16 Pro (iOS 26.5), build Debug «Tappy Dev» con `EXPO_PUBLIC_STORYBOOK_ENABLED=true`. Tamaños de texto `large` y AX5; temas claro y oscuro.
 - Herramientas: Maestro con el detector de M17 (`npm run visual:*`).

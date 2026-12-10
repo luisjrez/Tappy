@@ -3,7 +3,6 @@ import { Redirect, useRouter } from 'expo-router';
 import { StyleSheet } from 'react-native';
 
 import { ScreenScrollView } from '@/components/screen-scroll-view';
-
 import { useDemoMode } from '@/demo/demo-mode';
 import { demoServer } from '@/demo/demo-server';
 import { forgetDemoData } from '@/demo/demo-storage';
