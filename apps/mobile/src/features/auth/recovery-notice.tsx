@@ -51,7 +51,7 @@ export const LinkRequestedNotice = ({ onAction }: NoticeAction) => (
     testID="forgot-sent"
     title="Revisa tu correo"
     body="Si el correo tiene una cuenta de operador, te enviamos un enlace para crear una contraseña nueva. El enlace vence pronto y solo sirve una vez."
-    actionTestID="forgot-back"
+    actionTestID="forgot-login"
     actionLabel="Volver a entrar"
     onAction={onAction}
   />
@@ -80,8 +80,8 @@ export const PasswordChangedNotice = ({ onAction }: NoticeAction) => (
 );
 
 const styles = StyleSheet.create({
-  notice: { gap: space[24] },
-  copy: { gap: space[12] },
-  title: { fontFamily: fonts.bold, fontSize: 28 },
-  body: { fontFamily: fonts.regular, fontSize: 17 },
+  notice: { flex: 1, gap: space[24] },
+  copy: { flex: 1, gap: space[8] },
+  title: { fontFamily: fonts.bold, fontSize: 20 },
+  body: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 22 },
 });

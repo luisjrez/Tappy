@@ -71,6 +71,19 @@ describe('password recovery', () => {
     expect(screen).toHavePathname('/forgot-password');
   });
 
+  it('lays out recovery like the Pen form and goes back to login from its header', async () => {
+    await renderApp(recoveryRoutes(), { initialUrl: '/login', storage: memorySessionStorage() });
+    await fireEvent.press(screen.getByTestId('login-forgot'));
+
+    expect(screen.getByTestId('forgot-band')).toHaveStyle({ paddingTop: 50 });
+    expect(screen.getByTestId('forgot-title')).toHaveStyle({ fontSize: 30 });
+    expect(screen.getByTestId('forgot-email')).toHaveStyle({ minHeight: 56, borderWidth: 1 });
+
+    await fireEvent.press(screen.getByTestId('forgot-back'));
+
+    expect(screen).toHavePathname('/login');
+  });
+
   it.each([
     ['an existing account', email],
     ['an unknown account', 'nadie@tappy.example'],
