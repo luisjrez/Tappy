@@ -37,7 +37,7 @@ const Received = ({ sale }: { sale: SaleSummary }) => (
   <View>
     <ReceivedHero sale={sale} onBack={stayHere} />
     <View style={styles.body}>
-      <ReceivedDetails sale={sale} />
+      <ReceivedDetails sale={sale} today="2026-12-08" />
     </View>
   </View>
 );

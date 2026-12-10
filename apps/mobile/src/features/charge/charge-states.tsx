@@ -1,4 +1,4 @@
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { SaleSummary } from '@/api/sales';
 import { AmountText } from '@/components/amount-text';
@@ -215,16 +215,49 @@ export const Verifying = ({ expired }: { expired: boolean }) => (
   />
 );
 
+const paidArt = {
+  source: require('../../../assets/illustrations/paid-coins.png'),
+  top: 56,
+  left: 176,
+  width: 240,
+  height: 190,
+};
+
+const paidDeco = { top: 150, left: 236, size: 240, opacity: 0.1 };
+
+const CloseNav = ({ onClose }: { onClose: () => void }) => (
+  <View style={styles.closeNav}>
+    <Pressable
+      testID="charge-detail-close"
+      accessibilityRole="button"
+      accessibilityLabel="Cerrar"
+      hitSlop={space[8]}
+      onPress={onClose}
+      style={styles.closeButton}
+    >
+      <AppIcon name={'x'} size={26} color={brandSurface.text} />
+    </Pressable>
+  </View>
+);
+
 export const ReceivedHero = ({ sale, onBack }: HeroProps) => (
-  <BrandBand testID="charge-received" underStatusBar statusGap={0} deco={heroDeco}>
-    <BandBack testID="charge-detail-back" target="Inicio" onPress={onBack} />
-    <View accessible style={styles.heroBlock}>
+  <BrandBand
+    testID="charge-received"
+    underStatusBar
+    statusGap={0}
+    gap={0}
+    bottom={28}
+    deco={paidDeco}
+    art={paidArt}
+  >
+    <CloseNav onClose={onBack} />
+    <View accessible style={styles.paidBlock}>
       <View style={styles.heroTitleRow}>
-        <AppIcon name={'circle-check'} size={22} color={brandSurface.accent} />
+        <AppIcon name={'circle-check'} size={24} color={brandSurface.accent} />
         <Text
           accessibilityRole="header"
           maxFontSizeMultiplier={textScale.body}
-          style={styles.heroTitle}
+          style={styles.paidTitle}
         >
           Pago recibido
         </Text>
@@ -232,7 +265,7 @@ export const ReceivedHero = ({ sale, onBack }: HeroProps) => (
       <AmountText
         testID="charge-received-amount"
         cents={sale.amountCents}
-        size="large"
+        size="display"
         color={brandSurface.text}
       />
       {sale.latestAttempt?.simulated ? (
@@ -245,7 +278,7 @@ export const ReceivedHero = ({ sale, onBack }: HeroProps) => (
         </Text>
       ) : (
         <Text maxFontSizeMultiplier={textScale.body} style={styles.heroNote}>
-          Confirmado por el banco vía CoDi. Ya puedes entregar el pedido.
+          Confirmado por el banco vía CoDi
         </Text>
       )}
     </View>
@@ -272,18 +305,38 @@ const DetailCell = ({ item }: { item: DetailItem }) => {
   );
 };
 
-export const ReceivedDetails = ({ sale }: { sale: SaleSummary }) => {
+const pairsOf = (items: DetailItem[]): DetailItem[][] =>
+  items.reduce<DetailItem[][]>((rows, item, index) => {
+    if (index % 2 === 0) {
+      rows.push([item]);
+    } else {
+      rows[rows.length - 1].push(item);
+    }
+    return rows;
+  }, []);
+
+const DetailRow = ({ items }: { items: DetailItem[] }) => {
   const largeText = useLargeText();
   return (
-    <View testID="charge-received-details" style={styles.grid}>
-      {receivedDetails(sale).map((item) => (
-        <View key={item.key} style={largeText || item.wide ? styles.fullCell : styles.halfCell}>
+    <View style={largeText ? styles.factsStack : styles.factsRow}>
+      {items.map((item) => (
+        <View key={item.key} style={styles.factCell}>
           <DetailCell item={item} />
         </View>
       ))}
     </View>
   );
 };
+
+type ReceivedDetailsProps = { sale: SaleSummary; today: string };
+
+export const ReceivedDetails = ({ sale, today }: ReceivedDetailsProps) => (
+  <View testID="charge-received-details" style={styles.facts}>
+    {pairsOf(receivedDetails(sale, today)).map((row) => (
+      <DetailRow key={row[0].key} items={row} />
+    ))}
+  </View>
+);
 
 export const UnderReview = ({ sale }: { sale: SaleSummary }) => (
   <View style={styles.section}>
@@ -332,7 +385,6 @@ const styles = StyleSheet.create({
   section: { gap: space[12] },
   body: { fontFamily: fonts.regular, fontSize: 17 },
   note: { fontFamily: fonts.regular, fontSize: 15, textAlign: 'center' },
-  heroBlock: { gap: space[8] },
   waiting: { gap: space[16], alignItems: 'center' },
   heroTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   pendingBadge: {
@@ -370,10 +422,21 @@ const styles = StyleSheet.create({
   expiryText: { flexShrink: 1, gap: space[4] },
   expiryTitle: { fontFamily: fonts.bold, fontSize: 20 },
   expiryNote: { fontFamily: fonts.medium, fontSize: 15 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space[20] },
-  halfCell: { width: '50%', paddingRight: space[12] },
-  fullCell: { width: '100%' },
+  closeNav: { height: 52, flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center' },
+  closeButton: {
+    width: 48,
+    height: 48,
+    marginRight: -space[8],
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+  },
+  paidBlock: { gap: space[8] },
+  paidTitle: { fontFamily: fonts.bold, fontSize: 22, color: brandSurface.text, flexShrink: 1 },
+  facts: { gap: 22 },
+  factsRow: { flexDirection: 'row', gap: space[16] },
+  factsStack: { gap: 22 },
+  factCell: { flex: 1 },
   cell: { gap: space[4] },
-  cellLabel: { fontFamily: fonts.regular, fontSize: 15 },
+  cellLabel: { fontFamily: fonts.medium, fontSize: 14 },
   cellValue: { fontFamily: fonts.semibold, fontSize: 17 },
 });

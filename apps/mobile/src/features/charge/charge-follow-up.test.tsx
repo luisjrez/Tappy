@@ -210,6 +210,26 @@ describe('charge follow up', () => {
     expect(screen.queryByTestId('charge-status')).toBeNull();
   });
 
+  it('closes a received payment to Home and offers a new charge instead of going back', async () => {
+    fakeDate('2026-12-08T18:05:00Z');
+    routeFetch({
+      'GET /auth/me': me,
+      'GET /sales/sale-1': sale('paid', [attempt('paid', 'none', { simulated: false })], true),
+    });
+    await openChargeFromHome();
+
+    expect(await screen.findByTestId('charge-received')).toHaveTextContent(
+      /Confirmado por el banco vía CoDi$/,
+    );
+    expect(screen.getByTestId('charge-new')).toHaveTextContent('Nuevo cobro');
+    expect(screen.queryByTestId('charge-done')).toBeNull();
+    const close = screen.getByTestId('charge-detail-close');
+    expect(close).toHaveProp('accessibilityLabel', 'Cerrar');
+    await fireEvent.press(close);
+
+    expect(await screen.findByTestId('home-stub')).toBeOnTheScreen();
+  });
+
   it('keeps a sale under review apart from a received payment', async () => {
     routeFetch({
       'GET /auth/me': me,

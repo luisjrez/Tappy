@@ -1,5 +1,5 @@
 import { type ReactNode, useContext } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, type ImageSourcePropType, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { brandSurface, fonts, space, textScale } from '@/theme/tokens';
@@ -11,7 +11,15 @@ const penContentGap = space[12];
 const decoSize = 200;
 const decoLeft = 262;
 
-export type BandDeco = { top: number; opacity: number };
+export type BandDeco = { top: number; opacity: number; size?: number; left?: number };
+
+export type BandArt = {
+  source: ImageSourcePropType;
+  top: number;
+  left: number;
+  width: number;
+  height: number;
+};
 
 type BrandBandProps = {
   testID?: string;
@@ -22,6 +30,7 @@ type BrandBandProps = {
   deco?: BandDeco;
   underStatusBar?: boolean;
   statusGap?: number;
+  art?: BandArt;
   children?: ReactNode;
 };
 
@@ -36,6 +45,7 @@ export const BrandBand = ({
   deco = defaultDeco,
   underStatusBar = false,
   statusGap = penContentGap,
+  art,
   children,
 }: BrandBandProps) => {
   const insets = useContext(SafeAreaInsetsContext);
@@ -43,6 +53,7 @@ export const BrandBand = ({
   const contentTop = underStatusBar
     ? Math.max(insets?.top ?? 0, penStatusBar + penContentGap) - penContentGap + statusGap
     : space[12];
+  const decoSide = deco.size ?? decoSize;
   return (
     <View
       testID={testID}
@@ -58,10 +69,34 @@ export const BrandBand = ({
     >
       <View
         testID={testID === undefined ? undefined : `${testID}-deco`}
-        style={[styles.deco, { top: deco.top - penTop + contentTop, opacity: deco.opacity }]}
+        style={[
+          styles.deco,
+          {
+            top: deco.top - penTop + contentTop,
+            left: deco.left ?? decoLeft,
+            width: decoSide,
+            height: decoSide,
+            opacity: deco.opacity,
+          },
+        ]}
       >
-        <TappySymbol size={decoSize} color={brandSurface.text} />
+        <TappySymbol size={decoSide} color={brandSurface.text} />
       </View>
+      {art === undefined ? null : (
+        <Image
+          testID={testID === undefined ? undefined : `${testID}-art`}
+          source={art.source}
+          style={[
+            styles.art,
+            {
+              top: art.top - penTop + contentTop,
+              left: art.left,
+              width: art.width,
+              height: art.height,
+            },
+          ]}
+        />
+      )}
       {title === undefined ? null : (
         <View style={styles.titleRow}>
           <Text
@@ -84,7 +119,8 @@ export const BrandBand = ({
 
 const styles = StyleSheet.create({
   band: { overflow: 'hidden', paddingHorizontal: space[24] },
-  deco: { position: 'absolute', left: decoLeft, width: decoSize, height: decoSize },
+  deco: { position: 'absolute' },
+  art: { position: 'absolute' },
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',

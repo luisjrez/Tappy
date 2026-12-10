@@ -9,7 +9,9 @@ import { AppButton } from '@/components/app-button';
 import { FormBand } from '@/components/form-band';
 import { ScreenScrollView } from '@/components/screen-scroll-view';
 import { StatusBadge } from '@/components/status-badge';
+import { TextButton } from '@/components/text-button';
 import { useDemoMode } from '@/demo/demo-mode';
+import { localDate } from '@/domain/history-days';
 import { SimulatePaymentButton } from '@/features/demo/simulate-payment-button';
 import { RestoringScreen } from '@/features/session/session-status-screen';
 import { useSession } from '@/session/session-context';
@@ -65,7 +67,9 @@ const ChargeHeader = ({ sale, onBack }: { sale: SaleSummary | undefined; onBack:
   return <FormBand testID="charge-detail" title="Cobro" backLabel="Inicio" onBack={onBack} />;
 };
 
-const ChargeBody = ({ sale, checkedAt }: { sale: SaleSummary; checkedAt: Date }) => {
+type ChargeBodyProps = { sale: SaleSummary; checkedAt: Date; today: string };
+
+const ChargeBody = ({ sale, checkedAt, today }: ChargeBodyProps) => {
   const state = chargeStateOf(sale);
   switch (state) {
     case 'waiting_payment':
@@ -80,7 +84,7 @@ const ChargeBody = ({ sale, checkedAt }: { sale: SaleSummary; checkedAt: Date })
     case 'verifying':
       return <Verifying expired={sale.latestAttempt?.status === 'expired'} />;
     case 'received':
-      return <ReceivedDetails sale={sale} />;
+      return <ReceivedDetails sale={sale} today={today} />;
     case 'under_review':
       return <UnderReview sale={sale} />;
     case 'retry_available':
@@ -123,6 +127,7 @@ export const ChargeDetailScreen = () => {
     void reload();
   };
   const goHome = () => router.replace('/home');
+  const startCharge = () => router.replace('/charge/new');
   const retry = () => {
     void sale.refetch();
   };
@@ -140,6 +145,7 @@ export const ChargeDetailScreen = () => {
     <ScreenScrollView
       testID="charge-detail-screen"
       insetBehavior="never"
+      contentContainerStyle={styles.fill}
       style={{ backgroundColor: colors.canvas }}
       refreshControl={
         <RefreshControl
@@ -151,7 +157,7 @@ export const ChargeDetailScreen = () => {
       }
     >
       <ChargeHeader sale={visible} onBack={goHome} />
-      <View style={styles.content}>
+      <View style={chargeState === 'received' ? styles.paidContent : styles.content}>
         {sale.isPending ? <ActivityIndicator testID="charge-loading" color={colors.brand} /> : null}
         {removed ? (
           <OutcomeMessage
@@ -188,7 +194,11 @@ export const ChargeDetailScreen = () => {
             {heroOf(visible) === null ? (
               <StatusBadge testID="charge-status" status={visible.status} />
             ) : null}
-            <ChargeBody sale={visible} checkedAt={new Date(sale.dataUpdatedAt)} />
+            <ChargeBody
+              sale={visible}
+              checkedAt={new Date(sale.dataUpdatedAt)}
+              today={localDate(new Date().toISOString())}
+            />
             {chargeState === 'waiting_payment' || chargeState === 'received' ? null : (
               <Text
                 testID="charge-reference"
@@ -228,14 +238,26 @@ export const ChargeDetailScreen = () => {
             disabled={qrRequest.kind === 'requesting'}
           />
         ) : null}
+        {chargeState === 'received' ? (
+          <View testID="charge-actions-spacer" style={styles.fill} />
+        ) : null}
         {canShareReceipt ? <ShareReceipt saleId={id} /> : null}
         {demo && chargeState === 'waiting_payment' ? <SimulatePaymentButton saleId={id} /> : null}
-        <AppButton
-          testID="charge-done"
-          label="Volver a Inicio"
-          variant="secondary"
-          onPress={goHome}
-        />
+        {chargeState === 'received' ? (
+          <TextButton
+            testID="charge-new"
+            label="Nuevo cobro"
+            color={colors.brand}
+            onPress={startCharge}
+          />
+        ) : (
+          <AppButton
+            testID="charge-done"
+            label="Volver a Inicio"
+            variant="secondary"
+            onPress={goHome}
+          />
+        )}
       </View>
     </ScreenScrollView>
   );
@@ -245,6 +267,14 @@ const styles = StyleSheet.create({
   content: {
     paddingTop: space[24],
     paddingHorizontal: space[20],
+    paddingBottom: 34,
+    gap: space[16],
+  },
+  fill: { flexGrow: 1 },
+  paidContent: {
+    flexGrow: 1,
+    paddingTop: 28,
+    paddingHorizontal: space[24],
     paddingBottom: 34,
     gap: space[16],
   },

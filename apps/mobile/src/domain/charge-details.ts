@@ -1,6 +1,7 @@
 import type { Transfer } from '@/api/sales';
 
 import { businessTimeZone } from './calendar-date';
+import { localDate } from './history-days';
 
 const timeFormatter = new Intl.DateTimeFormat('es-MX', {
   timeZone: businessTimeZone,
@@ -39,38 +40,35 @@ export const expiryNotice = (expiresAt: string | null, now: Date): ExpiryNotice 
   };
 };
 
-export type DetailItem = { key: string; label: string; value: string; wide: boolean };
+export type DetailItem = { key: string; label: string; value: string };
 
 type ReceivedSale = { reference: string; concept: string | null; transfers: Transfer[] };
 
-const paymentDetails = (transfer: Transfer | undefined): DetailItem[] => {
+const paidDate = (paidAt: string, today: string): string => {
+  const date = dateFormatter.format(new Date(paidAt)).replace('.', '');
+  return localDate(paidAt) === today ? `Hoy, ${date}` : date;
+};
+
+const paymentDetails = (transfer: Transfer | undefined, today: string): DetailItem[] => {
   if (transfer === undefined) {
     return [];
   }
-  const paidAt = new Date(transfer.occurredAt ?? transfer.receivedAt);
+  const paidInstant = transfer.occurredAt ?? transfer.receivedAt;
+  const paidAt = new Date(paidInstant);
   return [
-    {
-      key: 'date',
-      label: 'Fecha',
-      value: dateFormatter.format(paidAt).replace('.', ''),
-      wide: false,
-    },
-    { key: 'time', label: 'Hora', value: timeFormatter.format(paidAt), wide: false },
+    { key: 'date', label: 'Fecha', value: paidDate(paidInstant, today) },
+    { key: 'time', label: 'Hora', value: timeFormatter.format(paidAt) },
   ];
 };
 
-export const receivedDetails = (sale: ReceivedSale): DetailItem[] => {
+export const receivedDetails = (sale: ReceivedSale, today: string): DetailItem[] => {
   const transfer = sale.transfers.at(-1);
   const tracking = transfer?.providerTransactionId ?? null;
   return [
-    ...paymentDetails(transfer),
-    { key: 'method', label: 'Método', value: 'QR CoDi', wide: false },
-    ...(sale.concept === null
-      ? []
-      : [{ key: 'concept', label: 'Concepto', value: sale.concept, wide: false }]),
-    { key: 'reference', label: 'Referencia', value: sale.reference, wide: false },
-    ...(tracking === null
-      ? []
-      : [{ key: 'tracking', label: 'Clave de rastreo', value: tracking, wide: true }]),
+    ...paymentDetails(transfer, today),
+    { key: 'method', label: 'Método', value: 'QR CoDi' },
+    ...(sale.concept === null ? [] : [{ key: 'concept', label: 'Concepto', value: sale.concept }]),
+    { key: 'reference', label: 'Referencia', value: sale.reference },
+    ...(tracking === null ? [] : [{ key: 'tracking', label: 'Clave de rastreo', value: tracking }]),
   ];
 };
