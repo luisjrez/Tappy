@@ -6,11 +6,12 @@ import {
   Inter_800ExtraBold,
   useFonts,
 } from '@expo-google-fonts/inter';
-import { Stack } from 'expo-router';
+import { Stack, ThemeProvider } from 'expo-router';
 import { QueryClient } from '@tanstack/react-query';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { useColorScheme } from 'react-native';
 
 import { appEnvironment } from '@/config/runtime';
 import { DemoFrame } from '@/features/demo/demo-frame';
@@ -18,6 +19,7 @@ import { secureSessionStorage } from '@/session/secure-session-storage';
 import { AppProviders } from '@/session/app-providers';
 import { createSessionManager } from '@/session/session-manager';
 import { followAppFocus } from '@/lib/react-query-native';
+import { navigationTheme } from '@/theme/navigation-theme';
 import { useColors } from '@/theme/use-colors';
 
 SplashScreen.preventAutoHideAsync();
@@ -41,6 +43,7 @@ const sessionManager =
 
 export default function RootLayout() {
   const colors = useColors();
+  const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   const [loaded, error] = useFonts({
     Inter_400Regular,
     Inter_500Medium,
@@ -121,7 +124,9 @@ export default function RootLayout() {
       demo={demo}
     >
       <StatusBar style="auto" />
-      {demo ? <DemoFrame>{navigator}</DemoFrame> : navigator}
+      <ThemeProvider value={navigationTheme(scheme)}>
+        {demo ? <DemoFrame>{navigator}</DemoFrame> : navigator}
+      </ThemeProvider>
     </AppProviders>
   );
 }
