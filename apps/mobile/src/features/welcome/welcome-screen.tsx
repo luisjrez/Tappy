@@ -31,7 +31,7 @@ const decoSize = 400;
 export const WelcomeScreen = ({ environment, lastSignOut = null }: WelcomeScreenProps) => {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const openHelp = () => router.push('/help');
+  const openHelp = () => router.push({ pathname: '/help/[topic]', params: { topic: 'codi' } });
   const openLogin = () => router.push('/login');
   return (
     <View

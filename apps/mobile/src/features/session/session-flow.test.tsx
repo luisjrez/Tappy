@@ -4,6 +4,7 @@ import type { AppEnvironment } from '@/config/environment';
 import { LoginScreen } from '@/features/auth/login-screen';
 import { HomeScreen } from '@/features/home/home-screen';
 import { ProfileScreen } from '@/features/profile/profile-screen';
+import { HelpTopicRoute } from '@/features/support/help-topic-screen';
 import { HelpScreen } from '@/features/welcome/help-screen';
 import {
   memorySessionStorage,
@@ -61,7 +62,8 @@ const openApp = (storage: MemorySessionStorage) =>
       login: () => <LoginScreen apiUrl={apiUrl} />,
       home: () => <HomeScreen />,
       profile: () => <ProfileScreen />,
-      help: () => <HelpScreen />,
+      'help/index': () => <HelpScreen />,
+      'help/[topic]': HelpTopicRoute,
     },
     { initialUrl: '/', storage },
   );
@@ -113,9 +115,8 @@ describe('session flow', () => {
     await fireEvent.press(await screen.findByTestId('session-help'));
     await fireEvent.press(await screen.findByTestId('support-topic-offline'));
 
-    expect(screen.getByTestId('support-answer-offline')).toHaveTextContent(
-      /Tienes un cobro en curso/,
-    );
+    expect(await screen.findByTestId('help-topic')).toHaveTextContent(/Tienes un cobro en curso/);
+    expect(screen).toHavePathname('/help/offline');
   });
 
   it('revokes the session online, forgets it and says so', async () => {

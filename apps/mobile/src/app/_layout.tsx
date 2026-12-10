@@ -74,7 +74,14 @@ export default function RootLayout() {
         name="index"
         options={{ headerShown: false, title: 'Bienvenida', statusBarStyle: 'light' }}
       />
-      <Stack.Screen name="help" options={{ ...brandLargeScreen, title: 'Ayuda' }} />
+      <Stack.Screen
+        name="help/index"
+        options={{ headerShown: false, title: 'Ayuda', statusBarStyle: 'light' }}
+      />
+      <Stack.Screen
+        name="help/[topic]"
+        options={{ headerShown: false, title: 'Ayuda', statusBarStyle: 'light' }}
+      />
       <Stack.Screen name="storybook" options={{ headerShown: false }} />
       <Stack.Screen
         name="login"

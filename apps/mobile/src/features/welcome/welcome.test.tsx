@@ -3,6 +3,7 @@ import { Text } from 'react-native';
 
 import type { AppEnvironment } from '@/config/environment';
 
+import { HelpTopicRoute } from '../support/help-topic-screen';
 import { HelpScreen } from './help-screen';
 import { WelcomeScreen } from './welcome-screen';
 
@@ -17,7 +18,8 @@ const renderApp = (environment: AppEnvironment | null) =>
   renderRouter(
     {
       index: () => <WelcomeScreen environment={environment} />,
-      help: () => <HelpScreen />,
+      'help/index': () => <HelpScreen />,
+      'help/[topic]': HelpTopicRoute,
       login: () => <Text testID="login-route">login</Text>,
     },
     { initialUrl: '/' },
@@ -72,11 +74,11 @@ describe('welcome', () => {
     await fireEvent.press(screen.getByTestId('welcome-help-button'));
 
     expect(await screen.findByTestId('help-title')).toHaveTextContent('¿Qué es CoDi?');
-    expect(screen).toHavePathname('/help');
+    expect(screen).toHavePathname('/help/codi');
     expect(screen.getByTestId('help-step-2')).toHaveTextContent(
       /Tu cliente escanea el QR desde la app de su banco\./,
     );
-    expect(screen.getByTestId('help-screen')).not.toHaveTextContent(
+    expect(screen.getByTestId('help-topic')).not.toHaveTextContent(
       /enlace|celular de tu cliente|NFC/,
     );
   });

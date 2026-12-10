@@ -6,6 +6,7 @@ export type ColorTokens = {
   textSecondary: string;
   border: string;
   brand: string;
+  brandTint: string;
   onBrand: string;
   success: string;
   warning: string;
@@ -22,6 +23,7 @@ export const lightColors: ColorTokens = {
   textSecondary: '#47564D',
   border: '#D5DDD5',
   brand: '#185C46',
+  brandTint: '#E6F1EA',
   onBrand: '#FFFFFF',
   success: '#236949',
   warning: '#77551B',
@@ -38,6 +40,7 @@ export const darkColors: ColorTokens = {
   textSecondary: '#C0CBC3',
   border: '#45524A',
   brand: '#9AE6C0',
+  brandTint: '#1F3A2E',
   onBrand: '#102018',
   success: '#8FE0B0',
   warning: '#F2D28A',

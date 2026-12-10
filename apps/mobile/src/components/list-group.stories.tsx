@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
-import { Text } from 'react-native';
 
 import { ListGroup, ListRow } from './list-group';
 
@@ -39,23 +38,6 @@ export const Acciones: Story = {
     </ListGroup>
   ),
   parameters: { state: 'actions' },
-};
-
-export const Desplegado: Story = {
-  render: (args) => (
-    <ListGroup title={args.title}>
-      <ListRow
-        testID="story-list-row"
-        icon={'clock-3'}
-        label="Un pago sigue pendiente"
-        expanded
-        onPress={ignorePress}
-      >
-        <Text>«Pendiente» significa que el banco aún no confirma el pago.</Text>
-      </ListRow>
-    </ListGroup>
-  ),
-  parameters: { state: 'expanded' },
 };
 
 export const Pendiente: Story = {
