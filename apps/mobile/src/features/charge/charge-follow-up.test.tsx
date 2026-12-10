@@ -137,6 +137,25 @@ describe('charge follow up', () => {
     );
   });
 
+  it('keeps the waiting band plain and pins the delivery hold above the button like the Pen', async () => {
+    fakeDate('2026-12-08T18:05:00Z');
+    routeFetch({
+      'GET /auth/me': me,
+      'GET /sales/sale-1': sale('open', [attempt('pending', 'show_qr')]),
+    });
+    await openCharge();
+
+    expect(await screen.findByTestId('charge-qr')).toBeOnTheScreen();
+    expect(screen.queryByTestId('charge-waiting-hero-deco')).not.toBeOnTheScreen();
+    expect(screen.getByTestId('charge-waiting-nav')).toHaveStyle({ height: 52 });
+    expect(screen.getByTestId('charge-waiting-footer')).toContainElement(
+      screen.getByTestId('charge-hold-order'),
+    );
+    expect(screen.getByTestId('charge-waiting-footer')).toContainElement(
+      screen.getByTestId('charge-done'),
+    );
+  });
+
   it('goes back to Home from the waiting QR header', async () => {
     fakeDate('2026-12-08T18:05:00Z');
     routeFetch({
@@ -223,6 +242,7 @@ describe('charge follow up', () => {
     );
     expect(screen.getByTestId('charge-new')).toHaveTextContent('Nuevo cobro');
     expect(screen.queryByTestId('charge-done')).toBeNull();
+    expect(screen.queryByTestId('charge-received-deco')).not.toBeOnTheScreen();
     const close = screen.getByTestId('charge-detail-close');
     expect(close).toHaveProp('accessibilityLabel', 'Cerrar');
     await fireEvent.press(close);

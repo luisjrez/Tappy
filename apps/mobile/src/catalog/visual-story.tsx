@@ -10,12 +10,14 @@ export const VisualStory = ({ id }: { id: string }) => {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const entry = findCatalogEntry(id);
+  const framed = [styles.frame, { paddingTop: space[24] + insets.top }];
   return (
     <ScrollView
       testID={entry ? `visual-story-${entry.id}` : 'visual-story-missing'}
       showsVerticalScrollIndicator={false}
+      contentInsetAdjustmentBehavior="never"
       style={{ backgroundColor: colors.canvas }}
-      contentContainerStyle={[styles.frame, { paddingTop: space[24] + insets.top }]}
+      contentContainerStyle={entry?.fullScreen ? styles.fullScreen : framed}
     >
       {entry ? <entry.Story /> : <Text>{`Story no encontrada: ${id}`}</Text>}
     </ScrollView>
@@ -24,4 +26,5 @@ export const VisualStory = ({ id }: { id: string }) => {
 
 const styles = StyleSheet.create({
   frame: { padding: space[24], gap: space[16] },
+  fullScreen: { flexGrow: 1 },
 });

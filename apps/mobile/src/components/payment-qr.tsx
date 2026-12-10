@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
-import { qrColors, space } from '@/theme/tokens';
+import { qrColors } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
 
 type PaymentQrProps = {
@@ -38,6 +38,6 @@ const styles = StyleSheet.create({
     backgroundColor: qrColors.background,
     borderRadius: 20,
     borderWidth: 1,
-    padding: space[16],
+    padding: 15,
   },
 });

@@ -10,7 +10,8 @@ import { ProfileBand, ProfileView } from './profile-view';
 
 type ProfilePageProps = ComponentProps<typeof ProfileView> & {
   title: string;
-  identityLine: string;
+  email: string;
+  role: string;
 };
 
 const stayHere = () => undefined;
@@ -19,9 +20,9 @@ const styles = StyleSheet.create({
   body: { paddingTop: space[20], paddingHorizontal: space[20], paddingBottom: space[24] },
 });
 
-const ProfilePage = ({ title, identityLine, ...view }: ProfilePageProps) => (
+const ProfilePage = ({ title, email, role, ...view }: ProfilePageProps) => (
   <View>
-    <ProfileBand title={title} identityLine={identityLine} onBack={stayHere} />
+    <ProfileBand title={title} email={email} role={role} onBack={stayHere} />
     <View style={styles.body}>
       <ProfileView {...view} />
     </View>
@@ -34,7 +35,8 @@ const meta = {
   decorators: [StoryFrame],
   args: {
     title: 'Panadería Aurora',
-    identityLine: 'operadora@tappy.example · Operador',
+    email: 'operadora@tappy.example',
+    role: 'Operador',
     receiver: {
       kind: 'ready',
       refreshFailed: false,
@@ -61,6 +63,7 @@ const meta = {
     screen: 'profile',
     state: 'ready',
     testID: 'profile-receiver',
+    layout: 'fullscreen',
   },
 } satisfies Meta<typeof ProfilePage>;
 

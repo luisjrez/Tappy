@@ -3,6 +3,7 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { AppIcon, type IconName } from '@/components/app-icon';
+import { bandTop } from '@/components/band-top';
 import { fonts, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
 import { useLargeText } from '@/theme/use-large-text';
@@ -10,8 +11,6 @@ import { useLargeText } from '@/theme/use-large-text';
 export type OutcomeTone = 'expired' | 'offline';
 
 export type Fact = { testID: string; label: string; value: string; wide?: boolean };
-
-const penStatusBar = 50;
 
 const outcomeArt = {
   expired: require('../../../assets/illustrations/expired-qr.png'),
@@ -30,7 +29,7 @@ export const OutcomeHero = ({ tone, onClose }: OutcomeHeroProps) => {
         styles.hero,
         {
           backgroundColor: tone === 'expired' ? colors.expiredHero : colors.offlineHero,
-          paddingTop: Math.max(insets?.top ?? 0, penStatusBar),
+          paddingTop: bandTop(insets?.top ?? 0),
         },
       ]}
     >

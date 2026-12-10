@@ -18,6 +18,7 @@ const meta = {
     ticket: 'M17c',
     design: 'Pen F6JGRG · Nuevo cobro (bZdvV)',
     testID: 'charge-amount',
+    layout: 'fullscreen',
   },
 } satisfies Meta<typeof ChargeCapture>;
 

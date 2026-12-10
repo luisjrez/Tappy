@@ -116,6 +116,7 @@ const styles = StyleSheet.create({
     fontSize: 40,
     lineHeight: 43,
     letterSpacing: -1.3,
+    transform: [{ translateY: 3 }],
     color: brandSurface.text,
   },
   description: {
@@ -123,6 +124,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     lineHeight: 26,
     color: brandSurface.muted,
+    transform: [{ translateY: 1 }],
   },
   dots: { flexDirection: 'row', alignItems: 'center', gap: space[8], paddingTop: space[8] },
   dot: { height: 10, borderRadius: 5 },

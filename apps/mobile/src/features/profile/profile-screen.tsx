@@ -71,11 +71,7 @@ export const ProfileScreen = () => {
       style={{ backgroundColor: colors.canvas }}
       insetBehavior="never"
     >
-      <ProfileBand
-        title={title}
-        identityLine={`${state.identity.email} · ${role}`}
-        onBack={goBack}
-      />
+      <ProfileBand title={title} email={state.identity.email} role={role} onBack={goBack} />
       <View style={styles.content}>
         <ProfileView
           receiver={merchant ? remoteOf(receiver) : null}

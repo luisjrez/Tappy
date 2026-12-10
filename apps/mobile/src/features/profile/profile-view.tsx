@@ -39,9 +39,9 @@ type ProfileViewProps = {
   onRestartDemo: () => void;
 };
 
-type ProfileBandProps = { title: string; identityLine: string; onBack: () => void };
+type ProfileBandProps = { title: string; email: string; role: string; onBack: () => void };
 
-export const ProfileBand = ({ title, identityLine, onBack }: ProfileBandProps) => {
+export const ProfileBand = ({ title, email, role, onBack }: ProfileBandProps) => {
   const largeText = useLargeText();
   return (
     <BrandBand
@@ -52,7 +52,9 @@ export const ProfileBand = ({ title, identityLine, onBack }: ProfileBandProps) =
       bottom={22}
       deco={profileDeco}
     >
-      <BandBack testID="profile-back" label="Inicio" onPress={onBack} />
+      <View style={styles.nav}>
+        <BandBack testID="profile-back" label="Inicio" onPress={onBack} />
+      </View>
       <View testID="profile-header" style={largeText ? styles.headerStacked : styles.header}>
         <View
           style={styles.avatar}
@@ -72,12 +74,11 @@ export const ProfileBand = ({ title, identityLine, onBack }: ProfileBandProps) =
           >
             {title}
           </Text>
-          <Text
-            testID="profile-identity"
-            maxFontSizeMultiplier={textScale.body}
-            style={styles.body}
-          >
-            {identityLine}
+          <Text testID="profile-email" maxFontSizeMultiplier={textScale.body} style={styles.body}>
+            {email}
+          </Text>
+          <Text testID="profile-role" maxFontSizeMultiplier={textScale.body} style={styles.body}>
+            {role}
           </Text>
         </View>
       </View>
@@ -162,6 +163,7 @@ const styles = StyleSheet.create({
     backgroundColor: brandSurface.accent,
   },
   initials: { fontFamily: fonts.bold, fontSize: 26, color: brandSurface.background },
+  nav: { marginHorizontal: -space[8] },
   headerText: { flexShrink: 1, flexGrow: 1, gap: space[4] },
   title: { fontFamily: fonts.bold, fontSize: 24, color: brandSurface.text },
   body: { fontFamily: fonts.regular, fontSize: 16, color: brandSurface.muted },

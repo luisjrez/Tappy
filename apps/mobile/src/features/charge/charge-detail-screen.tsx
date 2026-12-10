@@ -30,6 +30,7 @@ import { OutcomeMessage, ReviewCard } from './charge-form';
 import { ChargeLedger } from './charge-ledger';
 import { OutcomeHero } from './charge-outcome';
 import {
+  HoldOrder,
   NotCurrent,
   OfflineOutcome,
   Preparing,
@@ -161,6 +162,9 @@ const contentStyleOf = (layout: Layout) => {
   if (layout === 'expired' || layout === 'offline') {
     return styles.outcomeContent;
   }
+  if (layout === 'waiting') {
+    return styles.waitingContent;
+  }
   return styles.content;
 };
 
@@ -212,6 +216,7 @@ export const ChargeDetailScreen = () => {
   const canRetry = chargeState === 'retry_available' && !offline;
   const lightHero = layout === 'expired' || offline;
   const outcomeLayout = layout === 'received' || lightHero;
+  const waiting = chargeState === 'waiting_payment';
   const canShareReceipt = !demo && (chargeState === 'received' || chargeState === 'under_review');
 
   return (
@@ -294,7 +299,9 @@ export const ChargeDetailScreen = () => {
             ) : null}
           </>
         ) : null}
-        {outcomeLayout ? <View testID="charge-actions-spacer" style={styles.fill} /> : null}
+        {outcomeLayout || waiting ? (
+          <View testID="charge-actions-spacer" style={styles.fill} />
+        ) : null}
         {qrRequest.kind === 'uncertain' ? (
           <OutcomeMessage
             testID="charge-qr-uncertain"
@@ -324,7 +331,14 @@ export const ChargeDetailScreen = () => {
         {offline ? (
           <AppButton testID="charge-offline-retry" label="Reintentar ahora" onPress={retry} />
         ) : null}
-        <ClosingAction layout={layout} onHome={goHome} onNewCharge={startCharge} />
+        {waiting ? (
+          <View testID="charge-waiting-footer" style={styles.footer}>
+            <HoldOrder />
+            <ClosingAction layout={layout} onHome={goHome} onNewCharge={startCharge} />
+          </View>
+        ) : (
+          <ClosingAction layout={layout} onHome={goHome} onNewCharge={startCharge} />
+        )}
       </View>
     </ScreenScrollView>
   );
@@ -338,6 +352,14 @@ const styles = StyleSheet.create({
     gap: space[16],
   },
   fill: { flexGrow: 1 },
+  footer: { gap: space[16] },
+  waitingContent: {
+    flexGrow: 1,
+    paddingTop: space[24],
+    paddingHorizontal: space[20],
+    paddingBottom: 34,
+    gap: space[16],
+  },
   outcomeContent: {
     flexGrow: 1,
     paddingTop: space[24],

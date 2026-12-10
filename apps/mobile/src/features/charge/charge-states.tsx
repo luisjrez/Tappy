@@ -51,40 +51,42 @@ const heroLine = (concept: string | null): string =>
 
 type HeroProps = { sale: SaleSummary; onBack: () => void };
 
-const heroDeco = { top: 80, opacity: 0.1 };
-
 export const WaitingHero = ({ sale, onBack }: HeroProps) => (
-  <BrandBand testID="charge-waiting-hero" underStatusBar statusGap={0} gap={10} deco={heroDeco}>
-    <BandBack testID="charge-detail-back" target="Inicio" onPress={onBack} />
-    <View testID="charge-waiting-status" style={styles.heroTitleRow}>
-      <View style={styles.pendingBadge}>
-        <AppIcon name={'hourglass'} size={18} color={pendingBadge.icon} />
-      </View>
-      <Text
-        accessibilityRole="header"
-        maxFontSizeMultiplier={textScale.body}
-        style={styles.heroTitle}
-      >
-        Esperando a tu cliente
-      </Text>
+  <BrandBand testID="charge-waiting-hero" underStatusBar statusGap={0} gap={0} deco={null}>
+    <View testID="charge-waiting-nav" style={styles.heroNav}>
+      <BandBack testID="charge-detail-back" target="Inicio" onPress={onBack} />
     </View>
-    <AmountText
-      testID="charge-qr-amount"
-      cents={sale.amountCents}
-      size="large"
-      color={brandSurface.text}
-    />
-    <View testID="charge-qr-concept" style={styles.conceptRow}>
-      <Text maxFontSizeMultiplier={textScale.body} style={styles.heroNote}>
-        {`${heroLine(sale.concept)} · Ref. `}
-      </Text>
-      <Text
-        testID="charge-qr-reference"
-        maxFontSizeMultiplier={textScale.body}
-        style={styles.heroNote}
-      >
-        {sale.reference}
-      </Text>
+    <View style={styles.heroContent}>
+      <View testID="charge-waiting-status" style={[styles.heroTitleRow, styles.heroStatus]}>
+        <View style={styles.pendingBadge}>
+          <AppIcon name={'hourglass'} size={18} color={pendingBadge.icon} />
+        </View>
+        <Text
+          accessibilityRole="header"
+          maxFontSizeMultiplier={textScale.body}
+          style={styles.heroTitle}
+        >
+          Esperando a tu cliente
+        </Text>
+      </View>
+      <AmountText
+        testID="charge-qr-amount"
+        cents={sale.amountCents}
+        size="large"
+        color={brandSurface.text}
+      />
+      <View testID="charge-qr-concept" style={styles.conceptRow}>
+        <Text maxFontSizeMultiplier={textScale.body} style={styles.heroNote}>
+          {`${heroLine(sale.concept)} · Ref. `}
+        </Text>
+        <Text
+          testID="charge-qr-reference"
+          maxFontSizeMultiplier={textScale.body}
+          style={styles.heroNote}
+        >
+          {sale.reference}
+        </Text>
+      </View>
     </View>
   </BrandBand>
 );
@@ -122,7 +124,7 @@ const ExpiryCard = ({ notice }: { notice: ExpiryNotice }) => {
   );
 };
 
-const HoldOrder = () => {
+export const HoldOrder = () => {
   const colors = useColors();
   return (
     <View testID="charge-hold-order" accessible style={styles.holdOrder}>
@@ -187,7 +189,6 @@ export const WaitingPayment = ({ sale, payload, now }: WaitingPaymentProps) => {
           ? 'Salir de esta pantalla no cancela el cobro.'
           : `Salir de esta pantalla no cancela el cobro: el QR sigue vigente hasta las ${notice.time}`}
       </Note>
-      <HoldOrder />
     </View>
   );
 };
@@ -223,8 +224,6 @@ const paidArt = {
   height: 190,
 };
 
-const paidDeco = { top: 150, left: 236, size: 240, opacity: 0.1 };
-
 const CloseNav = ({ onClose }: { onClose: () => void }) => (
   <View style={styles.closeNav}>
     <Pressable
@@ -247,7 +246,7 @@ export const ReceivedHero = ({ sale, onBack }: HeroProps) => (
     statusGap={0}
     gap={0}
     bottom={28}
-    deco={paidDeco}
+    deco={null}
     art={paidArt}
   >
     <CloseNav onClose={onBack} />
@@ -385,6 +384,9 @@ const styles = StyleSheet.create({
   note: { fontFamily: fonts.regular, fontSize: 15, textAlign: 'center' },
   waiting: { gap: space[16], alignItems: 'center' },
   heroTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  heroNav: { height: 52, justifyContent: 'center', marginHorizontal: -space[8] },
+  heroContent: { gap: 10 },
+  heroStatus: { paddingBottom: space[4] },
   pendingBadge: {
     width: 32,
     height: 32,
@@ -398,15 +400,15 @@ const styles = StyleSheet.create({
   conceptRow: { flexDirection: 'row', flexWrap: 'wrap' },
   hint: { fontFamily: fonts.semibold, fontSize: 16, textAlign: 'center' },
   payee: { alignItems: 'center', gap: space[4] },
-  holdOrder: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
+  holdOrder: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', gap: space[8] },
   holdText: { fontFamily: fonts.semibold, fontSize: 15, flexShrink: 1 },
   expiry: {
     alignSelf: 'stretch',
     flexDirection: 'row',
     alignItems: 'center',
     gap: space[12],
-    paddingVertical: 14,
-    paddingHorizontal: space[16],
+    paddingVertical: 13,
+    paddingHorizontal: 15,
     borderWidth: 1,
     borderRadius: radius.lg,
   },
@@ -417,7 +419,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  expiryText: { flexShrink: 1, gap: space[4] },
+  expiryText: { flexShrink: 1, gap: 2 },
   expiryTitle: { fontFamily: fonts.bold, fontSize: 20 },
   expiryNote: { fontFamily: fonts.medium, fontSize: 15 },
   closeNav: { height: 52, flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center' },

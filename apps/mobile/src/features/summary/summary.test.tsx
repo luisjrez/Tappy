@@ -242,6 +242,12 @@ describe('summary', () => {
       'Tu día apenas empiezaAún no hay cobros recibidos hoy. En cuanto el banco confirme el primero, aparecerá aquí.',
     );
     expect(screen.queryByTestId('summary-covered')).toBeNull();
+    expect(screen.getByTestId('summary-empty-content')).toHaveStyle({
+      paddingTop: 16,
+      paddingHorizontal: 28,
+      gap: 14,
+    });
+    expect(screen.getByTestId('summary-empty-block')).toHaveStyle({ gap: 34 });
     await fireEvent.press(screen.getByTestId('summary-start-charge'));
 
     expect(await screen.findByTestId('charge-stub')).toBeOnTheScreen();

@@ -3,9 +3,13 @@ import { StyleSheet, View } from 'react-native';
 
 import type { SaleSummary } from '@/api/sales';
 import { catalogAttempt, catalogSale, LONGEST_AMOUNT_CENTS } from '@/catalog/fixtures';
+import { AppButton } from '@/components/app-button';
+import { TextButton } from '@/components/text-button';
 import { space } from '@/theme/tokens';
+import { useColors } from '@/theme/use-colors';
 
 import {
+  HoldOrder,
   NotCurrent,
   OfflineOutcome,
   Preparing,
@@ -21,26 +25,54 @@ import {
 import { OutcomeHero } from './charge-outcome';
 
 const styles = StyleSheet.create({
-  outcome: { paddingTop: space[24], paddingHorizontal: space[24], paddingBottom: 34 },
-  body: { paddingTop: space[24], paddingHorizontal: space[20], paddingBottom: 34 },
+  outcome: {
+    paddingTop: space[24],
+    paddingHorizontal: space[24],
+    paddingBottom: 34,
+    gap: space[16],
+  },
+  body: { paddingTop: space[24], paddingHorizontal: space[20], paddingBottom: 34, gap: space[16] },
+  screen: { flexGrow: 1 },
+  footer: { gap: space[16] },
+  paid: { paddingTop: 28, paddingHorizontal: space[24], paddingBottom: 34, gap: space[16] },
 });
 
 const stayHere = () => undefined;
 
 const Waiting = ({ sale, payload, now }: { sale: SaleSummary; payload: string; now: Date }) => (
-  <View>
+  <View style={styles.screen}>
     <WaitingHero sale={sale} onBack={stayHere} />
-    <View style={styles.body}>
+    <View style={[styles.body, styles.screen]}>
       <WaitingPayment sale={sale} payload={payload} now={now} />
+      <View style={styles.screen} />
+      <View style={styles.footer}>
+        <HoldOrder />
+        <AppButton
+          testID="charge-done"
+          label="Volver a Inicio"
+          variant="secondary"
+          onPress={stayHere}
+        />
+      </View>
     </View>
   </View>
 );
 
+const NewChargeLink = () => {
+  const colors = useColors();
+  return (
+    <TextButton testID="charge-new" label="Nuevo cobro" color={colors.brand} onPress={stayHere} />
+  );
+};
+
 const Received = ({ sale }: { sale: SaleSummary }) => (
-  <View>
+  <View style={styles.screen}>
     <ReceivedHero sale={sale} onBack={stayHere} />
-    <View style={styles.body}>
+    <View style={[styles.paid, styles.screen]}>
       <ReceivedDetails sale={sale} today="2026-12-08" />
+      <View style={styles.screen} />
+      <AppButton testID="share-receipt" label="Compartir comprobante" onPress={stayHere} />
+      <NewChargeLink />
     </View>
   </View>
 );
@@ -68,25 +100,32 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+const fullScreen = 'fullscreen';
+
 export const EsperandoPago: Story = {
-  parameters: { state: 'waiting', testID: 'charge-qr-amount' },
+  parameters: { state: 'waiting', testID: 'charge-qr-amount', layout: fullScreen },
 };
 
 export const EsperandoMontoMaximo: Story = {
   args: { sale: catalogSale({ amountCents: LONGEST_AMOUNT_CENTS }) },
-  parameters: { state: 'longest-amount', testID: 'charge-qr-amount' },
+  parameters: { state: 'longest-amount', testID: 'charge-qr-amount', layout: fullScreen },
 };
 
 export const EsperandoConVencimiento: Story = {
   args: {
     sale: catalogSale({ latestAttempt: catalogAttempt({ expiresAt: '2026-12-08T18:16:00Z' }) }),
   },
-  parameters: { state: 'waiting-expiry', testID: 'charge-qr-expiry', ticket: 'M11' },
+  parameters: {
+    state: 'waiting-expiry',
+    testID: 'charge-qr-expiry',
+    ticket: 'M11',
+    layout: fullScreen,
+  },
 };
 
 export const QrDePrueba: Story = {
   args: { sale: catalogSale({ latestAttempt: catalogAttempt({ simulated: true }) }) },
-  parameters: { state: 'simulated', testID: 'charge-simulated' },
+  parameters: { state: 'simulated', testID: 'charge-simulated', layout: fullScreen },
 };
 
 export const Preparando: Story = {
@@ -111,6 +150,7 @@ export const PagoRecibido: Story = {
   parameters: {
     state: 'paid',
     testID: 'charge-received',
+    layout: fullScreen,
     design: 'Pen F6JGRG · 01·05 Pago recibido (N0Qhon)',
   },
 };
@@ -129,6 +169,7 @@ export const PagoRecibidoSimulado: Story = {
   parameters: {
     state: 'paid-simulated',
     testID: 'charge-received-simulated',
+    layout: fullScreen,
     ticket: 'M26',
     design: 'Pen F6JGRG · 01·05 Pago recibido (N0Qhon)',
   },
@@ -143,21 +184,24 @@ export const EnRevision: Story = {
 
 export const NoVigente: Story = {
   render: () => (
-    <View>
+    <View style={styles.screen}>
       <OutcomeHero tone="expired" onClose={stayHere} />
-      <View style={styles.outcome}>
+      <View style={[styles.outcome, styles.screen]}>
         <NotCurrent
           sale={catalogSale({
             status: 'open',
             latestAttempt: catalogAttempt({ status: 'expired', expiresAt: '2026-12-08T16:57:00Z' }),
           })}
         />
+        <View style={styles.screen} />
+        <AppButton testID="charge-new-qr" label="Generar QR nuevo" onPress={stayHere} />
       </View>
     </View>
   ),
   parameters: {
     state: 'expired',
     testID: 'charge-not-current',
+    layout: fullScreen,
     ticket: 'M11',
     design: 'Pen F6JGRG · 01·06 Solicitud vencida (HCyuX)',
   },
@@ -165,19 +209,22 @@ export const NoVigente: Story = {
 
 export const SinConexion: Story = {
   render: () => (
-    <View>
+    <View style={styles.screen}>
       <OutcomeHero tone="offline" onClose={stayHere} />
-      <View style={styles.outcome}>
+      <View style={[styles.outcome, styles.screen]}>
         <OfflineOutcome
           sale={catalogSale({ amountCents: 45000 })}
           checkedAt={new Date('2026-12-08T16:42:00Z')}
         />
+        <View style={styles.screen} />
+        <AppButton testID="charge-offline-retry" label="Reintentar ahora" onPress={stayHere} />
       </View>
     </View>
   ),
   parameters: {
     state: 'offline',
     testID: 'charge-offline',
+    layout: fullScreen,
     ticket: 'M17c',
     design: 'Pen KdSOf · Sin conexión',
   },

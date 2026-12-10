@@ -29,3 +29,4 @@ profile--sin-conexion
 charge-state--no-vigente
 charge-state--sin-conexion
 capture--con-monto
+charge-state--esperando-con-vencimiento

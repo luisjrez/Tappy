@@ -75,13 +75,17 @@ export const SummaryView = ({
 }: SummaryViewProps) => {
   const colors = useColors();
   const current = !canGoForward;
+  const empty = state.kind === 'ready' && isEmptySummary(state.data);
   return (
     <View>
       <BrandBand testID="summary-band" title="Resumen" underStatusBar deco={summaryDeco}>
         <PeriodTabs selected={period} onSelect={onSelectPeriod} />
         {state.kind === 'ready' ? <SummaryHero summary={state.data} current={current} /> : null}
       </BrandBand>
-      <View style={styles.content}>
+      <View
+        testID={empty ? 'summary-empty-content' : undefined}
+        style={empty ? styles.emptyContent : styles.content}
+      >
         {state.kind === 'loading' ? (
           <ActivityIndicator testID="summary-loading" color={colors.brand} />
         ) : null}
@@ -141,6 +145,7 @@ const summaryDeco = { top: 120, opacity: 0.1 };
 
 const styles = StyleSheet.create({
   content: { padding: space[24], gap: space[16] },
+  emptyContent: { paddingTop: 16, paddingHorizontal: 28, paddingBottom: space[16], gap: 14 },
   section: { gap: space[12] },
   navigation: { gap: space[8] },
   body: { fontFamily: fonts.regular, fontSize: 15 },

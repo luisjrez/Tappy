@@ -63,9 +63,8 @@ describe('profile', () => {
     await openApp('/profile');
 
     expect(await screen.findByTestId('profile-merchant')).toHaveTextContent('Panadería Aurora');
-    expect(screen.getByTestId('profile-identity')).toHaveTextContent(
-      'operadora.a@tappy.example · Operador',
-    );
+    expect(screen.getByTestId('profile-email')).toHaveTextContent('operadora.a@tappy.example');
+    expect(screen.getByTestId('profile-role')).toHaveTextContent('Operador');
     await waitFor(() => {
       expect(screen.getByTestId('profile-receiver')).toHaveTextContent(
         /Panadería Aurora SA de CV.*···· 4821/,

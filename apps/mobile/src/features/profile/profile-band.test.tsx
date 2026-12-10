@@ -14,7 +14,8 @@ const renderBand = async (fontScale: number) => {
   await render(
     <ProfileBand
       title="Panadería Aurora"
-      identityLine="operadora@tappy.example · Operador"
+      email="operadora@tappy.example"
+      role="Operador"
       onBack={jest.fn()}
     />,
   );

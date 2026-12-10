@@ -64,6 +64,7 @@ const meta = {
     screen: 'summary',
     state: 'ready',
     testID: 'summary-previous',
+    layout: 'fullscreen',
   },
 } satisfies Meta<typeof SummaryView>;
 

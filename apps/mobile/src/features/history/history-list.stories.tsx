@@ -41,6 +41,7 @@ const meta = {
     screen: 'history',
     state: 'ready',
     testID: 'history-load-more',
+    layout: 'fullscreen',
   },
 } satisfies Meta<typeof HistoryList>;
 

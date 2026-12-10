@@ -136,7 +136,7 @@ type SummaryEmptyProps = { today: boolean; onStartCharge: () => void };
 export const SummaryEmpty = ({ today, onStartCharge }: SummaryEmptyProps) => {
   const colors = useColors();
   return (
-    <View style={styles.empty}>
+    <View testID="summary-empty-block" style={styles.empty}>
       <View testID="summary-empty" accessible style={styles.emptyText}>
         <Image source={emptyStore} style={styles.emptyArt} />
         <Text
@@ -262,7 +262,7 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
     color: brandSurface.text,
   },
-  empty: { alignItems: 'center', gap: 20, paddingTop: space[8], marginHorizontal: space[4] },
+  empty: { alignItems: 'center', gap: 34 },
   emptyText: { alignItems: 'center', gap: 14 },
   emptyArt: { width: 240, height: 180 },
   emptyTitle: { fontFamily: fonts.bold, fontSize: 24, letterSpacing: -0.4, textAlign: 'center' },

@@ -20,6 +20,8 @@ import * as summaryStories from '@/features/summary/summary-totals.stories';
 import * as summaryScreenStories from '@/features/summary/summary-view.stories';
 import { isRecord } from '@/lib/guards';
 
+import { isFullScreen } from './story-frame';
+
 const modules = [
   { name: 'button', testID: 'story-button', stories: composeStories(buttonStories) },
   { name: 'amount', testID: 'story-amount', stories: composeStories(amountStories) },
@@ -52,6 +54,7 @@ export const catalogEntries = modules.flatMap(({ name, testID, stories }) =>
   Object.entries(stories).map(([story, Story]) => ({
     id: `${name}--${kebab(story)}`,
     testID: storyTestID(Story.parameters, testID),
+    fullScreen: isFullScreen(Story.parameters),
     Story,
   })),
 );

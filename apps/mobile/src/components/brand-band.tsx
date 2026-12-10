@@ -4,6 +4,7 @@ import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { brandSurface, fonts, space, textScale } from '@/theme/tokens';
 
+import { bandTop } from './band-top';
 import { TappySymbol } from './tappy-symbol';
 
 const penStatusBar = 50;
@@ -27,7 +28,7 @@ type BrandBandProps = {
   accessory?: ReactNode;
   gap?: number;
   bottom?: number;
-  deco?: BandDeco;
+  deco?: BandDeco | null;
   underStatusBar?: boolean;
   statusGap?: number;
   art?: BandArt;
@@ -50,10 +51,7 @@ export const BrandBand = ({
 }: BrandBandProps) => {
   const insets = useContext(SafeAreaInsetsContext);
   const penTop = penStatusBar + statusGap;
-  const contentTop = underStatusBar
-    ? Math.max(insets?.top ?? 0, penStatusBar + penContentGap) - penContentGap + statusGap
-    : space[12];
-  const decoSide = deco.size ?? decoSize;
+  const contentTop = underStatusBar ? bandTop(insets?.top ?? 0) + statusGap : space[12];
   return (
     <View
       testID={testID}
@@ -67,21 +65,23 @@ export const BrandBand = ({
         },
       ]}
     >
-      <View
-        testID={testID === undefined ? undefined : `${testID}-deco`}
-        style={[
-          styles.deco,
-          {
-            top: deco.top - penTop + contentTop,
-            left: deco.left ?? decoLeft,
-            width: decoSide,
-            height: decoSide,
-            opacity: deco.opacity,
-          },
-        ]}
-      >
-        <TappySymbol size={decoSide} color={brandSurface.text} />
-      </View>
+      {deco === null ? null : (
+        <View
+          testID={testID === undefined ? undefined : `${testID}-deco`}
+          style={[
+            styles.deco,
+            {
+              top: deco.top - penTop + contentTop,
+              left: deco.left ?? decoLeft,
+              width: deco.size ?? decoSize,
+              height: deco.size ?? decoSize,
+              opacity: deco.opacity,
+            },
+          ]}
+        >
+          <TappySymbol size={deco.size ?? decoSize} color={brandSurface.text} />
+        </View>
+      )}
       {art === undefined ? null : (
         <Image
           testID={testID === undefined ? undefined : `${testID}-art`}
