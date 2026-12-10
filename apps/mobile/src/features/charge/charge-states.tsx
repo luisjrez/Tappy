@@ -4,6 +4,7 @@ import type { SaleSummary } from '@/api/sales';
 import { AmountText } from '@/components/amount-text';
 import { AppIcon } from '@/components/app-icon';
 import { BrandBand } from '@/components/brand-band';
+import { BandBack } from '@/components/form-band';
 import { PaymentQr } from '@/components/payment-qr';
 import {
   type DetailItem,
@@ -13,7 +14,7 @@ import {
 } from '@/domain/charge-details';
 import { formatMXN, spokenMXN } from '@/domain/money';
 import { lastDigits } from '@/domain/receiver-status';
-import { brandSurface, fonts, radius, space, textScale } from '@/theme/tokens';
+import { brandSurface, fonts, pendingBadge, radius, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
 import { useLargeText } from '@/theme/use-large-text';
 
@@ -32,13 +33,33 @@ const Line = ({ testID, children }: { testID?: string; children: string }) => {
   );
 };
 
+const Note = ({ testID, children }: { testID?: string; children: string }) => {
+  const colors = useColors();
+  return (
+    <Text
+      testID={testID}
+      maxFontSizeMultiplier={textScale.body}
+      style={[styles.note, { color: colors.textSecondary }]}
+    >
+      {children}
+    </Text>
+  );
+};
+
 const heroLine = (concept: string | null): string =>
   concept === null ? 'Cobro con QR CoDi' : concept;
 
-export const WaitingHero = ({ sale }: { sale: SaleSummary }) => (
-  <BrandBand testID="charge-waiting-hero">
-    <View style={styles.heroTitleRow}>
-      <AppIcon name={'hourglass'} size={22} color={brandSurface.accent} />
+type HeroProps = { sale: SaleSummary; onBack: () => void };
+
+const heroDeco = { top: 80, opacity: 0.1 };
+
+export const WaitingHero = ({ sale, onBack }: HeroProps) => (
+  <BrandBand testID="charge-waiting-hero" underStatusBar statusGap={0} gap={10} deco={heroDeco}>
+    <BandBack testID="charge-detail-back" target="Inicio" onPress={onBack} />
+    <View testID="charge-waiting-status" style={styles.heroTitleRow}>
+      <View style={styles.pendingBadge}>
+        <AppIcon name={'hourglass'} size={18} color={pendingBadge.icon} />
+      </View>
       <Text
         accessibilityRole="header"
         maxFontSizeMultiplier={textScale.body}
@@ -53,9 +74,18 @@ export const WaitingHero = ({ sale }: { sale: SaleSummary }) => (
       size="large"
       color={brandSurface.text}
     />
-    <Text maxFontSizeMultiplier={textScale.body} style={styles.heroNote}>
-      {heroLine(sale.concept)}
-    </Text>
+    <View testID="charge-qr-concept" style={styles.conceptRow}>
+      <Text maxFontSizeMultiplier={textScale.body} style={styles.heroNote}>
+        {`${heroLine(sale.concept)} · Ref. `}
+      </Text>
+      <Text
+        testID="charge-qr-reference"
+        maxFontSizeMultiplier={textScale.body}
+        style={styles.heroNote}
+      >
+        {sale.reference}
+      </Text>
+    </View>
   </BrandBand>
 );
 
@@ -68,14 +98,16 @@ const ExpiryCard = ({ notice }: { notice: ExpiryNotice }) => {
       accessibilityLabel={`${notice.remaining}, a las ${notice.time}`}
       style={[
         styles.expiry,
-        { backgroundColor: colors.warningSurface, borderColor: colors.warning },
+        { backgroundColor: colors.warningSurface, borderColor: colors.warningBorder },
       ]}
     >
-      <AppIcon name={'timer'} size={28} color={colors.warning} />
+      <View style={[styles.expiryBadge, { backgroundColor: pendingBadge.background }]}>
+        <AppIcon name={'timer'} size={24} color={pendingBadge.icon} />
+      </View>
       <View style={styles.expiryText}>
         <Text
           maxFontSizeMultiplier={textScale.body}
-          style={[styles.expiryTitle, { color: colors.warning }]}
+          style={[styles.expiryTitle, { color: colors.warningStrong }]}
         >
           {notice.remaining}
         </Text>
@@ -90,13 +122,41 @@ const ExpiryCard = ({ notice }: { notice: ExpiryNotice }) => {
   );
 };
 
+const HoldOrder = () => {
+  const colors = useColors();
+  return (
+    <View testID="charge-hold-order" accessible style={styles.holdOrder}>
+      <AppIcon name={'hand'} size={18} color={colors.warning} />
+      <Text
+        maxFontSizeMultiplier={textScale.body}
+        style={[styles.holdText, { color: colors.warning }]}
+      >
+        Entrega el pedido al ver «Pago recibido»
+      </Text>
+    </View>
+  );
+};
+
+const Hint = () => {
+  const colors = useColors();
+  return (
+    <Text
+      testID="charge-qr-hint"
+      maxFontSizeMultiplier={textScale.body}
+      style={[styles.hint, { color: colors.textPrimary }]}
+    >
+      Escanea desde la app de tu banco
+    </Text>
+  );
+};
+
 type WaitingPaymentProps = { sale: SaleSummary; payload: string; now: Date };
 
 export const WaitingPayment = ({ sale, payload, now }: WaitingPaymentProps) => {
   const attempt = sale.latestAttempt;
   const notice = expiryNotice(attempt?.expiresAt ?? null, now);
   return (
-    <View style={styles.section}>
+    <View style={styles.waiting}>
       {attempt?.simulated ? (
         <OutcomeMessage
           testID="charge-simulated"
@@ -110,23 +170,24 @@ export const WaitingPayment = ({ sale, payload, now }: WaitingPaymentProps) => {
         payload={payload}
         accessibilityLabel={`Código QR para pagar ${spokenMXN(sale.amountCents)}`}
       />
-      <Line>Tu cliente lo escanea desde la app de su banco.</Line>
+      <Hint />
       {notice === null ? null : <ExpiryCard notice={notice} />}
-      <Line testID="charge-qr-beneficiary">{sale.beneficiaryName}</Line>
-      <Line>{`Cuenta ···· ${lastDigits(sale.maskedAccount)}`}</Line>
-      <Line testID="charge-qr-reference">{sale.reference}</Line>
-      <Line>Entrega el pedido solo cuando veas «Pago recibido».</Line>
+      <View style={styles.payee}>
+        <Note testID="charge-qr-beneficiary">{sale.beneficiaryName}</Note>
+        <Note>{`Cuenta ···· ${lastDigits(sale.maskedAccount)}`}</Note>
+      </View>
       {attempt?.latePaymentPossible ? (
-        <Line testID="charge-late-payment">
+        <Note testID="charge-late-payment">
           El QR anterior todavía podría recibir un pago tardío. Si llega, lo verás en revisión y no
           se perderá.
-        </Line>
+        </Note>
       ) : null}
-      <Line testID="charge-leave-note">
+      <Note testID="charge-leave-note">
         {notice === null
           ? 'Salir de esta pantalla no cancela el cobro.'
           : `Salir de esta pantalla no cancela el cobro: el QR sigue vigente hasta las ${notice.time}`}
-      </Line>
+      </Note>
+      <HoldOrder />
     </View>
   );
 };
@@ -154,8 +215,9 @@ export const Verifying = ({ expired }: { expired: boolean }) => (
   />
 );
 
-export const ReceivedHero = ({ sale }: { sale: SaleSummary }) => (
-  <BrandBand testID="charge-received">
+export const ReceivedHero = ({ sale, onBack }: HeroProps) => (
+  <BrandBand testID="charge-received" underStatusBar statusGap={0} deco={heroDeco}>
+    <BandBack testID="charge-detail-back" target="Inicio" onPress={onBack} />
     <View accessible style={styles.heroBlock}>
       <View style={styles.heroTitleRow}>
         <AppIcon name={'circle-check'} size={22} color={brandSurface.accent} />
@@ -269,17 +331,41 @@ export const QuotaNotice = ({ seconds }: { seconds: number }) => (
 const styles = StyleSheet.create({
   section: { gap: space[12] },
   body: { fontFamily: fonts.regular, fontSize: 17 },
+  note: { fontFamily: fonts.regular, fontSize: 15, textAlign: 'center' },
   heroBlock: { gap: space[8] },
-  heroTitleRow: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
-  heroTitle: { fontFamily: fonts.bold, fontSize: 20, color: brandSurface.text, flexShrink: 1 },
-  heroNote: { fontFamily: fonts.regular, fontSize: 15, color: brandSurface.text },
+  waiting: { gap: space[16], alignItems: 'center' },
+  heroTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  pendingBadge: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: pendingBadge.background,
+  },
+  heroTitle: { fontFamily: fonts.bold, fontSize: 18, color: brandSurface.text, flexShrink: 1 },
+  heroNote: { fontFamily: fonts.regular, fontSize: 15, color: brandSurface.muted },
+  conceptRow: { flexDirection: 'row', flexWrap: 'wrap' },
+  hint: { fontFamily: fonts.semibold, fontSize: 16, textAlign: 'center' },
+  payee: { alignItems: 'center', gap: space[4] },
+  holdOrder: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
+  holdText: { fontFamily: fonts.semibold, fontSize: 15, flexShrink: 1 },
   expiry: {
+    alignSelf: 'stretch',
     flexDirection: 'row',
     alignItems: 'center',
     gap: space[12],
-    padding: space[16],
+    paddingVertical: 14,
+    paddingHorizontal: space[16],
     borderWidth: 1,
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
+  },
+  expiryBadge: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   expiryText: { flexShrink: 1, gap: space[4] },
   expiryTitle: { fontFamily: fonts.bold, fontSize: 20 },

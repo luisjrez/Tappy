@@ -6,6 +6,7 @@ import { problemKind } from '@/api/problem';
 import type { SaleSummary } from '@/api/sales';
 import { chargeStateOf } from '@/charge/charge-state';
 import { AppButton } from '@/components/app-button';
+import { FormBand } from '@/components/form-band';
 import { ScreenScrollView } from '@/components/screen-scroll-view';
 import { StatusBadge } from '@/components/status-badge';
 import { useDemoMode } from '@/demo/demo-mode';
@@ -53,15 +54,15 @@ const heroOf = (sale: SaleSummary): Hero => {
   }
 };
 
-const ChargeHero = ({ sale }: { sale: SaleSummary }) => {
-  switch (heroOf(sale)) {
-    case 'waiting':
-      return <WaitingHero sale={sale} />;
-    case 'received':
-      return <ReceivedHero sale={sale} />;
-    case null:
-      return null;
+const ChargeHeader = ({ sale, onBack }: { sale: SaleSummary | undefined; onBack: () => void }) => {
+  const hero = sale === undefined ? null : heroOf(sale);
+  if (sale !== undefined && hero === 'waiting') {
+    return <WaitingHero sale={sale} onBack={onBack} />;
   }
+  if (sale !== undefined && hero === 'received') {
+    return <ReceivedHero sale={sale} onBack={onBack} />;
+  }
+  return <FormBand testID="charge-detail" title="Cobro" backLabel="Inicio" onBack={onBack} />;
 };
 
 const ChargeBody = ({ sale, checkedAt }: { sale: SaleSummary; checkedAt: Date }) => {
@@ -138,6 +139,7 @@ export const ChargeDetailScreen = () => {
   return (
     <ScreenScrollView
       testID="charge-detail-screen"
+      insetBehavior="never"
       style={{ backgroundColor: colors.canvas }}
       refreshControl={
         <RefreshControl
@@ -148,7 +150,7 @@ export const ChargeDetailScreen = () => {
         />
       }
     >
-      {visible ? <ChargeHero sale={visible} /> : null}
+      <ChargeHeader sale={visible} onBack={goHome} />
       <View style={styles.content}>
         {sale.isPending ? <ActivityIndicator testID="charge-loading" color={colors.brand} /> : null}
         {removed ? (
@@ -240,7 +242,12 @@ export const ChargeDetailScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  content: { padding: space[24], gap: space[16] },
+  content: {
+    paddingTop: space[24],
+    paddingHorizontal: space[20],
+    paddingBottom: 34,
+    gap: space[16],
+  },
   body: { fontFamily: fonts.regular, fontSize: 17 },
   reference: { fontFamily: fonts.semibold, fontSize: 20, letterSpacing: 1 },
 });

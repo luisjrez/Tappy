@@ -17,6 +17,28 @@ type FormBandProps = {
 
 const formDeco = { top: 80, opacity: 0.1 };
 
+type BandBackProps = { testID: string; label?: string; target?: string; onPress: () => void };
+
+export const BandBack = ({ testID, label, target = label, onPress }: BandBackProps) => (
+  <View style={styles.nav}>
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={target === undefined ? 'Volver' : `Volver a ${target}`}
+      hitSlop={space[8]}
+      onPress={onPress}
+      style={styles.back}
+    >
+      <AppIcon name="chevron-left" size={26} color={brandSurface.text} />
+      {label === undefined ? null : (
+        <Text maxFontSizeMultiplier={textScale.body} style={styles.backLabel}>
+          {label}
+        </Text>
+      )}
+    </Pressable>
+  </View>
+);
+
 export const FormBand = ({
   testID,
   title,
@@ -26,23 +48,7 @@ export const FormBand = ({
   children,
 }: FormBandProps) => (
   <BrandBand testID={`${testID}-band`} underStatusBar statusGap={0} deco={formDeco}>
-    <View style={styles.nav}>
-      <Pressable
-        testID={`${testID}-back`}
-        accessibilityRole="button"
-        accessibilityLabel={backLabel === undefined ? 'Volver' : `Volver a ${backLabel}`}
-        hitSlop={space[8]}
-        onPress={onBack}
-        style={styles.back}
-      >
-        <AppIcon name="chevron-left" size={26} color={brandSurface.text} />
-        {backLabel === undefined ? null : (
-          <Text maxFontSizeMultiplier={textScale.body} style={styles.backLabel}>
-            {backLabel}
-          </Text>
-        )}
-      </Pressable>
-    </View>
+    <BandBack testID={`${testID}-back`} label={backLabel} onPress={onBack} />
     <Text
       testID={`${testID}-title`}
       accessibilityRole="header"

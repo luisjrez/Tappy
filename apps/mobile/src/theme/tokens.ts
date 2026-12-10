@@ -12,6 +12,8 @@ export type ColorTokens = {
   success: string;
   warning: string;
   warningSurface: string;
+  warningBorder: string;
+  warningStrong: string;
   error: string;
   focus: string;
 };
@@ -30,6 +32,8 @@ export const lightColors: ColorTokens = {
   success: '#236949',
   warning: '#77551B',
   warningSurface: '#F8EEDA',
+  warningBorder: '#E9D3A6',
+  warningStrong: '#5C4114',
   error: '#9A3737',
   focus: '#245DC7',
 };
@@ -48,6 +52,8 @@ export const darkColors: ColorTokens = {
   success: '#8FE0B0',
   warning: '#F2D28A',
   warningSurface: '#33291A',
+  warningBorder: '#5C4A2A',
+  warningStrong: '#F2D28A',
   error: '#FFAAA3',
   focus: '#A9C6FF',
 };
@@ -61,6 +67,11 @@ export const brandSurface = {
   fill: 'rgba(255, 255, 255, 0.12)',
   muted: '#D9EFE4',
   idle: 'rgba(255, 255, 255, 0.33)',
+};
+
+export const pendingBadge = {
+  background: '#F2D28A',
+  icon: '#5C4114',
 };
 
 export const qrColors = {

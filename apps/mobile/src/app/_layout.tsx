@@ -13,7 +13,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { appEnvironment } from '@/config/runtime';
-import { brandLargeScreen, brandScreen } from '@/features/navigation/brand-header';
+import { brandLargeScreen } from '@/features/navigation/brand-header';
 import { DemoFrame } from '@/features/demo/demo-frame';
 import { secureSessionStorage } from '@/session/secure-session-storage';
 import { AppProviders } from '@/session/app-providers';
@@ -104,7 +104,10 @@ export default function RootLayout() {
         name="charge/new"
         options={{ headerShown: false, title: 'Nuevo cobro', statusBarStyle: 'light' }}
       />
-      <Stack.Screen name="charge/[saleId]" options={{ ...brandScreen, title: 'Cobro' }} />
+      <Stack.Screen
+        name="charge/[saleId]"
+        options={{ headerShown: false, statusBarStyle: 'light' }}
+      />
     </Stack>
   );
   return (

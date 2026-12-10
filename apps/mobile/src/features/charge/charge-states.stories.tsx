@@ -18,11 +18,15 @@ import {
   WaitingPayment,
 } from './charge-states';
 
-const styles = StyleSheet.create({ body: { padding: space[24] } });
+const styles = StyleSheet.create({
+  body: { paddingTop: space[24], paddingHorizontal: space[20], paddingBottom: 34 },
+});
+
+const stayHere = () => undefined;
 
 const Waiting = ({ sale, payload, now }: { sale: SaleSummary; payload: string; now: Date }) => (
   <View>
-    <WaitingHero sale={sale} />
+    <WaitingHero sale={sale} onBack={stayHere} />
     <View style={styles.body}>
       <WaitingPayment sale={sale} payload={payload} now={now} />
     </View>
@@ -31,7 +35,7 @@ const Waiting = ({ sale, payload, now }: { sale: SaleSummary; payload: string; n
 
 const Received = ({ sale }: { sale: SaleSummary }) => (
   <View>
-    <ReceivedHero sale={sale} />
+    <ReceivedHero sale={sale} onBack={stayHere} />
     <View style={styles.body}>
       <ReceivedDetails sale={sale} />
     </View>

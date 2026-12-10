@@ -31,6 +31,11 @@ export const AmountText = ({ testID, cents, size = 'regular', color }: AmountTex
 };
 
 const styles = StyleSheet.create({
-  large: { fontFamily: fonts.bold, fontSize: 48, fontVariant: ['tabular-nums'] },
+  large: {
+    fontFamily: fonts.bold,
+    fontSize: 46,
+    letterSpacing: -1.5,
+    fontVariant: ['tabular-nums'],
+  },
   regular: { fontFamily: fonts.semibold, fontSize: 17, fontVariant: ['tabular-nums'] },
 });
