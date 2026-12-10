@@ -26,6 +26,8 @@ const remainingText = (left: number): string => {
   return minutes > 1 ? `Vence en ${minutes} min` : 'Vence en menos de 1 min';
 };
 
+export const expiryTime = (instant: string): string => timeFormatter.format(new Date(instant));
+
 export type ExpiryNotice = { remaining: string; time: string };
 
 export const expiryNotice = (expiresAt: string | null, now: Date): ExpiryNotice | null => {

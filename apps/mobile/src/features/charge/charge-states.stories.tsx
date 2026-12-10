@@ -17,8 +17,10 @@ import {
   WaitingHero,
   WaitingPayment,
 } from './charge-states';
+import { OutcomeHero } from './charge-outcome';
 
 const styles = StyleSheet.create({
+  outcome: { paddingTop: space[24], paddingHorizontal: space[24], paddingBottom: 34 },
   body: { paddingTop: space[24], paddingHorizontal: space[20], paddingBottom: 34 },
 });
 
@@ -139,7 +141,19 @@ export const EnRevision: Story = {
 };
 
 export const NoVigente: Story = {
-  render: () => <NotCurrent />,
+  render: () => (
+    <View>
+      <OutcomeHero tone="expired" onClose={stayHere} />
+      <View style={styles.outcome}>
+        <NotCurrent
+          sale={catalogSale({
+            status: 'open',
+            latestAttempt: catalogAttempt({ status: 'expired', expiresAt: '2026-12-08T16:57:00Z' }),
+          })}
+        />
+      </View>
+    </View>
+  ),
   parameters: {
     state: 'expired',
     testID: 'charge-not-current',

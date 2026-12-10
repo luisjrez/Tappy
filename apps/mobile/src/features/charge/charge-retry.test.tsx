@@ -1,3 +1,4 @@
+import { Text } from 'react-native';
 import { act, fireEvent, screen } from 'expo-router/testing-library';
 
 import { routeFetch } from '@/test-utils/fetch-routes';
@@ -70,6 +71,8 @@ const openCharge = () =>
     { initialUrl: '/charge/sale-1', storage: signedInStorage() },
   );
 
+const HomeStub = () => <Text testID="home-stub">Inicio</Text>;
+
 const attemptPosts = (fetchSpy: jest.SpyInstance) =>
   fetchSpy.mock.calls.filter(([url]) => String(url).endsWith('/sales/sale-1/attempts'));
 
@@ -129,6 +132,34 @@ describe('charge retry', () => {
     expect(attemptPosts(fetchSpy)).toHaveLength(1);
     expect(screen.getByTestId('charge-late-payment')).toHaveTextContent(/QR anterior/);
     expect(screen.getByTestId('charge-qr-reference')).toHaveTextContent('K7Q2M9X4TB');
+  });
+
+  it('explains an expired QR like the Pen with when it expired, the charge facts and a close', async () => {
+    routeFetch({
+      'GET /auth/me': me,
+      'GET /sales/sale-1': sale('open', [
+        attempt('attempt-1', 'expired', 'new_attempt', { verified_at: '2026-12-08T18:20:00Z' }),
+      ]),
+    });
+    await renderApp(
+      { index: () => null, home: HomeStub, 'charge/[saleId]': ChargeDetailScreen },
+      { initialUrl: '/charge/sale-1', storage: signedInStorage() },
+    );
+
+    expect(await screen.findByTestId('charge-outcome-status')).toHaveTextContent(
+      /^Venció a las 12:15/,
+    );
+    expect(screen.getByTestId('charge-not-current')).toHaveTextContent(
+      /Este QR ya no se puede pagar/,
+    );
+    expect(screen.getByTestId('charge-fact-amount')).toHaveTextContent('Monto$300.10');
+    expect(screen.getByTestId('charge-fact-concept')).toHaveTextContent('ConceptoPedido de pan');
+    expect(screen.getByTestId('charge-fact-method')).toHaveTextContent('MétodoQR CoDi');
+    expect(screen.getByTestId('charge-reference')).toHaveTextContent('ReferenciaK7Q2M9X4TB');
+    expect(screen.queryByTestId('charge-done')).toBeNull();
+    await fireEvent.press(screen.getByTestId('charge-detail-close'));
+
+    expect(await screen.findByTestId('home-stub')).toBeOnTheScreen();
   });
 
   it('keeps the charge and shows its current state when another attempt is already active', async () => {

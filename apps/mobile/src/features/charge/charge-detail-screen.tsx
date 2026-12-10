@@ -1,6 +1,13 @@
-import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
+import { Redirect, Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  useColorScheme,
+  View,
+} from 'react-native';
 
 import { problemKind } from '@/api/problem';
 import type { SaleSummary } from '@/api/sales';
@@ -11,6 +18,7 @@ import { ScreenScrollView } from '@/components/screen-scroll-view';
 import { StatusBadge } from '@/components/status-badge';
 import { TextButton } from '@/components/text-button';
 import { useDemoMode } from '@/demo/demo-mode';
+import type { ChargeFollowState } from '@/domain/follow-up';
 import { localDate } from '@/domain/history-days';
 import { SimulatePaymentButton } from '@/features/demo/simulate-payment-button';
 import { RestoringScreen } from '@/features/session/session-status-screen';
@@ -20,6 +28,7 @@ import { useColors } from '@/theme/use-colors';
 
 import { OutcomeMessage, ReviewCard } from './charge-form';
 import { ChargeLedger } from './charge-ledger';
+import { OutcomeHero } from './charge-outcome';
 import {
   NotCurrent,
   Preparing,
@@ -64,6 +73,9 @@ const ChargeHeader = ({ sale, onBack }: { sale: SaleSummary | undefined; onBack:
   if (sale !== undefined && hero === 'received') {
     return <ReceivedHero sale={sale} onBack={onBack} />;
   }
+  if (sale !== undefined && chargeStateOf(sale) === 'retry_available') {
+    return <OutcomeHero tone="expired" onClose={onBack} />;
+  }
   return <FormBand testID="charge-detail" title="Cobro" backLabel="Inicio" onBack={onBack} />;
 };
 
@@ -88,7 +100,7 @@ const ChargeBody = ({ sale, checkedAt, today }: ChargeBodyProps) => {
     case 'under_review':
       return <UnderReview sale={sale} />;
     case 'retry_available':
-      return <NotCurrent />;
+      return <NotCurrent sale={sale} />;
     case 'unknown':
       return <Unknown />;
     case 'no_attempt':
@@ -96,7 +108,44 @@ const ChargeBody = ({ sale, checkedAt, today }: ChargeBodyProps) => {
   }
 };
 
+type ClosingActionProps = {
+  state: ChargeFollowState | null;
+  onHome: () => void;
+  onNewCharge: () => void;
+};
+
+const ClosingAction = ({ state, onHome, onNewCharge }: ClosingActionProps) => {
+  const colors = useColors();
+  if (state === 'received') {
+    return (
+      <TextButton
+        testID="charge-new"
+        label="Nuevo cobro"
+        color={colors.brand}
+        onPress={onNewCharge}
+      />
+    );
+  }
+  if (state === 'retry_available') {
+    return null;
+  }
+  return (
+    <AppButton testID="charge-done" label="Volver a Inicio" variant="secondary" onPress={onHome} />
+  );
+};
+
+const contentStyleOf = (state: ChargeFollowState | null) => {
+  if (state === 'received') {
+    return styles.paidContent;
+  }
+  if (state === 'retry_available') {
+    return styles.outcomeContent;
+  }
+  return styles.content;
+};
+
 export const ChargeDetailScreen = () => {
+  const scheme = useColorScheme();
   const colors = useColors();
   const router = useRouter();
   const { saleId } = useLocalSearchParams();
@@ -139,6 +188,8 @@ export const ChargeDetailScreen = () => {
   const chargeState = visible === undefined ? null : chargeStateOf(visible);
   const canRequestQr = chargeState === 'no_attempt';
   const canRetry = chargeState === 'retry_available';
+  const lightHero = canRetry;
+  const outcomeLayout = chargeState === 'received' || canRetry;
   const canShareReceipt = !demo && (chargeState === 'received' || chargeState === 'under_review');
 
   return (
@@ -157,7 +208,10 @@ export const ChargeDetailScreen = () => {
       }
     >
       <ChargeHeader sale={visible} onBack={goHome} />
-      <View style={chargeState === 'received' ? styles.paidContent : styles.content}>
+      <Stack.Screen
+        options={{ statusBarStyle: lightHero && scheme !== 'dark' ? 'dark' : 'light' }}
+      />
+      <View style={contentStyleOf(chargeState)}>
         {sale.isPending ? <ActivityIndicator testID="charge-loading" color={colors.brand} /> : null}
         {removed ? (
           <OutcomeMessage
@@ -191,7 +245,7 @@ export const ChargeDetailScreen = () => {
         ) : null}
         {visible ? (
           <>
-            {heroOf(visible) === null ? (
+            {heroOf(visible) === null && !canRetry ? (
               <StatusBadge testID="charge-status" status={visible.status} />
             ) : null}
             <ChargeBody
@@ -199,7 +253,7 @@ export const ChargeDetailScreen = () => {
               checkedAt={new Date(sale.dataUpdatedAt)}
               today={localDate(new Date().toISOString())}
             />
-            {chargeState === 'waiting_payment' || chargeState === 'received' ? null : (
+            {chargeState === 'waiting_payment' || outcomeLayout ? null : (
               <Text
                 testID="charge-reference"
                 accessibilityLabel={`Referencia ${visible.reference.split('').join(' ')}`}
@@ -214,6 +268,7 @@ export const ChargeDetailScreen = () => {
             ) : null}
           </>
         ) : null}
+        {outcomeLayout ? <View testID="charge-actions-spacer" style={styles.fill} /> : null}
         {qrRequest.kind === 'uncertain' ? (
           <OutcomeMessage
             testID="charge-qr-uncertain"
@@ -238,26 +293,9 @@ export const ChargeDetailScreen = () => {
             disabled={qrRequest.kind === 'requesting'}
           />
         ) : null}
-        {chargeState === 'received' ? (
-          <View testID="charge-actions-spacer" style={styles.fill} />
-        ) : null}
         {canShareReceipt ? <ShareReceipt saleId={id} /> : null}
         {demo && chargeState === 'waiting_payment' ? <SimulatePaymentButton saleId={id} /> : null}
-        {chargeState === 'received' ? (
-          <TextButton
-            testID="charge-new"
-            label="Nuevo cobro"
-            color={colors.brand}
-            onPress={startCharge}
-          />
-        ) : (
-          <AppButton
-            testID="charge-done"
-            label="Volver a Inicio"
-            variant="secondary"
-            onPress={goHome}
-          />
-        )}
+        <ClosingAction state={chargeState} onHome={goHome} onNewCharge={startCharge} />
       </View>
     </ScreenScrollView>
   );
@@ -271,6 +309,13 @@ const styles = StyleSheet.create({
     gap: space[16],
   },
   fill: { flexGrow: 1 },
+  outcomeContent: {
+    flexGrow: 1,
+    paddingTop: space[24],
+    paddingHorizontal: space[24],
+    paddingBottom: 34,
+    gap: space[16],
+  },
   paidContent: {
     flexGrow: 1,
     paddingTop: 28,

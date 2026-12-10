@@ -7,18 +7,18 @@ import { BrandBand } from '@/components/brand-band';
 import { BandBack } from '@/components/form-band';
 import { PaymentQr } from '@/components/payment-qr';
 import {
-  type DetailItem,
   type ExpiryNotice,
   expiryNotice,
+  expiryTime,
   receivedDetails,
 } from '@/domain/charge-details';
 import { formatMXN, spokenMXN } from '@/domain/money';
 import { lastDigits } from '@/domain/receiver-status';
 import { brandSurface, fonts, pendingBadge, radius, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
-import { useLargeText } from '@/theme/use-large-text';
 
 import { OutcomeMessage } from './charge-form';
+import { type Fact, FactGrid, OutcomeBody } from './charge-outcome';
 
 const Line = ({ testID, children }: { testID?: string; children: string }) => {
   const colors = useColors();
@@ -285,56 +285,18 @@ export const ReceivedHero = ({ sale, onBack }: HeroProps) => (
   </BrandBand>
 );
 
-const DetailCell = ({ item }: { item: DetailItem }) => {
-  const colors = useColors();
-  return (
-    <View testID={`charge-detail-${item.key}`} accessible style={styles.cell}>
-      <Text
-        maxFontSizeMultiplier={textScale.body}
-        style={[styles.cellLabel, { color: colors.textSecondary }]}
-      >
-        {item.label}
-      </Text>
-      <Text
-        maxFontSizeMultiplier={textScale.body}
-        style={[styles.cellValue, { color: colors.textPrimary }]}
-      >
-        {item.value}
-      </Text>
-    </View>
-  );
-};
-
-const pairsOf = (items: DetailItem[]): DetailItem[][] =>
-  items.reduce<DetailItem[][]>((rows, item, index) => {
-    if (index % 2 === 0) {
-      rows.push([item]);
-    } else {
-      rows[rows.length - 1].push(item);
-    }
-    return rows;
-  }, []);
-
-const DetailRow = ({ items }: { items: DetailItem[] }) => {
-  const largeText = useLargeText();
-  return (
-    <View style={largeText ? styles.factsStack : styles.factsRow}>
-      {items.map((item) => (
-        <View key={item.key} style={styles.factCell}>
-          <DetailCell item={item} />
-        </View>
-      ))}
-    </View>
-  );
-};
+const receivedFacts = (sale: SaleSummary, today: string): Fact[] =>
+  receivedDetails(sale, today).map((item) => ({
+    testID: `charge-detail-${item.key}`,
+    label: item.label,
+    value: item.value,
+  }));
 
 type ReceivedDetailsProps = { sale: SaleSummary; today: string };
 
 export const ReceivedDetails = ({ sale, today }: ReceivedDetailsProps) => (
-  <View testID="charge-received-details" style={styles.facts}>
-    {pairsOf(receivedDetails(sale, today)).map((row) => (
-      <DetailRow key={row[0].key} items={row} />
-    ))}
+  <View testID="charge-received-details">
+    <FactGrid facts={receivedFacts(sale, today)} labelSize={14} rowGap={22} />
   </View>
 );
 
@@ -354,12 +316,26 @@ export const UnderReview = ({ sale }: { sale: SaleSummary }) => (
   </View>
 );
 
-export const NotCurrent = () => (
-  <OutcomeMessage
+const expiredStatus = (expiresAt: string | null): string =>
+  expiresAt === null ? 'Venció' : `Venció a las ${expiryTime(expiresAt)}`;
+
+export const chargeFacts = (sale: SaleSummary): Fact[] => [
+  { testID: 'charge-fact-amount', label: 'Monto', value: formatMXN(sale.amountCents) },
+  ...(sale.concept === null
+    ? []
+    : [{ testID: 'charge-fact-concept', label: 'Concepto', value: sale.concept }]),
+  { testID: 'charge-fact-method', label: 'Método', value: 'QR CoDi' },
+  { testID: 'charge-reference', label: 'Referencia', value: sale.reference },
+];
+
+export const NotCurrent = ({ sale }: { sale: SaleSummary }) => (
+  <OutcomeBody
     testID="charge-not-current"
-    title="Este QR ya no está vigente"
-    message="Nadie lo pagó. Puedes generar un QR nuevo para el mismo cobro: el monto y la referencia no cambian."
-    tone="warning"
+    tone="expired"
+    status={{ icon: 'timer-off', text: expiredStatus(sale.latestAttempt?.expiresAt ?? null) }}
+    title="Este QR ya no se puede pagar"
+    message="Nadie lo pagó. Genera uno nuevo por el mismo monto y con la misma referencia."
+    facts={chargeFacts(sale)}
   />
 );
 
@@ -432,11 +408,4 @@ const styles = StyleSheet.create({
   },
   paidBlock: { gap: space[8] },
   paidTitle: { fontFamily: fonts.bold, fontSize: 22, color: brandSurface.text, flexShrink: 1 },
-  facts: { gap: 22 },
-  factsRow: { flexDirection: 'row', gap: space[16] },
-  factsStack: { gap: 22 },
-  factCell: { flex: 1 },
-  cell: { gap: space[4] },
-  cellLabel: { fontFamily: fonts.medium, fontSize: 14 },
-  cellValue: { fontFamily: fonts.semibold, fontSize: 17 },
 });

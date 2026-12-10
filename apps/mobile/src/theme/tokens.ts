@@ -16,6 +16,10 @@ export type ColorTokens = {
   warningStrong: string;
   error: string;
   focus: string;
+  info: string;
+  expiredHero: string;
+  offlineHero: string;
+  closeFill: string;
 };
 
 export const lightColors: ColorTokens = {
@@ -36,6 +40,10 @@ export const lightColors: ColorTokens = {
   warningStrong: '#5C4114',
   error: '#9A3737',
   focus: '#245DC7',
+  info: '#245DC7',
+  expiredHero: '#FBEFD9',
+  offlineHero: '#E7EEF8',
+  closeFill: 'rgba(255, 255, 255, 0.6)',
 };
 
 export const darkColors: ColorTokens = {
@@ -56,6 +64,10 @@ export const darkColors: ColorTokens = {
   warningStrong: '#F2D28A',
   error: '#FFAAA3',
   focus: '#A9C6FF',
+  info: '#A9C6FF',
+  expiredHero: '#3A2F1C',
+  offlineHero: '#1C2635',
+  closeFill: 'rgba(255, 255, 255, 0.12)',
 };
 
 export const brandSurface = {
