@@ -1,18 +1,18 @@
 # M27 — Avisos y preferencias: propuesta antes de implementar
 
-Ticket: [M27 #173](https://github.com/luisjrez/Tappy/issues/173) · Historia: [MW7 #146](https://github.com/luisjrez/Tappy/issues/146) · Fecha: 2026-12-08. Alcance **adicional**: no bloquea el núcleo. Este documento no implementa push ni contrata servicios. Estado: **propuesta para aprobación humana**. TDD **No aplica**: entrega documental.
+Ticket: [M27 #173](https://github.com/luisjrez/Tappy/issues/173) · Historia: [MW7 #146](https://github.com/luisjrez/Tappy/issues/146) · Fecha: 2026-12-08. Alcance **adicional**: no bloquea el núcleo. Este documento no implementa push ni contrata servicios. Estado: **propuesta aprobada** por el responsable de producto el 2026-12-09 (aprobación de M27, sin implementación ni contratación). TDD **No aplica**: entrega documental.
 
 Referencia de diseño: Flujo 05 (`I1kEiK`), pantallas `i5teZ`, `vXrLa` y `fzR5o`, excluidas del núcleo en la [consolidación M01](MOBILE_M01_CONSOLIDATION.md).
 
 ## 1. Brechas frente al backend actual (M27-TC01)
 
-Revisado contra `apps/backend/contracts/api/openapi.json` en `28b0467`.
+Revisado contra `apps/backend/contracts/api/openapi.json` en `28b0467` y de nuevo en `c4a4241` (2026-12-09): siguen sin existir rutas de dispositivos, bandeja ni preferencias.
 
 | Necesidad | Estado actual | Contrato faltante |
 | --- | --- | --- |
 | Registrar el dispositivo para push | No existe | `PUT /devices/{installation_id}` con token Expo/APNs/FCM, plataforma, versión de app y operador autenticado |
 | Revocar el dispositivo | No existe | `DELETE /devices/{installation_id}`. También se revoca al cerrar sesión, al desactivar al operador (B08) y cuando el proveedor responde `DeviceNotRegistered` |
-| Eventos que disparan avisos | Hoy el webhook pey confirma ventas, pero ningún evento sale hacia el cliente | Cola de salida (outbox) en la misma transacción que la verificación del pago, para no avisar de pagos que no se confirmaron |
+| Eventos que disparan avisos | Hoy el webhook pey confirma ventas, pero ningún evento sale hacia el cliente. Sí existe un outbox de **correo** (`tappy.notifications.outbox`: cuerpo sellado, reintentos con espera exponencial), que sirve de patrón | Cola de salida (outbox) en la misma transacción que la verificación del pago, para no avisar de pagos que no se confirmaron |
 | Bandeja de avisos (pantalla `i5teZ`) | No existe | `GET /notifications` paginado, por comercio y operador, y `POST /notifications/read` |
 | Preferencias (pantalla `fzR5o`) | No existe | `GET`/`PUT /me/notification-preferences` por operador |
 | Resumen semanal programado | No existe | Trabajo programado por zona `TAPPY_TIMEZONE` |
@@ -57,24 +57,24 @@ El volumen esperado de un comercio pequeño queda muy por debajo del límite. No
 
 ## 4. Desglose propuesto en tickets futuros
 
-No se crean en GitHub hasta que se apruebe este documento. Cada uno sigue el protocolo UC/AC/TC.
+Creados en GitHub tras la aprobación, con etiqueta `ready-for-human`: ninguno se implementa hasta que el responsable lo pase a `ready-for-agent`. Cada uno tiene UC/AC/TC obligatorios en NOT_RUN.
 
 | Propuesta | Contenido | Depende de |
 | --- | --- | --- |
-| B-N1 Registro y revocación de dispositivos | Tabla, endpoints, revocación al cerrar sesión o desactivar | B06, B08 |
-| B-N2 Outbox de eventos y envío Expo | Outbox transaccional, deduplicación por `event_id`, recibos y revocación | B-N1, B19 |
-| B-N3 Bandeja y preferencias | Endpoints de bandeja y preferencias por operador | B-N2 |
-| M-N1 Permiso y registro en la app | Pedir permiso en el momento oportuno, registrar y revocar | B-N1, M06 |
-| M-N2 Abrir aviso → consultar venta | Navegación al detalle con consulta obligatoria; duplicados ignorados | M-N1, M12 |
-| M-N3 Bandeja y preferencias en Perfil | Pantallas `i5teZ`, `vXrLa`, `fzR5o` corregidas | B-N3, M16 |
-| Privacidad | Actualizar el aviso de privacidad con el token de push | Decisión abierta M01 §4 |
+| [#202](https://github.com/luisjrez/Tappy/issues/202) B-N1 Registro y revocación de dispositivos | Tabla, endpoints, revocación al cerrar sesión o desactivar | B06, B08 |
+| [#203](https://github.com/luisjrez/Tappy/issues/203) B-N2 Outbox de eventos y envío Expo | Outbox transaccional, deduplicación por `event_id`, recibos y revocación | B-N1, B19 |
+| [#204](https://github.com/luisjrez/Tappy/issues/204) B-N3 Bandeja y preferencias | Endpoints de bandeja y preferencias por operador | B-N2 |
+| [#205](https://github.com/luisjrez/Tappy/issues/205) M-N1 Permiso y registro en la app | Pedir permiso en el momento oportuno, registrar y revocar | B-N1, M06 |
+| [#206](https://github.com/luisjrez/Tappy/issues/206) M-N2 Abrir aviso → consultar venta | Navegación al detalle con consulta obligatoria; duplicados ignorados | M-N1, M12 |
+| [#207](https://github.com/luisjrez/Tappy/issues/207) M-N3 Bandeja y preferencias en Perfil | Pantallas `i5teZ`, `vXrLa`, `fzR5o` corregidas | B-N3, M16 |
+| [#208](https://github.com/luisjrez/Tappy/issues/208) P-N1 Privacidad | Actualizar el aviso de privacidad con el token de push | Decisión abierta M01 §4 |
 
 ## 5. Evidencia M27-VC01
 
 | TC | Resultado | Evidencia |
 | --- | --- | --- |
-| M27-TC01 | Ejecutado; pendiente de aprobación humana | §1, revisado contra `openapi.json` |
-| M27-TC02 | Ejecutado; pendiente de aprobación humana | §2 |
-| M27-TC03 | Ejecutado; costes y límites tomados de la documentación de Expo el 2026-12-08 | §3 y §4 |
+| M27-TC01 | **PASS**: aprobado el 2026-12-09 | §1, revisado contra `openapi.json` en `c4a4241` |
+| M27-TC02 | **PASS**: aprobado el 2026-12-09 | §2 |
+| M27-TC03 | **PASS**: tickets [#202](https://github.com/luisjrez/Tappy/issues/202)–[#208](https://github.com/luisjrez/Tappy/issues/208) creados con dependencias y UC/AC/TC; nada implementado ni contratado | §3 y §4. Costes revalidados el 2026-12-09: Expo sin coste y 600 avisos/s por proyecto ([FAQ](https://docs.expo.dev/push-notifications/faq/)); FCM sin coste ([precios de Firebase](https://firebase.google.com/pricing)); APNs sin cargo aparte de la membresía Apple Developer que ya exige M20 |
 
 El antes/después **No aplica**: es un documento nuevo y no cambia ninguna superficie existente.
