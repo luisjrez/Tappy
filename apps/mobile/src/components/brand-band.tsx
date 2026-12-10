@@ -7,7 +7,7 @@ import { brandSurface, fonts, space, textScale } from '@/theme/tokens';
 import { TappySymbol } from './tappy-symbol';
 
 const penStatusBar = 50;
-const penContentTop = penStatusBar + space[12];
+const penContentGap = space[12];
 const decoSize = 200;
 const decoLeft = 262;
 
@@ -21,6 +21,7 @@ type BrandBandProps = {
   bottom?: number;
   deco?: BandDeco;
   underStatusBar?: boolean;
+  statusGap?: number;
   children?: ReactNode;
 };
 
@@ -34,10 +35,14 @@ export const BrandBand = ({
   bottom = space[24],
   deco = defaultDeco,
   underStatusBar = false,
+  statusGap = penContentGap,
   children,
 }: BrandBandProps) => {
   const insets = useContext(SafeAreaInsetsContext);
-  const contentTop = underStatusBar ? Math.max(insets?.top ?? 0, penContentTop) : space[12];
+  const penTop = penStatusBar + statusGap;
+  const contentTop = underStatusBar
+    ? Math.max(insets?.top ?? 0, penStatusBar + penContentGap) - penContentGap + statusGap
+    : space[12];
   return (
     <View
       testID={testID}
@@ -53,7 +58,7 @@ export const BrandBand = ({
     >
       <View
         testID={testID === undefined ? undefined : `${testID}-deco`}
-        style={[styles.deco, { top: deco.top - penContentTop + contentTop, opacity: deco.opacity }]}
+        style={[styles.deco, { top: deco.top - penTop + contentTop, opacity: deco.opacity }]}
       >
         <TappySymbol size={decoSize} color={brandSurface.text} />
       </View>

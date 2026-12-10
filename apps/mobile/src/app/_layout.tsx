@@ -76,7 +76,10 @@ export default function RootLayout() {
       />
       <Stack.Screen name="help" options={{ ...brandLargeScreen, title: 'Ayuda' }} />
       <Stack.Screen name="storybook" options={{ headerShown: false }} />
-      <Stack.Screen name="login" options={{ title: 'Entrar' }} />
+      <Stack.Screen
+        name="login"
+        options={{ headerShown: false, title: 'Entrar', statusBarStyle: 'light' }}
+      />
       <Stack.Screen name="forgot-password" options={{ title: 'Recuperar acceso' }} />
       <Stack.Screen name="password-reset" options={{ title: 'Contraseña nueva' }} />
       <Stack.Screen

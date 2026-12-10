@@ -1,4 +1,4 @@
-import type { Ref } from 'react';
+import { type Ref, useState } from 'react';
 import {
   StyleSheet,
   Text,
@@ -8,7 +8,7 @@ import {
   View,
 } from 'react-native';
 
-import { fonts, radius, space, textScale } from '@/theme/tokens';
+import { type ColorTokens, fonts, radius, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
 
 type TextFieldProps = Pick<
@@ -31,9 +31,22 @@ type TextFieldProps = Pick<
   error?: string;
 };
 
+const outlineFor = (colors: ColorTokens, focused: boolean, error: string | undefined) => {
+  if (error) {
+    return { borderColor: colors.error, borderWidth: 2 };
+  }
+  if (focused) {
+    return { borderColor: colors.brand, borderWidth: 2 };
+  }
+  return { borderColor: colors.border, borderWidth: 1 };
+};
+
 export const TextField = ({ ref, testID, label, error, ...input }: TextFieldProps) => {
   const colors = useColors();
-  const borderColor = error ? colors.error : colors.textSecondary;
+  const [focused, setFocused] = useState(false);
+  const focus = () => setFocused(true);
+  const blur = () => setFocused(false);
+  const outline = outlineFor(colors, focused, error);
   return (
     <View style={styles.field}>
       <Text
@@ -50,9 +63,12 @@ export const TextField = ({ ref, testID, label, error, ...input }: TextFieldProp
         autoCorrect={false}
         maxFontSizeMultiplier={textScale.body}
         placeholderTextColor={colors.textSecondary}
+        onFocus={focus}
+        onBlur={blur}
         style={[
           styles.input,
-          { borderColor, color: colors.textPrimary, backgroundColor: colors.surface },
+          outline,
+          { color: colors.textPrimary, backgroundColor: colors.surface },
         ]}
         {...input}
       />
@@ -71,10 +87,9 @@ export const TextField = ({ ref, testID, label, error, ...input }: TextFieldProp
 
 const styles = StyleSheet.create({
   field: { gap: space[8] },
-  label: { fontFamily: fonts.semibold, fontSize: 15 },
+  label: { fontFamily: fonts.semibold, fontSize: 16 },
   input: {
-    minHeight: 52,
-    borderWidth: 1.5,
+    minHeight: 56,
     borderRadius: radius.md,
     paddingHorizontal: space[16],
     fontFamily: fonts.regular,

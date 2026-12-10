@@ -1,8 +1,9 @@
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { StyleSheet, Text, type TextInputInstance } from 'react-native';
+import { StyleSheet, Text, type TextInputInstance, View } from 'react-native';
 
 import { AppButton } from '@/components/app-button';
+import { FormBand, FormBandNote } from '@/components/form-band';
 import { ScreenScrollView } from '@/components/screen-scroll-view';
 import { TextField } from '@/components/text-field';
 import { useSession } from '@/session/session-context';
@@ -51,101 +52,105 @@ export const LoginScreen = ({ apiUrl, guide }: LoginScreenProps) => {
   };
   const focusPassword = () => passwordInput.current?.focus();
   const openRecovery = () => router.push('/forgot-password');
+  const goBack = () => router.back();
 
   return (
     <ScreenScrollView
       style={[styles.screen, { backgroundColor: colors.canvas }]}
       contentContainerStyle={styles.content}
+      insetBehavior="never"
+      bottomGap={0}
     >
-      <Text
-        testID="login-title"
-        accessibilityRole="header"
-        maxFontSizeMultiplier={textScale.display}
-        style={[styles.title, { color: colors.textPrimary }]}
-      >
-        Inicia sesión
-      </Text>
-      {guide ? null : (
-        <Text
-          maxFontSizeMultiplier={textScale.body}
-          style={[styles.body, { color: colors.textSecondary }]}
-        >
-          Usa la cuenta de operador que te dio tu administrador.
-        </Text>
-      )}
-      {guide ? (
-        <Text
-          testID="login-demo-guide"
-          maxFontSizeMultiplier={textScale.body}
-          style={[styles.body, { color: colors.warning }]}
-        >
-          {`Ya llenamos la cuenta de demostración (${guide.email}). No uses datos reales: esta app no se conecta a ningún banco.`}
-        </Text>
-      ) : null}
-      <TextField
-        testID="login-email"
-        label="Correo"
-        value={email}
-        onChangeText={setEmail}
-        keyboardType="email-address"
-        autoCapitalize="none"
-        autoComplete="email"
-        textContentType="username"
-        returnKeyType="next"
-        submitBehavior="submit"
-        onSubmitEditing={focusPassword}
-        editable={!submitting}
-        error={feedback.fields.email}
-      />
-      <TextField
-        ref={passwordInput}
-        testID="login-password"
-        label="Contraseña"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-        autoCapitalize="none"
-        autoComplete="current-password"
-        textContentType="password"
-        returnKeyType="go"
-        onSubmitEditing={handleSubmit}
-        editable={!submitting}
-        error={feedback.fields.password}
-      />
-      {feedback.general ? (
-        <Text
-          testID="login-error"
-          accessibilityRole="alert"
-          accessibilityLiveRegion="polite"
-          maxFontSizeMultiplier={textScale.body}
-          style={[styles.error, { color: colors.error }]}
-        >
-          {feedback.general}
-        </Text>
-      ) : null}
-      <AppButton
-        testID="login-submit"
-        label={submitting ? 'Entrando…' : 'Entrar'}
-        onPress={handleSubmit}
-        disabled={!canSubmit}
-      />
-      {guide ? null : (
-        <AppButton
-          testID="login-forgot"
-          label="Olvidé mi contraseña"
-          variant="secondary"
-          onPress={openRecovery}
-          disabled={submitting}
+      <FormBand testID="login" title="Inicia sesión" onBack={goBack}>
+        {guide ? null : (
+          <FormBandNote>Usa la cuenta de operador que te dio tu administrador.</FormBandNote>
+        )}
+      </FormBand>
+      <View style={styles.body}>
+        {guide ? (
+          <Text
+            testID="login-demo-guide"
+            maxFontSizeMultiplier={textScale.body}
+            style={[styles.guide, { color: colors.warning }]}
+          >
+            {`Ya llenamos la cuenta de demostración (${guide.email}). No uses datos reales: esta app no se conecta a ningún banco.`}
+          </Text>
+        ) : null}
+        <TextField
+          testID="login-email"
+          label="Correo"
+          value={email}
+          onChangeText={setEmail}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          autoComplete="email"
+          textContentType="username"
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={focusPassword}
+          editable={!submitting}
+          error={feedback.fields.email}
         />
-      )}
+        <TextField
+          ref={passwordInput}
+          testID="login-password"
+          label="Contraseña"
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+          autoCapitalize="none"
+          autoComplete="current-password"
+          textContentType="password"
+          returnKeyType="go"
+          onSubmitEditing={handleSubmit}
+          editable={!submitting}
+          error={feedback.fields.password}
+        />
+        {feedback.general ? (
+          <Text
+            testID="login-error"
+            accessibilityRole="alert"
+            accessibilityLiveRegion="polite"
+            maxFontSizeMultiplier={textScale.body}
+            style={[styles.error, { color: colors.error }]}
+          >
+            {feedback.general}
+          </Text>
+        ) : null}
+        <View style={styles.spacer} />
+        <View style={styles.actions}>
+          <AppButton
+            testID="login-submit"
+            label={submitting ? 'Entrando…' : 'Entrar'}
+            onPress={handleSubmit}
+            disabled={!canSubmit}
+          />
+          {guide ? null : (
+            <AppButton
+              testID="login-forgot"
+              label="Olvidé mi contraseña"
+              variant="secondary"
+              onPress={openRecovery}
+              disabled={submitting}
+            />
+          )}
+        </View>
+      </View>
     </ScreenScrollView>
   );
 };
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { padding: space[24], gap: space[20] },
-  title: { fontFamily: fonts.bold, fontSize: 28 },
-  body: { fontFamily: fonts.regular, fontSize: 17 },
+  content: { flexGrow: 1 },
+  body: {
+    flex: 1,
+    gap: 18,
+    paddingTop: space[24],
+    paddingHorizontal: space[20],
+  },
+  guide: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 22 },
+  spacer: { flex: 1 },
+  actions: { gap: space[12] },
   error: { fontFamily: fonts.medium, fontSize: 16 },
 });

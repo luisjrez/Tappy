@@ -25,7 +25,7 @@ export const AppButton = ({
   const colors = useColors();
   const palettes: Record<AppButtonVariant, { background: string; border: string; text: string }> = {
     primary: { background: colors.brand, border: colors.brand, text: colors.onBrand },
-    secondary: { background: 'transparent', border: colors.brand, text: colors.brand },
+    secondary: { background: colors.surface, border: colors.border, text: colors.brand },
     onBrand: { background: 'transparent', border: brandSurface.text, text: brandSurface.text },
     inverse: {
       background: brandSurface.text,
