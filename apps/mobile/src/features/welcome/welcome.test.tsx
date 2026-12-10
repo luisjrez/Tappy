@@ -1,4 +1,4 @@
-import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
 import { Text } from 'react-native';
 
 import type { AppEnvironment } from '@/config/environment';
@@ -35,9 +35,8 @@ describe('welcome', () => {
   it('opens without contacting the API and names the test environment', async () => {
     await renderApp(preview);
 
-    expect(screen.getByTestId('welcome-title')).toHaveTextContent(
-      'Cobra con CoDi desde tu celular',
-    );
+    expect(screen.getByTestId('welcome-logo')).toHaveProp('accessibilityLabel', 'Tappy');
+    expect(screen.getByTestId('welcome-title')).toHaveTextContent('Cobra fácil. Sigue creciendo.');
     expect(screen.getByTestId('welcome-title')).toHaveProp('accessibilityRole', 'header');
     expect(screen.getByTestId('environment-badge-text')).toHaveTextContent(
       'Entorno de prueba · sin dinero real',
@@ -80,6 +79,52 @@ describe('welcome', () => {
     expect(screen.getByTestId('help-screen')).not.toHaveTextContent(
       /enlace|celular de tu cliente|NFC/,
     );
+  });
+
+  it('tells what Tappy is in four optional cards that only promise the QR channel', async () => {
+    await renderApp(preview);
+
+    const questions = [
+      '¿Qué es Tappy?',
+      '¿En qué te ayudamos?',
+      '¿Por qué confiar?',
+      '¿Y después?',
+    ];
+    questions.forEach((question, index) => {
+      const card = screen.getByTestId(`welcome-card-${index + 1}`);
+      expect(within(card).getByText(question)).toBeOnTheScreen();
+      expect(card).toHaveProp('accessibilityLabel', expect.stringContaining(`${index + 1} de 4`));
+      expect(card).not.toHaveProp('accessibilityLabel', expect.stringContaining('..'));
+    });
+    expect(screen.getByTestId('welcome-card-2')).toHaveProp(
+      'accessibilityLabel',
+      expect.stringContaining('Cobra en segundos. Escribe'),
+    );
+    expect(screen.getByTestId('welcome-screen')).not.toHaveTextContent(
+      /enlace|aviso al celular|Crear cuenta|NFC/,
+    );
+    expect(screen.getByTestId('welcome-login-button')).toBeOnTheScreen();
+  });
+
+  it('moves the page dots with the card the operator swipes to', async () => {
+    await renderApp(preview);
+    expect(screen.getByTestId('welcome-dot-1')).toHaveProp('accessibilityState', {
+      selected: true,
+    });
+
+    await fireEvent(screen.getByTestId('welcome-cards'), 'momentumScrollEnd', {
+      nativeEvent: {
+        contentOffset: { x: 708, y: 0 },
+        layoutMeasurement: { width: 354, height: 200 },
+      },
+    });
+
+    expect(screen.getByTestId('welcome-dot-3')).toHaveProp('accessibilityState', {
+      selected: true,
+    });
+    expect(screen.getByTestId('welcome-dot-1')).toHaveProp('accessibilityState', {
+      selected: false,
+    });
   });
 
   it('starts the operator sign in from the welcome', async () => {

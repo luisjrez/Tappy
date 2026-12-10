@@ -58,7 +58,7 @@ export const AppButton = ({
 const styles = StyleSheet.create({
   button: {
     minHeight: 56,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
@@ -66,5 +66,5 @@ const styles = StyleSheet.create({
     paddingVertical: space[12],
   },
   disabled: { opacity: 0.5 },
-  label: { fontFamily: fonts.semibold, fontSize: 17, textAlign: 'center' },
+  label: { fontFamily: fonts.semibold, fontSize: 18, textAlign: 'center' },
 });

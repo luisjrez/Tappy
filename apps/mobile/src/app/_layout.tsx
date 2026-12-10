@@ -70,7 +70,10 @@ export default function RootLayout() {
         contentStyle: { backgroundColor: colors.canvas },
       }}
     >
-      <Stack.Screen name="index" options={{ headerShown: false, title: 'Bienvenida' }} />
+      <Stack.Screen
+        name="index"
+        options={{ headerShown: false, title: 'Bienvenida', statusBarStyle: 'light' }}
+      />
       <Stack.Screen name="help" options={{ ...brandLargeScreen, title: 'Ayuda' }} />
       <Stack.Screen name="storybook" options={{ headerShown: false }} />
       <Stack.Screen name="login" options={{ title: 'Entrar' }} />

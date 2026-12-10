@@ -54,6 +54,7 @@ export const brandSurface = {
   track: 'rgba(255, 255, 255, 0.16)',
   fill: 'rgba(255, 255, 255, 0.12)',
   muted: '#D9EFE4',
+  idle: 'rgba(255, 255, 255, 0.33)',
 };
 
 export const qrColors = {

@@ -4,10 +4,20 @@ import { fonts, space } from '@/theme/tokens';
 
 import { TappySymbol } from './tappy-symbol';
 
-export const TappyLogo = ({ testID, color }: { testID?: string; color: string }) => (
+const sizes = {
+  header: { symbol: 30, wordmark: 26 },
+  hero: { symbol: 40, wordmark: 34 },
+};
+
+type TappyLogoProps = { testID?: string; color: string; size?: keyof typeof sizes };
+
+export const TappyLogo = ({ testID, color, size = 'header' }: TappyLogoProps) => (
   <View testID={testID} accessible accessibilityLabel="Tappy" style={styles.logo}>
-    <TappySymbol size={30} color={color} />
-    <Text maxFontSizeMultiplier={1} style={[styles.wordmark, { color }]}>
+    <TappySymbol size={sizes[size].symbol} color={color} />
+    <Text
+      maxFontSizeMultiplier={1}
+      style={[styles.wordmark, { color, fontSize: sizes[size].wordmark }]}
+    >
       tappy
     </Text>
   </View>
@@ -15,5 +25,5 @@ export const TappyLogo = ({ testID, color }: { testID?: string; color: string })
 
 const styles = StyleSheet.create({
   logo: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
-  wordmark: { fontFamily: fonts.extrabold, fontSize: 26, letterSpacing: -1.2 },
+  wordmark: { fontFamily: fonts.extrabold, letterSpacing: -1.2 },
 });
