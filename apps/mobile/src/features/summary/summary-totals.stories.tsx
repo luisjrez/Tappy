@@ -10,7 +10,7 @@ import { SummaryDetails, SummaryHero } from './summary-parts';
 const SummaryTotals = ({ summary }: { summary: PeriodSummary }) => (
   <View>
     <BrandBand>
-      <SummaryHero summary={summary} />
+      <SummaryHero summary={summary} current={false} />
     </BrandBand>
     <SummaryDetails summary={summary} />
   </View>

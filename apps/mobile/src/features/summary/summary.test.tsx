@@ -1,3 +1,4 @@
+import { Text } from 'react-native';
 import { act, fireEvent, screen, within } from 'expo-router/testing-library';
 
 import { routeFetch } from '@/test-utils/fetch-routes';
@@ -48,6 +49,8 @@ const summary = (
   },
 });
 
+const ChargeStub = () => <Text testID="charge-stub">Nuevo cobro</Text>;
+
 const openSummary = () =>
   renderApp(
     { index: () => null, summary: SummaryScreen },
@@ -90,7 +93,7 @@ describe('summary', () => {
     expect(screen.getByTestId('summary-attention')).toHaveTextContent(
       '1 venta en revisión · 1 incidencia abierta',
     );
-    expect(screen.getByTestId('summary-period')).toHaveTextContent('lunes 7 de diciembre');
+    expect(screen.getByTestId('summary-period')).toHaveTextContent('hoy, 7 dic');
     expect(screen.getByTestId('summary-timezone')).toHaveTextContent(/Ciudad de México/);
     const band = within(screen.getByTestId('summary-band'));
     expect(band.getByTestId('summary-period-day')).toBeOnTheScreen();
@@ -216,7 +219,54 @@ describe('summary', () => {
     await fireEvent.press(screen.getByTestId('summary-retry'));
 
     expect(await screen.findByTestId('summary-received')).toHaveTextContent('$0.00');
-    expect(screen.getByTestId('summary-empty')).toHaveTextContent(/No hubo pagos recibidos/);
+    expect(screen.getByTestId('summary-empty')).toHaveTextContent(/Tu día apenas empieza/);
+  });
+
+  it('greets an empty today like the Pen and offers to start a charge', async () => {
+    routeFetch({
+      'GET /auth/me': me,
+      'GET /merchants': singleMerchant,
+      'GET /merchants/m-1/summary': summary('day', '2026-12-07', '2026-12-07', {
+        received: 0,
+        transfers: 0,
+        covered: 0,
+      }),
+    });
+    await renderApp(
+      { index: () => null, summary: SummaryScreen, 'charge/new': ChargeStub },
+      { initialUrl: '/summary', storage: signedInStorage() },
+    );
+
+    expect(await screen.findByTestId('summary-transfers')).toHaveTextContent('Sin pagos todavía');
+    expect(screen.getByTestId('summary-empty')).toHaveTextContent(
+      'Tu día apenas empiezaAún no hay cobros recibidos hoy. En cuanto el banco confirme el primero, aparecerá aquí.',
+    );
+    expect(screen.queryByTestId('summary-covered')).toBeNull();
+    await fireEvent.press(screen.getByTestId('summary-start-charge'));
+
+    expect(await screen.findByTestId('charge-stub')).toBeOnTheScreen();
+  });
+
+  it('says a past period had no payments without offering a charge', async () => {
+    routeFetch({
+      'GET /auth/me': me,
+      'GET /merchants': singleMerchant,
+      'GET /merchants/m-1/summary': [
+        summary('day', '2026-12-07', '2026-12-07', { received: 30000, transfers: 1, covered: 1 }),
+        summary('day', '2026-12-06', '2026-12-06', { received: 0, transfers: 0, covered: 0 }),
+      ],
+    });
+    await openSummary();
+    await screen.findByTestId('summary-covered');
+
+    await fireEvent.press(screen.getByTestId('summary-previous'));
+
+    expect(await screen.findByTestId('summary-empty')).toHaveTextContent(
+      'Sin pagos en este periodoNo hubo pagos recibidos en este periodo.',
+    );
+    expect(screen.getByTestId('summary-transfers')).toHaveTextContent('0 transferencias');
+    expect(screen.getByTestId('summary-period')).toHaveTextContent('domingo 6 de diciembre');
+    expect(screen.queryByTestId('summary-start-charge')).toBeNull();
   });
 
   it('keeps the Pen segment height and gives every period tab a 48 point touch target', async () => {

@@ -12,6 +12,9 @@ const format = (isoDate: string, options: Intl.DateTimeFormatOptions): string =>
 export const shiftDate = (isoDate: string, days: number): string =>
   new Date(toUtc(isoDate).getTime() + days * DAY_MS).toISOString().slice(0, 10);
 
+export const todayLabel = (isoDate: string): string =>
+  `hoy, ${format(isoDate, { day: 'numeric', month: 'short' }).replace('.', '')}`;
+
 export const periodLabel = (period: PeriodKind, start: string, end: string): string => {
   switch (period) {
     case 'day':

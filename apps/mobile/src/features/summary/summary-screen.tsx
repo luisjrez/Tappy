@@ -1,4 +1,4 @@
-import { Redirect, useLocalSearchParams } from 'expo-router';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { RefreshControl, ScrollView } from 'react-native';
 
@@ -23,6 +23,7 @@ type SummaryContentProps = { merchantId: string; initialKind: PeriodKind };
 
 const SummaryContent = ({ merchantId, initialKind }: SummaryContentProps) => {
   const colors = useColors();
+  const router = useRouter();
   const [cursor, setCursor] = useState<PeriodCursor>(() => currentPeriod(initialKind));
   const [refreshing, setRefreshing] = useState(false);
   const summary = usePeriodSummary({
@@ -32,6 +33,7 @@ const SummaryContent = ({ merchantId, initialKind }: SummaryContentProps) => {
   });
 
   const selectPeriod = (kind: PeriodKind) => setCursor(currentPeriod(kind));
+  const startCharge = () => router.push('/charge/new');
   const retry = () => {
     void summary.refetch();
   };
@@ -76,6 +78,7 @@ const SummaryContent = ({ merchantId, initialKind }: SummaryContentProps) => {
         onPrevious={goBack}
         onNext={goForward}
         onRetry={retry}
+        onStartCharge={startCharge}
       />
     </ScrollView>
   );

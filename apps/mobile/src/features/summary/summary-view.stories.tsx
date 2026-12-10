@@ -56,6 +56,7 @@ const meta = {
     onPrevious: fn(),
     onNext: fn(),
     onRetry: fn(),
+    onStartCharge: fn(),
   },
   parameters: {
     ticket: 'M17b',

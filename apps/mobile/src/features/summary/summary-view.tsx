@@ -8,7 +8,16 @@ import { failed, type Remote } from '@/lib/remote';
 import { fonts, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
 
-import { DayList, PeriodTabs, SummaryDetails, SummaryHero } from './summary-parts';
+import { TextButton } from '@/components/text-button';
+
+import {
+  DayList,
+  isEmptySummary,
+  PeriodTabs,
+  SummaryDetails,
+  SummaryEmpty,
+  SummaryHero,
+} from './summary-parts';
 
 export type SummaryFailure = 'no_access' | 'unreachable';
 
@@ -26,6 +35,31 @@ type SummaryViewProps = {
   onPrevious: () => void;
   onNext: () => void;
   onRetry: () => void;
+  onStartCharge: () => void;
+};
+
+type PeriodLinksProps = { canGoForward: boolean; onPrevious: () => void; onNext: () => void };
+
+const PeriodLinks = ({ canGoForward, onPrevious, onNext }: PeriodLinksProps) => {
+  const colors = useColors();
+  return (
+    <View>
+      <TextButton
+        testID="summary-previous"
+        label="Ver periodo anterior"
+        color={colors.brand}
+        onPress={onPrevious}
+      />
+      {canGoForward ? (
+        <TextButton
+          testID="summary-next"
+          label="Ver periodo siguiente"
+          color={colors.brand}
+          onPress={onNext}
+        />
+      ) : null}
+    </View>
+  );
 };
 
 export const SummaryView = ({
@@ -37,13 +71,15 @@ export const SummaryView = ({
   onPrevious,
   onNext,
   onRetry,
+  onStartCharge,
 }: SummaryViewProps) => {
   const colors = useColors();
+  const current = !canGoForward;
   return (
     <View>
       <BrandBand testID="summary-band" title="Resumen" underStatusBar deco={summaryDeco}>
         <PeriodTabs selected={period} onSelect={onSelectPeriod} />
-        {state.kind === 'ready' ? <SummaryHero summary={state.data} /> : null}
+        {state.kind === 'ready' ? <SummaryHero summary={state.data} current={current} /> : null}
       </BrandBand>
       <View style={styles.content}>
         {state.kind === 'loading' ? (
@@ -65,7 +101,16 @@ export const SummaryView = ({
             />
           </View>
         ) : null}
-        {state.kind === 'ready' ? (
+        {state.kind === 'ready' && isEmptySummary(state.data) ? (
+          <>
+            <SummaryEmpty
+              today={current && state.data.period === 'day'}
+              onStartCharge={onStartCharge}
+            />
+            <PeriodLinks canGoForward={canGoForward} onPrevious={onPrevious} onNext={onNext} />
+          </>
+        ) : null}
+        {state.kind === 'ready' && !isEmptySummary(state.data) ? (
           <>
             <SummaryDetails summary={state.data} />
             <View style={styles.navigation}>
