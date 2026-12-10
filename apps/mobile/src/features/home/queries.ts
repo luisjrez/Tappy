@@ -4,7 +4,7 @@ import { listSales } from '@/api/history';
 import { ApiProblem } from '@/api/problem';
 import { useSession } from '@/session/session-context';
 
-export const RECENT_SALES_LIMIT = 5;
+export const RECENT_SALES_LIMIT = 3;
 
 export const recentSalesKey: readonly string[] = ['recent-sales'];
 

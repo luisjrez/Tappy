@@ -4,7 +4,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { problemKind } from '@/api/problem';
 import { AppButton } from '@/components/app-button';
 import type { Merchant } from '@/domain/merchant-selection';
-import { lastDigits, receiverStatus } from '@/domain/receiver-status';
+import { receiverStatus } from '@/domain/receiver-status';
 import { fonts, radius, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
 
@@ -31,7 +31,7 @@ const LoadFailure = ({ testID, onRetry }: { testID: string; onRetry: () => void 
   </View>
 );
 
-const ReceiverCard = ({ merchant }: { merchant: Merchant }) => {
+const ReceiverAction = ({ merchant }: { merchant: Merchant }) => {
   const colors = useColors();
   const router = useRouter();
   const startCharge = () =>
@@ -51,45 +51,29 @@ const ReceiverCard = ({ merchant }: { merchant: Merchant }) => {
     return <LoadFailure testID="receiver-retry" onRetry={retry} />;
   }
   const status = receiverStatus(receiver.data);
-  const tone = status.canCharge ? colors.success : colors.warning;
+  if (status.canCharge) {
+    return <AppButton testID="home-new-charge" label="Nuevo cobro" onPress={startCharge} />;
+  }
   return (
-    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-      {receiver.data.kind === 'configured' ? (
-        <View style={styles.section}>
-          <Body>Cuenta que recibe</Body>
-          <Text
-            testID="receiver-beneficiary"
-            maxFontSizeMultiplier={textScale.body}
-            style={[styles.value, { color: colors.textPrimary }]}
-          >
-            {receiver.data.receiver.beneficiaryName}
-          </Text>
-          <Text
-            testID="receiver-account"
-            accessibilityLabel={`Cuenta terminada en ${lastDigits(receiver.data.receiver.maskedAccount)}`}
-            maxFontSizeMultiplier={textScale.body}
-            style={[styles.value, { color: colors.textPrimary }]}
-          >
-            {`···· ${lastDigits(receiver.data.receiver.maskedAccount)}`}
-          </Text>
-        </View>
-      ) : null}
-      <View testID="receiver-status" accessible style={styles.section}>
-        <Text maxFontSizeMultiplier={textScale.body} style={[styles.status, { color: tone }]}>
-          {status.title}
-        </Text>
-        <Body>{status.message}</Body>
-      </View>
-      {status.canCharge ? (
-        <AppButton testID="home-new-charge" label="Nuevo cobro" onPress={startCharge} />
-      ) : null}
+    <View
+      testID="receiver-status"
+      accessible
+      style={[styles.paused, { backgroundColor: colors.warningSurface }]}
+    >
+      <Text
+        maxFontSizeMultiplier={textScale.body}
+        style={[styles.status, { color: colors.warning }]}
+      >
+        {status.title}
+      </Text>
+      <Body>{status.message}</Body>
     </View>
   );
 };
 
-export const MerchantPanel = ({ nameShown = true }: { nameShown?: boolean }) => {
+export const MerchantPanel = () => {
   const colors = useColors();
-  const { merchants, selection, choose, startChanging } = useMerchantSelection();
+  const { merchants, selection, choose } = useMerchantSelection();
   const retry = () => {
     void merchants.refetch();
   };
@@ -119,29 +103,7 @@ export const MerchantPanel = ({ nameShown = true }: { nameShown?: boolean }) => 
         </View>
       );
     case 'selected':
-      return (
-        <View style={styles.section}>
-          {nameShown ? (
-            <Text
-              testID="merchant-name"
-              accessibilityRole="header"
-              maxFontSizeMultiplier={textScale.display}
-              style={[styles.merchant, { color: colors.textPrimary }]}
-            >
-              {selection.merchant.name}
-            </Text>
-          ) : null}
-          {merchants.data.length > 1 ? (
-            <AppButton
-              testID="merchant-change"
-              label="Cambiar comercio"
-              variant="secondary"
-              onPress={startChanging}
-            />
-          ) : null}
-          <ReceiverCard key={selection.merchant.id} merchant={selection.merchant} />
-        </View>
-      );
+      return <ReceiverAction key={selection.merchant.id} merchant={selection.merchant} />;
   }
 };
 
@@ -164,9 +126,7 @@ const MerchantOption = ({ merchant, onChoose }: MerchantOptionProps) => {
 
 const styles = StyleSheet.create({
   section: { gap: space[8] },
-  card: { borderWidth: 1, borderRadius: radius.lg, padding: space[16], gap: space[16] },
-  body: { fontFamily: fonts.regular, fontSize: 17 },
-  value: { fontFamily: fonts.semibold, fontSize: 17, fontVariant: ['tabular-nums'] },
+  paused: { borderRadius: radius.md, padding: space[16], gap: space[4] },
+  body: { fontFamily: fonts.regular, fontSize: 16 },
   status: { fontFamily: fonts.bold, fontSize: 18 },
-  merchant: { fontFamily: fonts.bold, fontSize: 24 },
 });

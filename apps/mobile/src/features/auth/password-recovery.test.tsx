@@ -71,6 +71,19 @@ describe('password recovery', () => {
     expect(screen).toHavePathname('/forgot-password');
   });
 
+  it('lays out recovery like the Pen form and goes back to login from its header', async () => {
+    await renderApp(recoveryRoutes(), { initialUrl: '/login', storage: memorySessionStorage() });
+    await fireEvent.press(screen.getByTestId('login-forgot'));
+
+    expect(screen.getByTestId('forgot-band')).toHaveStyle({ paddingTop: 50 });
+    expect(screen.getByTestId('forgot-title')).toHaveStyle({ fontSize: 30 });
+    expect(screen.getByTestId('forgot-email')).toHaveStyle({ minHeight: 56, borderWidth: 1 });
+
+    await fireEvent.press(screen.getByTestId('forgot-back'));
+
+    expect(screen).toHavePathname('/login');
+  });
+
   it.each([
     ['an existing account', email],
     ['an unknown account', 'nadie@tappy.example'],
@@ -110,6 +123,19 @@ describe('password recovery', () => {
 
     expect(await screen.findByTestId('forgot-error')).toHaveTextContent(/correo completo/);
     expect(screen.getByTestId('forgot-email')).toHaveDisplayValue('operadora@');
+  });
+
+  it('lays out the new password like the Pen form and leaves for login from its header', async () => {
+    await openReset();
+
+    expect(screen.getByTestId('reset-band')).toHaveStyle({ paddingTop: 50 });
+    expect(screen.getByTestId('reset-title')).toHaveTextContent('Contraseña nueva');
+    expect(screen.getByTestId('reset-policy')).toHaveTextContent(/Mínimo 12 caracteres/);
+    expect(screen.getByTestId('reset-password')).toHaveStyle({ minHeight: 56, borderWidth: 1 });
+
+    await fireEvent.press(screen.getByTestId('reset-back'));
+
+    expect(screen).toHavePathname('/login');
   });
 
   it('refuses a missing or tampered link without calling the server', async () => {

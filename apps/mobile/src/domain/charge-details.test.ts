@@ -13,6 +13,8 @@ const transfer = (overrides: Partial<Transfer> = {}): Transfer => ({
 
 const sale = { reference: 'TP4821', concept: 'Pedido de pan' };
 
+const TODAY = '2026-12-10';
+
 describe('expiryNotice', () => {
   const now = new Date('2026-12-08T16:42:00Z');
 
@@ -38,15 +40,25 @@ describe('expiryNotice', () => {
 });
 
 describe('receivedDetails', () => {
-  it('marks only the tracking key as a wide cell', () => {
-    const details = receivedDetails({ ...sale, transfers: [transfer()] });
-    expect(details.filter((item) => item.wide).map((item) => item.label)).toEqual([
+  it('keeps a Pen-length tracking key in its half cell and widens a longer one', () => {
+    const short = receivedDetails({ ...sale, transfers: [transfer()] }, TODAY);
+    const long = receivedDetails(
+      { ...sale, transfers: [transfer({ providerTransactionId: 'MBAN01002612090000123456789' })] },
+      TODAY,
+    );
+    expect(short.filter((item) => item.wide)).toEqual([]);
+    expect(long.filter((item) => item.wide).map((item) => item.label)).toEqual([
       'Clave de rastreo',
     ]);
   });
 
+  it('says today before the date of a payment made today', () => {
+    const details = receivedDetails({ ...sale, transfers: [transfer()] }, '2026-11-09');
+    expect(details[0].value).toBe('Hoy, 9 nov 2026');
+  });
+
   it('lists date, time, method, concept, reference and the bank tracking key', () => {
-    const details = receivedDetails({ ...sale, transfers: [transfer()] });
+    const details = receivedDetails({ ...sale, transfers: [transfer()] }, TODAY);
     expect(details.map((item) => item.label)).toEqual([
       'Fecha',
       'Hora',
@@ -66,23 +78,29 @@ describe('receivedDetails', () => {
   });
 
   it('dates the payment by the latest transfer and falls back to its reception time', () => {
-    const details = receivedDetails({
-      ...sale,
-      transfers: [transfer(), transfer({ occurredAt: null, receivedAt: '2026-11-10T05:30:00Z' })],
-    });
+    const details = receivedDetails(
+      {
+        ...sale,
+        transfers: [transfer(), transfer({ occurredAt: null, receivedAt: '2026-11-10T05:30:00Z' })],
+      },
+      TODAY,
+    );
     expect(details[0].value).toBe('9 nov 2026');
     expect(details[1].value).toMatch(/^11:30/);
   });
 
   it('leaves out what it does not know', () => {
-    const details = receivedDetails({
-      reference: 'TP4821',
-      concept: null,
-      transfers: [transfer({ providerTransactionId: null })],
-    });
+    const details = receivedDetails(
+      {
+        reference: 'TP4821',
+        concept: null,
+        transfers: [transfer({ providerTransactionId: null })],
+      },
+      TODAY,
+    );
     expect(details.map((item) => item.label)).toEqual(['Fecha', 'Hora', 'Método', 'Referencia']);
     expect(
-      receivedDetails({ reference: 'TP4821', concept: null, transfers: [] }).map(
+      receivedDetails({ reference: 'TP4821', concept: null, transfers: [] }, TODAY).map(
         (item) => item.label,
       ),
     ).toEqual(['Método', 'Referencia']);

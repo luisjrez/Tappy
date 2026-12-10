@@ -49,14 +49,10 @@ name: M18 accessibility tour — login, charge and queries against the isolated 
     visible:
       id: charge-amount
     timeout: 15000
-- tapOn:
-    id: charge-amount
-- inputText: '1000000'
-- scrollUntilVisible:
-    element:
-      id: charge-concept
-    centerElement: true
-- waitForAnimationToEnd
+- runFlow:
+    file: flows/type-amount.yaml
+    env:
+      AMOUNT: '1000000'
 - tapOn:
     id: charge-concept
 - inputText: Pedido de prueba sintetico

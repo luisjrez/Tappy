@@ -3,21 +3,23 @@ import {
   Inter_500Medium,
   Inter_600SemiBold,
   Inter_700Bold,
+  Inter_800ExtraBold,
   useFonts,
 } from '@expo-google-fonts/inter';
-import { Stack } from 'expo-router';
+import { Stack, ThemeProvider } from 'expo-router';
 import { QueryClient } from '@tanstack/react-query';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { useColorScheme } from 'react-native';
 
 import { appEnvironment } from '@/config/runtime';
-import { brandLargeScreen, brandScreen } from '@/features/navigation/brand-header';
 import { DemoFrame } from '@/features/demo/demo-frame';
 import { secureSessionStorage } from '@/session/secure-session-storage';
 import { AppProviders } from '@/session/app-providers';
 import { createSessionManager } from '@/session/session-manager';
 import { followAppFocus } from '@/lib/react-query-native';
+import { navigationTheme } from '@/theme/navigation-theme';
 import { useColors } from '@/theme/use-colors';
 
 SplashScreen.preventAutoHideAsync();
@@ -41,11 +43,13 @@ const sessionManager =
 
 export default function RootLayout() {
   const colors = useColors();
+  const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   const [loaded, error] = useFonts({
     Inter_400Regular,
     Inter_500Medium,
     Inter_600SemiBold,
     Inter_700Bold,
+    Inter_800ExtraBold,
   });
   const ready = loaded || error !== null;
 
@@ -68,19 +72,47 @@ export default function RootLayout() {
         contentStyle: { backgroundColor: colors.canvas },
       }}
     >
-      <Stack.Screen name="index" options={{ headerShown: false, title: 'Bienvenida' }} />
-      <Stack.Screen name="help" options={{ ...brandLargeScreen, title: 'Ayuda' }} />
+      <Stack.Screen
+        name="index"
+        options={{ headerShown: false, title: 'Bienvenida', statusBarStyle: 'light' }}
+      />
+      <Stack.Screen
+        name="help/index"
+        options={{ headerShown: false, title: 'Ayuda', statusBarStyle: 'light' }}
+      />
+      <Stack.Screen
+        name="help/[topic]"
+        options={{ headerShown: false, title: 'Ayuda', statusBarStyle: 'light' }}
+      />
       <Stack.Screen name="storybook" options={{ headerShown: false }} />
-      <Stack.Screen name="login" options={{ title: 'Entrar' }} />
-      <Stack.Screen name="forgot-password" options={{ title: 'Recuperar acceso' }} />
-      <Stack.Screen name="password-reset" options={{ title: 'Contraseña nueva' }} />
+      <Stack.Screen
+        name="login"
+        options={{ headerShown: false, title: 'Entrar', statusBarStyle: 'light' }}
+      />
+      <Stack.Screen
+        name="forgot-password"
+        options={{ headerShown: false, title: 'Recuperar acceso', statusBarStyle: 'light' }}
+      />
+      <Stack.Screen
+        name="password-reset"
+        options={{ headerShown: false, title: 'Contraseña nueva', statusBarStyle: 'light' }}
+      />
       <Stack.Screen
         name="(tabs)"
         options={{ headerShown: false, title: 'Inicio', statusBarStyle: 'light' }}
       />
-      <Stack.Screen name="profile" options={{ ...brandLargeScreen, title: 'Perfil' }} />
-      <Stack.Screen name="charge/new" options={{ ...brandLargeScreen, title: 'Nuevo cobro' }} />
-      <Stack.Screen name="charge/[saleId]" options={{ ...brandScreen, title: 'Cobro' }} />
+      <Stack.Screen
+        name="profile"
+        options={{ headerShown: false, title: 'Perfil', statusBarStyle: 'light' }}
+      />
+      <Stack.Screen
+        name="charge/new"
+        options={{ headerShown: false, title: 'Nuevo cobro', statusBarStyle: 'light' }}
+      />
+      <Stack.Screen
+        name="charge/[saleId]"
+        options={{ headerShown: false, statusBarStyle: 'light' }}
+      />
     </Stack>
   );
   return (
@@ -92,7 +124,9 @@ export default function RootLayout() {
       demo={demo}
     >
       <StatusBar style="auto" />
-      {demo ? <DemoFrame>{navigator}</DemoFrame> : navigator}
+      <ThemeProvider value={navigationTheme(scheme)}>
+        {demo ? <DemoFrame>{navigator}</DemoFrame> : navigator}
+      </ThemeProvider>
     </AppProviders>
   );
 }

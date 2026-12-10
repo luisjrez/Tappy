@@ -4,6 +4,7 @@ import type { AppEnvironment } from '@/config/environment';
 import { LoginScreen } from '@/features/auth/login-screen';
 import { HomeScreen } from '@/features/home/home-screen';
 import { ProfileScreen } from '@/features/profile/profile-screen';
+import { HelpTopicRoute } from '@/features/support/help-topic-screen';
 import { HelpScreen } from '@/features/welcome/help-screen';
 import {
   memorySessionStorage,
@@ -61,7 +62,8 @@ const openApp = (storage: MemorySessionStorage) =>
       login: () => <LoginScreen apiUrl={apiUrl} />,
       home: () => <HomeScreen />,
       profile: () => <ProfileScreen />,
-      help: () => <HelpScreen />,
+      'help/index': () => <HelpScreen />,
+      'help/[topic]': HelpTopicRoute,
     },
     { initialUrl: '/', storage },
   );
@@ -85,8 +87,9 @@ describe('session flow', () => {
 
     confirm(answer(200, identityA));
 
-    expect(await screen.findByTestId('home-identity')).toHaveTextContent(
-      /operadora\.a@tappy\.example/,
+    expect(await screen.findByTestId('home-profile')).toHaveProp(
+      'accessibilityLabel',
+      expect.stringMatching(/operadora\.a@tappy\.example/),
     );
   });
 
@@ -102,7 +105,7 @@ describe('session flow', () => {
 
     await fireEvent.press(screen.getByTestId('session-retry'));
 
-    expect(await screen.findByTestId('home-identity')).toBeOnTheScreen();
+    expect(await screen.findByTestId('home-profile')).toBeOnTheScreen();
   });
 
   it('keeps local help reachable while the session cannot be verified offline', async () => {
@@ -112,9 +115,8 @@ describe('session flow', () => {
     await fireEvent.press(await screen.findByTestId('session-help'));
     await fireEvent.press(await screen.findByTestId('support-topic-offline'));
 
-    expect(screen.getByTestId('support-answer-offline')).toHaveTextContent(
-      /Tienes un cobro en curso/,
-    );
+    expect(await screen.findByTestId('help-topic')).toHaveTextContent(/Tienes un cobro en curso/);
+    expect(screen).toHavePathname('/help/offline');
   });
 
   it('revokes the session online, forgets it and says so', async () => {
@@ -172,8 +174,9 @@ describe('session flow', () => {
     await fireEvent.changeText(screen.getByTestId('login-password'), 'secreta-123');
     await fireEvent.press(screen.getByTestId('login-submit'));
 
-    expect(await screen.findByTestId('home-identity')).toHaveTextContent(
-      /operador\.b@tappy\.example/,
+    expect(await screen.findByTestId('home-profile')).toHaveProp(
+      'accessibilityLabel',
+      expect.stringMatching(/operador\.b@tappy\.example/),
     );
     expect(screen.queryByText(/operadora\.a/)).toBeNull();
     expect(storage.value).toContain('refresh-b');

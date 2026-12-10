@@ -24,7 +24,7 @@ const meta = {
     state: {
       kind: 'ready',
       refreshFailed: false,
-      data: { receivedCents: 248050, updatedAt: UPDATED_AT },
+      data: { receivedCents: 248050, transfers: 8, updatedAt: UPDATED_AT },
     },
     onRetry: fn(),
   },
@@ -48,7 +48,7 @@ export const RecibidoHoyMontoMaximo: Story = {
     state: {
       kind: 'ready',
       refreshFailed: false,
-      data: { receivedCents: LONGEST_AMOUNT_CENTS, updatedAt: UPDATED_AT },
+      data: { receivedCents: LONGEST_AMOUNT_CENTS, transfers: 176, updatedAt: UPDATED_AT },
     },
   },
   parameters: { state: 'longest-amount' },
@@ -59,7 +59,7 @@ export const RecibidoHoySinCobros: Story = {
     state: {
       kind: 'ready',
       refreshFailed: false,
-      data: { receivedCents: 0, updatedAt: UPDATED_AT },
+      data: { receivedCents: 0, transfers: 0, updatedAt: UPDATED_AT },
     },
   },
   parameters: { state: 'empty' },

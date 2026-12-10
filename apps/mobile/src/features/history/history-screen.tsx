@@ -9,7 +9,8 @@ import { RestoringScreen } from '@/features/session/session-status-screen';
 import type { Remote } from '@/lib/remote';
 import { useSession } from '@/session/session-context';
 
-import { type Filter, filters, HistoryList, type MorePages } from './history-list';
+import { type Filter, filters } from './filters';
+import { HistoryList, type MorePages } from './history-list';
 import { uniqueRows, useHistory, useReceivedByDay } from './queries';
 
 type HistoryQuery = ReturnType<typeof useHistory>;

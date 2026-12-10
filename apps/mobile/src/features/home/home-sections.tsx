@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { localDate } from '@/domain/history-days';
 import type { Merchant } from '@/domain/merchant-selection';
 import { useMerchantSelection } from '@/features/merchant/selected-merchant';
 import { usePeriodSummary } from '@/features/summary/queries';
@@ -17,7 +18,11 @@ const TodayReceivedSection = ({ merchantId }: { merchantId: string }) => {
   };
   const received = remoteOf({
     data: today.data
-      ? { receivedCents: today.data.counts.received_amount_cents, updatedAt: today.dataUpdatedAt }
+      ? {
+          receivedCents: today.data.counts.received_amount_cents,
+          transfers: today.data.counts.transfer_count,
+          updatedAt: today.dataUpdatedAt,
+        }
       : undefined,
     isError: today.isError,
   });
@@ -39,7 +44,16 @@ const RecentSalesSection = ({ merchantId }: { merchantId: string }) => {
   };
   const openSale = (saleId: string) =>
     router.push({ pathname: '/charge/[saleId]', params: { saleId } });
-  return <RecentSalesCard state={remoteOf(recent)} onRetry={retry} onOpen={openSale} />;
+  const openAll = () => router.navigate({ pathname: '/history', params: { status: 'all' } });
+  return (
+    <RecentSalesCard
+      state={remoteOf(recent)}
+      today={localDate(new Date().toISOString())}
+      onRetry={retry}
+      onOpen={openSale}
+      onOpenAll={openAll}
+    />
+  );
 };
 
 const selectedMerchant = (
@@ -66,21 +80,21 @@ export const HomeHero = () => {
   );
 };
 
-export const HomeSections = () => {
+export const HomePending = () => {
   const merchant = selectedMerchant(useMerchantSelection().selection);
-  if (merchant === null) {
-    return null;
-  }
-  return (
-    <View key={merchant.id} style={styles.sections}>
-      <PendingSalesSection merchantId={merchant.id} />
-      <RecentSalesSection merchantId={merchant.id} />
-    </View>
+  return merchant === null ? null : (
+    <PendingSalesSection key={merchant.id} merchantId={merchant.id} />
+  );
+};
+
+export const HomeRecent = () => {
+  const merchant = selectedMerchant(useMerchantSelection().selection);
+  return merchant === null ? null : (
+    <RecentSalesSection key={merchant.id} merchantId={merchant.id} />
   );
 };
 
 const styles = StyleSheet.create({
-  hero: { gap: space[16] },
-  merchant: { fontFamily: fonts.bold, fontSize: 24, color: brandSurface.text },
-  sections: { gap: space[16] },
+  hero: { gap: space[20] },
+  merchant: { fontFamily: fonts.bold, fontSize: 24, letterSpacing: -0.4, color: brandSurface.text },
 });

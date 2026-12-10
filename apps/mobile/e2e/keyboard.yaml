@@ -41,9 +41,10 @@ name: M18 keyboard — the login and new charge actions stay reachable above the
 - waitForAnimationToEnd
 - tapOn:
     id: home-new-charge
-- tapOn:
-    id: charge-amount
-- inputText: '300.10'
+- runFlow:
+    file: flows/type-amount.yaml
+    env:
+      AMOUNT: '300.10'
 - tapOn:
     id: charge-concept
 - inputText: Pedido de prueba

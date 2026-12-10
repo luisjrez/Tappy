@@ -1,16 +1,15 @@
-import type { SymbolViewProps } from 'expo-symbols';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { AppSymbol } from '@/components/app-symbol';
+import { AppIcon, type IconName } from '@/components/app-icon';
 import { type StatusIcon, type StatusTone, saleStatusPresentation } from '@/domain/sale-status';
 import { type ColorTokens, fonts, radius, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
 
-export const statusSymbols: Record<StatusIcon, SymbolViewProps['name']> = {
-  pending: { ios: 'clock', android: 'schedule' },
-  received: { ios: 'checkmark.circle.fill', android: 'check_circle' },
-  review: { ios: 'exclamationmark.triangle.fill', android: 'warning' },
-  unknown: { ios: 'questionmark.circle', android: 'help' },
+export const statusSymbols: Record<StatusIcon, IconName> = {
+  pending: 'clock-3',
+  received: 'circle-check',
+  review: 'triangle-alert',
+  unknown: 'circle-question-mark',
 };
 
 export const toneColor = (tone: StatusTone, colors: ColorTokens): string => {
@@ -32,11 +31,11 @@ export const StatusBadge = ({ testID, status }: { testID: string; status: string
   const color = toneColor(presentation.tone, colors);
   return (
     <View testID={testID} style={[styles.badge, { borderColor: color }]} accessible>
-      <AppSymbol
+      <AppIcon
         testID={`${testID}-icon`}
         name={statusSymbols[presentation.icon]}
         size={18}
-        tintColor={color}
+        color={color}
       />
       <Text maxFontSizeMultiplier={textScale.body} style={[styles.label, { color }]}>
         {presentation.label}

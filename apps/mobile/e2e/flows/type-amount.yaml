@@ -1,0 +1,11 @@
+appId: ${APP_ID}
+name: Type an amount with the charge keypad
+---
+- evalScript: ${output.amountKey = 0}
+- repeat:
+    while:
+      true: ${output.amountKey < String(AMOUNT).length}
+    commands:
+      - tapOn:
+          id: "${'charge-key-' + (String(AMOUNT)[output.amountKey] === '.' ? 'dot' : String(AMOUNT)[output.amountKey])}"
+      - evalScript: ${output.amountKey = output.amountKey + 1}

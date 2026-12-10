@@ -20,15 +20,17 @@ const meta = {
         catalogRow({ id: 'sale-3', status: 'review', reference: 'P3W8N2C6LD' }),
       ],
     },
+    today: '2026-12-08',
     onRetry: fn(),
     onOpen: fn(),
+    onOpenAll: fn(),
   },
   parameters: {
     ticket: 'M17b',
     design: 'Pen F6JGRG · 01·01 Inicio (sNbJ1)',
     screen: 'home-recent',
     state: 'ready',
-    testID: 'home-recent-partial',
+    testID: 'home-recent-title',
   },
 } satisfies Meta<typeof RecentSalesCard>;
 

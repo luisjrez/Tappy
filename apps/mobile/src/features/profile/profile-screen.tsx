@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Redirect, useRouter } from 'expo-router';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { ScreenScrollView } from '@/components/screen-scroll-view';
 import { useDemoMode } from '@/demo/demo-mode';
@@ -14,7 +14,7 @@ import { useSession } from '@/session/session-context';
 import { space } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
 
-import { ProfileView } from './profile-view';
+import { ProfileBand, ProfileView } from './profile-view';
 
 const roleLabels = new Map([
   ['operator', 'Operador'],
@@ -25,7 +25,7 @@ export const ProfileScreen = () => {
   const colors = useColors();
   const router = useRouter();
   const { state, signOut } = useSession();
-  const { selection } = useMerchantSelection();
+  const { merchants, selection, startChanging } = useMerchantSelection();
   const demo = useDemoMode();
   const merchantId = selection?.kind === 'selected' ? selection.merchant.id : '';
   const receiver = useReceiver(merchantId);
@@ -58,26 +58,34 @@ export const ProfileScreen = () => {
     void restartDemo();
   };
   const openHelp = () => router.navigate('/support');
+  const goBack = () => router.back();
+  const changeMerchant = () => {
+    startChanging();
+    router.navigate('/home');
+  };
+  const severalMerchants = (merchants.data?.length ?? 0) > 1;
 
   return (
     <ScreenScrollView
       testID="profile-screen"
       style={{ backgroundColor: colors.canvas }}
-      contentContainerStyle={styles.content}
+      insetBehavior="never"
     >
-      <ProfileView
-        title={title}
-        identityLine={`${state.identity.email} · ${role}`}
-        receiver={merchant ? remoteOf(receiver) : null}
-        demo={demo}
-        onHelp={openHelp}
-        onSignOut={handleSignOut}
-        onRestartDemo={handleRestartDemo}
-      />
+      <ProfileBand title={title} email={state.identity.email} role={role} onBack={goBack} />
+      <View style={styles.content}>
+        <ProfileView
+          receiver={merchant ? remoteOf(receiver) : null}
+          onChangeMerchant={merchant !== null && severalMerchants ? changeMerchant : null}
+          demo={demo}
+          onHelp={openHelp}
+          onSignOut={handleSignOut}
+          onRestartDemo={handleRestartDemo}
+        />
+      </View>
     </ScreenScrollView>
   );
 };
 
 const styles = StyleSheet.create({
-  content: { padding: space[24] },
+  content: { paddingTop: space[20], paddingHorizontal: space[20], paddingBottom: space[24] },
 });

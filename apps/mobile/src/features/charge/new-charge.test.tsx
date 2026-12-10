@@ -147,6 +147,46 @@ describe('new charge', () => {
     expect(await screen.findByTestId('review-amount')).toHaveTextContent('$300.10');
   });
 
+  it('captures the amount with the Pen keypad and names the charge on its button', async () => {
+    routeFetch({
+      'GET /auth/me': me,
+      'GET /merchants': merchants,
+      'GET /merchants/m-1/receiver': receiver(),
+    });
+    await openApp();
+    await fireEvent.press(await screen.findByTestId('home-new-charge'));
+
+    for (const key of ['3', '0', '0', 'dot', '1', '0', '5', 'delete']) {
+      await fireEvent.press(screen.getByTestId(`charge-key-${key}`));
+    }
+
+    expect(screen.getByTestId('charge-amount')).toHaveProp('value', '300.1');
+    expect(screen.getByTestId('charge-review')).toHaveTextContent('Cobrar $300.10');
+    await fireEvent.press(screen.getByTestId('charge-review'));
+    expect(await screen.findByTestId('review-amount')).toHaveTextContent('$300.10');
+  });
+
+  it('lays out the capture like the Pen and closes back to Home', async () => {
+    routeFetch({
+      'GET /auth/me': me,
+      'GET /merchants': merchants,
+      'GET /merchants/m-1/receiver': receiver(),
+    });
+    await openApp();
+    await fireEvent.press(await screen.findByTestId('home-new-charge'));
+
+    expect(screen.getByTestId('charge-capture-title')).toHaveTextContent('Nuevo cobro');
+    expect(screen.getByTestId('charge-amount')).toHaveStyle({ fontSize: 80 });
+    expect(screen.getByTestId('charge-amount')).toHaveProp('showSoftInputOnFocus', false);
+    expect(screen.getByTestId('charge-keypad')).toHaveStyle({ backgroundColor: '#D9DED8' });
+    expect(screen.getByTestId('charge-review')).toHaveTextContent('Cobrar');
+    expect(screen.getByTestId('charge-review')).toBeDisabled();
+
+    await fireEvent.press(screen.getByTestId('charge-close'));
+
+    expect(screen).toHavePathname('/home');
+  });
+
   it('rejects a concept longer than 40 characters', async () => {
     routeFetch({
       'GET /auth/me': me,

@@ -1,23 +1,24 @@
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { SaleSummary } from '@/api/sales';
 import { AmountText } from '@/components/amount-text';
-import { AppSymbol } from '@/components/app-symbol';
+import { AppIcon } from '@/components/app-icon';
 import { BrandBand } from '@/components/brand-band';
+import { BandBack } from '@/components/form-band';
 import { PaymentQr } from '@/components/payment-qr';
 import {
-  type DetailItem,
   type ExpiryNotice,
   expiryNotice,
+  expiryTime,
   receivedDetails,
 } from '@/domain/charge-details';
 import { formatMXN, spokenMXN } from '@/domain/money';
 import { lastDigits } from '@/domain/receiver-status';
-import { brandSurface, fonts, radius, space, textScale } from '@/theme/tokens';
+import { brandSurface, fonts, pendingBadge, radius, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
-import { useLargeText } from '@/theme/use-large-text';
 
 import { OutcomeMessage } from './charge-form';
+import { type Fact, FactGrid, OutcomeBody } from './charge-outcome';
 
 const Line = ({ testID, children }: { testID?: string; children: string }) => {
   const colors = useColors();
@@ -32,34 +33,61 @@ const Line = ({ testID, children }: { testID?: string; children: string }) => {
   );
 };
 
+const Note = ({ testID, children }: { testID?: string; children: string }) => {
+  const colors = useColors();
+  return (
+    <Text
+      testID={testID}
+      maxFontSizeMultiplier={textScale.body}
+      style={[styles.note, { color: colors.textSecondary }]}
+    >
+      {children}
+    </Text>
+  );
+};
+
 const heroLine = (concept: string | null): string =>
   concept === null ? 'Cobro con QR CoDi' : concept;
 
-export const WaitingHero = ({ sale }: { sale: SaleSummary }) => (
-  <BrandBand testID="charge-waiting-hero">
-    <View style={styles.heroTitleRow}>
-      <AppSymbol
-        name={{ ios: 'hourglass', android: 'hourglass_empty' }}
-        size={22}
-        tintColor={brandSurface.accent}
-      />
-      <Text
-        accessibilityRole="header"
-        maxFontSizeMultiplier={textScale.body}
-        style={styles.heroTitle}
-      >
-        Esperando a tu cliente
-      </Text>
+type HeroProps = { sale: SaleSummary; onBack: () => void };
+
+export const WaitingHero = ({ sale, onBack }: HeroProps) => (
+  <BrandBand testID="charge-waiting-hero" underStatusBar statusGap={0} gap={0} deco={null}>
+    <View testID="charge-waiting-nav" style={styles.heroNav}>
+      <BandBack testID="charge-detail-back" target="Inicio" onPress={onBack} />
     </View>
-    <AmountText
-      testID="charge-qr-amount"
-      cents={sale.amountCents}
-      size="large"
-      color={brandSurface.text}
-    />
-    <Text maxFontSizeMultiplier={textScale.body} style={styles.heroNote}>
-      {heroLine(sale.concept)}
-    </Text>
+    <View style={styles.heroContent}>
+      <View testID="charge-waiting-status" style={[styles.heroTitleRow, styles.heroStatus]}>
+        <View style={styles.pendingBadge}>
+          <AppIcon name={'hourglass'} size={18} color={pendingBadge.icon} />
+        </View>
+        <Text
+          accessibilityRole="header"
+          maxFontSizeMultiplier={textScale.body}
+          style={styles.heroTitle}
+        >
+          Esperando a tu cliente
+        </Text>
+      </View>
+      <AmountText
+        testID="charge-qr-amount"
+        cents={sale.amountCents}
+        size="large"
+        color={brandSurface.text}
+      />
+      <View testID="charge-qr-concept" style={styles.conceptRow}>
+        <Text maxFontSizeMultiplier={textScale.body} style={styles.heroNote}>
+          {`${heroLine(sale.concept)} · Ref. `}
+        </Text>
+        <Text
+          testID="charge-qr-reference"
+          maxFontSizeMultiplier={textScale.body}
+          style={styles.heroNote}
+        >
+          {sale.reference}
+        </Text>
+      </View>
+    </View>
   </BrandBand>
 );
 
@@ -72,14 +100,16 @@ const ExpiryCard = ({ notice }: { notice: ExpiryNotice }) => {
       accessibilityLabel={`${notice.remaining}, a las ${notice.time}`}
       style={[
         styles.expiry,
-        { backgroundColor: colors.warningSurface, borderColor: colors.warning },
+        { backgroundColor: colors.warningSurface, borderColor: colors.warningBorder },
       ]}
     >
-      <AppSymbol name={{ ios: 'timer', android: 'timer' }} size={28} tintColor={colors.warning} />
+      <View style={[styles.expiryBadge, { backgroundColor: pendingBadge.background }]}>
+        <AppIcon name={'timer'} size={24} color={pendingBadge.icon} />
+      </View>
       <View style={styles.expiryText}>
         <Text
           maxFontSizeMultiplier={textScale.body}
-          style={[styles.expiryTitle, { color: colors.warning }]}
+          style={[styles.expiryTitle, { color: colors.warningStrong }]}
         >
           {notice.remaining}
         </Text>
@@ -94,13 +124,41 @@ const ExpiryCard = ({ notice }: { notice: ExpiryNotice }) => {
   );
 };
 
+export const HoldOrder = () => {
+  const colors = useColors();
+  return (
+    <View testID="charge-hold-order" accessible style={styles.holdOrder}>
+      <AppIcon name={'hand'} size={18} color={colors.warning} />
+      <Text
+        maxFontSizeMultiplier={textScale.body}
+        style={[styles.holdText, { color: colors.warning }]}
+      >
+        Entrega el pedido al ver «Pago recibido»
+      </Text>
+    </View>
+  );
+};
+
+const Hint = () => {
+  const colors = useColors();
+  return (
+    <Text
+      testID="charge-qr-hint"
+      maxFontSizeMultiplier={textScale.body}
+      style={[styles.hint, { color: colors.textPrimary }]}
+    >
+      Escanea desde la app de tu banco
+    </Text>
+  );
+};
+
 type WaitingPaymentProps = { sale: SaleSummary; payload: string; now: Date };
 
 export const WaitingPayment = ({ sale, payload, now }: WaitingPaymentProps) => {
   const attempt = sale.latestAttempt;
   const notice = expiryNotice(attempt?.expiresAt ?? null, now);
   return (
-    <View style={styles.section}>
+    <View style={styles.waiting}>
       {attempt?.simulated ? (
         <OutcomeMessage
           testID="charge-simulated"
@@ -114,23 +172,23 @@ export const WaitingPayment = ({ sale, payload, now }: WaitingPaymentProps) => {
         payload={payload}
         accessibilityLabel={`Código QR para pagar ${spokenMXN(sale.amountCents)}`}
       />
-      <Line>Tu cliente lo escanea desde la app de su banco.</Line>
+      <Hint />
       {notice === null ? null : <ExpiryCard notice={notice} />}
-      <Line testID="charge-qr-beneficiary">{sale.beneficiaryName}</Line>
-      <Line>{`Cuenta ···· ${lastDigits(sale.maskedAccount)}`}</Line>
-      <Line testID="charge-qr-reference">{sale.reference}</Line>
-      <Line>Entrega el pedido solo cuando veas «Pago recibido».</Line>
+      <View style={styles.payee}>
+        <Note testID="charge-qr-beneficiary">{sale.beneficiaryName}</Note>
+        <Note>{`Cuenta ···· ${lastDigits(sale.maskedAccount)}`}</Note>
+      </View>
       {attempt?.latePaymentPossible ? (
-        <Line testID="charge-late-payment">
+        <Note testID="charge-late-payment">
           El QR anterior todavía podría recibir un pago tardío. Si llega, lo verás en revisión y no
           se perderá.
-        </Line>
+        </Note>
       ) : null}
-      <Line testID="charge-leave-note">
+      <Note testID="charge-leave-note">
         {notice === null
           ? 'Salir de esta pantalla no cancela el cobro.'
           : `Salir de esta pantalla no cancela el cobro: el QR sigue vigente hasta las ${notice.time}`}
-      </Line>
+      </Note>
     </View>
   );
 };
@@ -158,19 +216,47 @@ export const Verifying = ({ expired }: { expired: boolean }) => (
   />
 );
 
-export const ReceivedHero = ({ sale }: { sale: SaleSummary }) => (
-  <BrandBand testID="charge-received">
-    <View accessible style={styles.heroBlock}>
+const paidArt = {
+  source: require('../../../assets/illustrations/paid-coins.png'),
+  top: 56,
+  left: 176,
+  width: 240,
+  height: 190,
+};
+
+const CloseNav = ({ onClose }: { onClose: () => void }) => (
+  <View style={styles.closeNav}>
+    <Pressable
+      testID="charge-detail-close"
+      accessibilityRole="button"
+      accessibilityLabel="Cerrar"
+      hitSlop={space[8]}
+      onPress={onClose}
+      style={styles.closeButton}
+    >
+      <AppIcon name={'x'} size={26} color={brandSurface.text} />
+    </Pressable>
+  </View>
+);
+
+export const ReceivedHero = ({ sale, onBack }: HeroProps) => (
+  <BrandBand
+    testID="charge-received"
+    underStatusBar
+    statusGap={0}
+    gap={0}
+    bottom={28}
+    deco={null}
+    art={paidArt}
+  >
+    <CloseNav onClose={onBack} />
+    <View accessible style={styles.paidBlock}>
       <View style={styles.heroTitleRow}>
-        <AppSymbol
-          name={{ ios: 'checkmark.circle', android: 'check_circle' }}
-          size={22}
-          tintColor={brandSurface.accent}
-        />
+        <AppIcon name={'circle-check'} size={24} color={brandSurface.accent} />
         <Text
           accessibilityRole="header"
           maxFontSizeMultiplier={textScale.body}
-          style={styles.heroTitle}
+          style={styles.paidTitle}
         >
           Pago recibido
         </Text>
@@ -178,7 +264,7 @@ export const ReceivedHero = ({ sale }: { sale: SaleSummary }) => (
       <AmountText
         testID="charge-received-amount"
         cents={sale.amountCents}
-        size="large"
+        size="display"
         color={brandSurface.text}
       />
       {sale.latestAttempt?.simulated ? (
@@ -191,45 +277,28 @@ export const ReceivedHero = ({ sale }: { sale: SaleSummary }) => (
         </Text>
       ) : (
         <Text maxFontSizeMultiplier={textScale.body} style={styles.heroNote}>
-          Confirmado por el banco vía CoDi. Ya puedes entregar el pedido.
+          Confirmado por el banco vía CoDi
         </Text>
       )}
     </View>
   </BrandBand>
 );
 
-const DetailCell = ({ item }: { item: DetailItem }) => {
-  const colors = useColors();
-  return (
-    <View testID={`charge-detail-${item.key}`} accessible style={styles.cell}>
-      <Text
-        maxFontSizeMultiplier={textScale.body}
-        style={[styles.cellLabel, { color: colors.textSecondary }]}
-      >
-        {item.label}
-      </Text>
-      <Text
-        maxFontSizeMultiplier={textScale.body}
-        style={[styles.cellValue, { color: colors.textPrimary }]}
-      >
-        {item.value}
-      </Text>
-    </View>
-  );
-};
+const receivedFacts = (sale: SaleSummary, today: string): Fact[] =>
+  receivedDetails(sale, today).map((item) => ({
+    testID: `charge-detail-${item.key}`,
+    label: item.label,
+    value: item.value,
+    wide: item.wide,
+  }));
 
-export const ReceivedDetails = ({ sale }: { sale: SaleSummary }) => {
-  const largeText = useLargeText();
-  return (
-    <View testID="charge-received-details" style={styles.grid}>
-      {receivedDetails(sale).map((item) => (
-        <View key={item.key} style={largeText || item.wide ? styles.fullCell : styles.halfCell}>
-          <DetailCell item={item} />
-        </View>
-      ))}
-    </View>
-  );
-};
+type ReceivedDetailsProps = { sale: SaleSummary; today: string };
+
+export const ReceivedDetails = ({ sale, today }: ReceivedDetailsProps) => (
+  <View testID="charge-received-details">
+    <FactGrid facts={receivedFacts(sale, today)} labelSize={14} rowGap={22} />
+  </View>
+);
 
 export const UnderReview = ({ sale }: { sale: SaleSummary }) => (
   <View style={styles.section}>
@@ -247,12 +316,47 @@ export const UnderReview = ({ sale }: { sale: SaleSummary }) => (
   </View>
 );
 
-export const NotCurrent = () => (
-  <OutcomeMessage
+const expiredStatus = (expiresAt: string | null): string =>
+  expiresAt === null ? 'Venció' : `Venció a las ${expiryTime(expiresAt)}`;
+
+export const chargeFacts = (sale: SaleSummary): Fact[] => [
+  { testID: 'charge-fact-amount', label: 'Monto', value: formatMXN(sale.amountCents) },
+  ...(sale.concept === null
+    ? []
+    : [{ testID: 'charge-fact-concept', label: 'Concepto', value: sale.concept }]),
+  { testID: 'charge-fact-method', label: 'Método', value: 'QR CoDi' },
+  { testID: 'charge-reference', label: 'Referencia', value: sale.reference },
+];
+
+export const NotCurrent = ({ sale }: { sale: SaleSummary }) => (
+  <OutcomeBody
     testID="charge-not-current"
-    title="Este QR ya no está vigente"
-    message="Nadie lo pagó. Puedes generar un QR nuevo para el mismo cobro: el monto y la referencia no cambian."
-    tone="warning"
+    tone="expired"
+    status={{ icon: 'timer-off', text: expiredStatus(sale.latestAttempt?.expiresAt ?? null) }}
+    title="Este QR ya no se puede pagar"
+    message="Nadie lo pagó. Genera uno nuevo por el mismo monto y con la misma referencia."
+    facts={chargeFacts(sale)}
+  />
+);
+
+const offlineFacts = (sale: SaleSummary): Fact[] => [
+  { testID: 'charge-fact-amount', label: 'Monto', value: formatMXN(sale.amountCents) },
+  { testID: 'charge-fact-method', label: 'Método', value: 'QR CoDi' },
+  { testID: 'charge-fact-state', label: 'Estado', value: 'Sin comprobar' },
+  { testID: 'charge-reference', label: 'Referencia', value: sale.reference },
+];
+
+type OfflineOutcomeProps = { sale: SaleSummary; checkedAt: Date };
+
+export const OfflineOutcome = ({ sale, checkedAt }: OfflineOutcomeProps) => (
+  <OutcomeBody
+    testID="charge-offline"
+    tone="offline"
+    status={{ icon: 'wifi-off', text: `Sin conexión · ${expiryTime(checkedAt.toISOString())}` }}
+    title="Aún no podemos comprobar este pago"
+    message="Cuando vuelva el internet revisaremos con el banco si ya llegó. Por ahora no está confirmado."
+    facts={offlineFacts(sale)}
+    tip={{ icon: 'hand', text: 'Entrega el pedido solo cuando veas «Pago recibido».' }}
   />
 );
 
@@ -277,25 +381,55 @@ export const QuotaNotice = ({ seconds }: { seconds: number }) => (
 const styles = StyleSheet.create({
   section: { gap: space[12] },
   body: { fontFamily: fonts.regular, fontSize: 17 },
-  heroBlock: { gap: space[8] },
-  heroTitleRow: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
-  heroTitle: { fontFamily: fonts.bold, fontSize: 20, color: brandSurface.text, flexShrink: 1 },
-  heroNote: { fontFamily: fonts.regular, fontSize: 15, color: brandSurface.text },
+  note: { fontFamily: fonts.regular, fontSize: 15, textAlign: 'center' },
+  waiting: { gap: space[16], alignItems: 'center' },
+  heroTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  heroNav: { height: 52, justifyContent: 'center', marginHorizontal: -space[8] },
+  heroContent: { gap: 10 },
+  heroStatus: { paddingBottom: space[4] },
+  pendingBadge: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: pendingBadge.background,
+  },
+  heroTitle: { fontFamily: fonts.bold, fontSize: 18, color: brandSurface.text, flexShrink: 1 },
+  heroNote: { fontFamily: fonts.regular, fontSize: 15, color: brandSurface.muted },
+  conceptRow: { flexDirection: 'row', flexWrap: 'wrap' },
+  hint: { fontFamily: fonts.semibold, fontSize: 16, textAlign: 'center' },
+  payee: { alignItems: 'center', gap: space[4] },
+  holdOrder: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', gap: space[8] },
+  holdText: { fontFamily: fonts.semibold, fontSize: 15, flexShrink: 1 },
   expiry: {
+    alignSelf: 'stretch',
     flexDirection: 'row',
     alignItems: 'center',
     gap: space[12],
-    padding: space[16],
+    paddingVertical: 13,
+    paddingHorizontal: 15,
     borderWidth: 1,
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
   },
-  expiryText: { flexShrink: 1, gap: space[4] },
+  expiryBadge: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  expiryText: { flexShrink: 1, gap: 2 },
   expiryTitle: { fontFamily: fonts.bold, fontSize: 20 },
   expiryNote: { fontFamily: fonts.medium, fontSize: 15 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space[20] },
-  halfCell: { width: '50%', paddingRight: space[12] },
-  fullCell: { width: '100%' },
-  cell: { gap: space[4] },
-  cellLabel: { fontFamily: fonts.regular, fontSize: 15 },
-  cellValue: { fontFamily: fonts.semibold, fontSize: 17 },
+  closeNav: { height: 52, flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center' },
+  closeButton: {
+    width: 48,
+    height: 48,
+    marginRight: -space[8],
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+  },
+  paidBlock: { gap: space[8] },
+  paidTitle: { fontFamily: fonts.bold, fontSize: 22, color: brandSurface.text, flexShrink: 1 },
 });

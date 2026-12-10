@@ -10,3 +10,6 @@ home-today--recibido-hoy-monto-maximo
 history--monto-maximo
 summary-screen--semana-con-cobros
 profile--con-cuenta
+charge-state--pago-recibido
+charge-state--no-vigente
+capture--con-monto

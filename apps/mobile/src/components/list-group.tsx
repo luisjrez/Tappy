@@ -1,26 +1,27 @@
-import type { SymbolViewProps } from 'expo-symbols';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { AppSymbol } from '@/components/app-symbol';
+import { AppIcon, type IconName } from '@/components/app-icon';
 import { fonts, radius, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
 
-type ListGroupProps = { title: string; children: ReactNode };
+type ListGroupProps = { testID?: string; title?: string; children: ReactNode };
 
-export const ListGroup = ({ title, children }: ListGroupProps) => {
+export const ListGroup = ({ testID, title, children }: ListGroupProps) => {
   const colors = useColors();
   return (
     <View style={styles.group}>
-      <Text
-        accessibilityRole="header"
-        maxFontSizeMultiplier={textScale.body}
-        style={[styles.groupTitle, { color: colors.textSecondary }]}
-      >
-        {title}
-      </Text>
-      <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-        {children}
+      {title === undefined ? null : (
+        <Text
+          accessibilityRole="header"
+          maxFontSizeMultiplier={textScale.body}
+          style={[styles.groupTitle, { color: colors.textSecondary }]}
+        >
+          {title}
+        </Text>
+      )}
+      <View testID={testID} style={[styles.card, { backgroundColor: colors.surface }]}>
+        <View style={styles.rows}>{children}</View>
       </View>
     </View>
   );
@@ -28,13 +29,11 @@ export const ListGroup = ({ title, children }: ListGroupProps) => {
 
 type ListRowProps = {
   testID: string;
-  icon: SymbolViewProps['name'];
+  icon: IconName;
   label: string;
   detail?: string;
   tone?: 'default' | 'danger';
-  expanded?: boolean;
   onPress?: () => void;
-  children?: ReactNode;
 };
 
 export const ListRow = ({
@@ -43,80 +42,91 @@ export const ListRow = ({
   label,
   detail,
   tone = 'default',
-  expanded,
   onPress,
-  children,
 }: ListRowProps) => {
   const colors = useColors();
-  const color = tone === 'danger' ? colors.error : colors.textPrimary;
+  const danger = tone === 'danger';
+  const color = danger ? colors.error : colors.textPrimary;
   const spoken = detail === undefined ? label : `${label}, ${detail}`;
   const content = (
     <>
-      <View style={[styles.icon, { backgroundColor: colors.subtle }]}>
-        <AppSymbol
-          name={icon}
-          size={20}
-          tintColor={tone === 'danger' ? colors.error : colors.brand}
-        />
+      <View
+        style={[styles.icon, { backgroundColor: danger ? colors.errorTint : colors.brandTint }]}
+      >
+        <AppIcon name={icon} size={18} color={danger ? colors.error : colors.brand} />
       </View>
-      <View style={styles.text}>
-        <Text maxFontSizeMultiplier={textScale.body} style={[styles.label, { color }]}>
-          {label}
-        </Text>
-        {detail === undefined ? null : (
-          <Text
-            maxFontSizeMultiplier={textScale.body}
-            style={[styles.detail, { color: colors.textSecondary }]}
-          >
-            {detail}
+      <View style={[styles.body, { borderBottomColor: colors.border }]}>
+        <View style={styles.text}>
+          <Text maxFontSizeMultiplier={textScale.body} style={[styles.label, { color }]}>
+            {label}
           </Text>
+          {detail === undefined ? null : (
+            <Text
+              maxFontSizeMultiplier={textScale.body}
+              style={[styles.detail, { color: colors.textSecondary }]}
+            >
+              {detail}
+            </Text>
+          )}
+        </View>
+        {onPress === undefined || danger ? null : (
+          <AppIcon
+            testID={`${testID}-chevron`}
+            name="chevron-right"
+            size={18}
+            color={colors.textSecondary}
+          />
         )}
       </View>
     </>
   );
-  return (
-    <View style={[styles.rowWrap, { borderBottomColor: colors.border }]}>
-      {onPress === undefined ? (
-        <View testID={testID} accessible accessibilityLabel={spoken} style={styles.row}>
-          {content}
-        </View>
-      ) : (
-        <Pressable
-          testID={testID}
-          accessibilityRole="button"
-          accessibilityLabel={spoken}
-          accessibilityState={expanded === undefined ? undefined : { expanded }}
-          onPress={onPress}
-          style={styles.row}
-        >
-          {content}
-        </Pressable>
-      )}
-      {children}
+  return onPress === undefined ? (
+    <View testID={testID} accessible accessibilityLabel={spoken} style={styles.row}>
+      {content}
     </View>
+  ) : (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={spoken}
+      onPress={onPress}
+      style={styles.row}
+    >
+      {content}
+    </Pressable>
   );
 };
 
 const styles = StyleSheet.create({
-  group: { gap: space[8] },
+  group: { gap: 10 },
   groupTitle: { fontFamily: fonts.semibold, fontSize: 15 },
-  card: { borderWidth: 1, borderRadius: radius.lg, paddingHorizontal: space[16] },
-  rowWrap: { borderBottomWidth: StyleSheet.hairlineWidth },
+  card: { borderRadius: radius.lg, overflow: 'hidden' },
+  rows: { marginBottom: -1 },
   row: {
     minHeight: 56,
-    paddingVertical: space[12],
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space[12],
+    gap: 14,
+    paddingHorizontal: space[16],
   },
   icon: {
     width: 32,
     height: 32,
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  text: { flex: 1, gap: space[4] },
+  body: {
+    flex: 1,
+    alignSelf: 'stretch',
+    minHeight: 56,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[8],
+    paddingVertical: space[8],
+    borderBottomWidth: 1,
+  },
+  text: { flex: 1, gap: 2 },
   label: { fontFamily: fonts.medium, fontSize: 17 },
-  detail: { fontFamily: fonts.regular, fontSize: 15 },
+  detail: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 21 },
 });

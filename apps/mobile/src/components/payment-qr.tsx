@@ -1,7 +1,8 @@
 import { StyleSheet, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
-import { qrColors, radius, space } from '@/theme/tokens';
+import { qrColors } from '@/theme/tokens';
+import { useColors } from '@/theme/use-colors';
 
 type PaymentQrProps = {
   testID: string;
@@ -9,30 +10,34 @@ type PaymentQrProps = {
   accessibilityLabel: string;
 };
 
-export const PaymentQr = ({ testID, payload, accessibilityLabel }: PaymentQrProps) => (
-  <View
-    testID={testID}
-    accessible
-    accessibilityRole="image"
-    accessibilityLabel={accessibilityLabel}
-    style={styles.frame}
-  >
-    <QRCode
-      value={payload}
-      size={240}
-      quietZone={8}
-      ecl="M"
-      color={qrColors.foreground}
-      backgroundColor={qrColors.background}
-    />
-  </View>
-);
+export const PaymentQr = ({ testID, payload, accessibilityLabel }: PaymentQrProps) => {
+  const colors = useColors();
+  return (
+    <View
+      testID={testID}
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={accessibilityLabel}
+      style={[styles.frame, { borderColor: colors.border }]}
+    >
+      <QRCode
+        value={payload}
+        size={204}
+        quietZone={0}
+        ecl="M"
+        color={qrColors.foreground}
+        backgroundColor={qrColors.background}
+      />
+    </View>
+  );
+};
 
 const styles = StyleSheet.create({
   frame: {
     alignSelf: 'center',
     backgroundColor: qrColors.background,
-    borderRadius: radius.md,
-    padding: space[12],
+    borderRadius: 20,
+    borderWidth: 1,
+    padding: 15,
   },
 });

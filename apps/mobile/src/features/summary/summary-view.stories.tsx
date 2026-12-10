@@ -56,6 +56,7 @@ const meta = {
     onPrevious: fn(),
     onNext: fn(),
     onRetry: fn(),
+    onStartCharge: fn(),
   },
   parameters: {
     ticket: 'M17b',
@@ -63,6 +64,7 @@ const meta = {
     screen: 'summary',
     state: 'ready',
     testID: 'summary-previous',
+    layout: 'fullscreen',
   },
 } satisfies Meta<typeof SummaryView>;
 

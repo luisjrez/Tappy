@@ -1,12 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { amountFeedback } from '@/charge/amount-feedback';
 import type { PendingSale, SaleRequestBody } from '@/charge/pending-sale';
 import { confirmCharge } from '@/charge/confirm-charge';
 import { AppButton } from '@/components/app-button';
+import { FormBand } from '@/components/form-band';
 import { ScreenScrollView } from '@/components/screen-scroll-view';
 import { cleanConcept } from '@/domain/concept';
 import { createIdempotencyKey } from '@/domain/idempotency';
@@ -18,7 +19,8 @@ import { useSession } from '@/session/session-context';
 import { space } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
 
-import { CaptureForm, OutcomeMessage, ReviewCard } from './charge-form';
+import { ChargeCapture } from './charge-capture';
+import { OutcomeMessage, ReviewCard } from './charge-form';
 import { usePendingSaleStore } from './pending';
 import { pendingSaleKey } from './pending-sale-banner';
 
@@ -149,103 +151,114 @@ export const NewChargeScreen = () => {
   };
   const edit = () => setStep({ kind: 'capture' });
   const goHome = () => router.replace('/home');
+  const close = () => router.back();
 
   const canCharge = receiver.data !== undefined && receiverStatus(receiver.data).canCharge;
   const payee = receiver.data?.kind === 'configured' ? receiver.data.receiver : null;
+
+  if (step.kind === 'capture') {
+    return (
+      <View testID="new-charge-screen" style={styles.capture}>
+        <ChargeCapture
+          amount={amount}
+          concept={concept}
+          amountError={step.amountError}
+          conceptError={step.conceptError}
+          notice={step.notice}
+          onAmountChange={setAmount}
+          onConceptChange={setConcept}
+          onReview={review}
+          onClose={close}
+        />
+      </View>
+    );
+  }
+
+  const reviewing = step.kind === 'review' || step.kind === 'submitting';
 
   return (
     <ScreenScrollView
       testID="new-charge-screen"
       style={{ backgroundColor: colors.canvas }}
       contentContainerStyle={styles.content}
+      insetBehavior="never"
+      bottomGap={0}
     >
-      {step.kind === 'capture' ? (
-        <>
-          {step.notice ? (
+      <FormBand
+        testID="charge-step"
+        title={reviewing ? 'Revisa el cobro' : 'Nuevo cobro'}
+        onBack={reviewing ? edit : goHome}
+      />
+      <View style={styles.body}>
+        {step.kind === 'review' || step.kind === 'submitting' ? (
+          <>
+            <ReviewCard
+              amountCents={
+                step.kind === 'review' ? step.body.amount_cents : step.pending.body.amount_cents
+              }
+              concept={step.kind === 'review' ? step.body.concept : step.pending.body.concept}
+              payee={payee}
+            />
+            <AppButton
+              testID="charge-confirm"
+              label={step.kind === 'submitting' ? 'Creando cobro…' : 'Confirmar cobro'}
+              onPress={confirm}
+              disabled={step.kind === 'submitting' || !canCharge}
+            />
+            <AppButton
+              testID="charge-edit"
+              label="Editar"
+              variant="secondary"
+              onPress={edit}
+              disabled={step.kind === 'submitting'}
+            />
+          </>
+        ) : null}
+        {step.kind === 'uncertain' ? (
+          <>
+            <ReviewCard
+              amountCents={step.pending.body.amount_cents}
+              concept={step.pending.body.concept}
+              payee={payee}
+            />
             <OutcomeMessage
-              testID="charge-rejected"
+              testID="charge-uncertain"
+              title="Sin confirmar"
+              message={uncertainMessage(step.reference)}
+              tone="warning"
+            />
+            <AppButton testID="charge-retry" label="Reintentar" onPress={retry} />
+          </>
+        ) : null}
+        {step.kind === 'conflict' ? (
+          <>
+            <OutcomeMessage
+              testID="charge-conflict"
               title="No se creó el cobro"
-              message={step.notice}
+              message="Puede que los cobros de tu comercio estén en pausa, o que esta solicitud ya se haya usado con otros datos. Revisa el estado de tu comercio y empieza un cobro nuevo."
               tone="error"
             />
-          ) : null}
-          <CaptureForm
-            amount={amount}
-            concept={concept}
-            amountError={step.amountError}
-            conceptError={step.conceptError}
-            onAmountChange={setAmount}
-            onConceptChange={setConcept}
-            onReview={review}
-          />
-        </>
-      ) : null}
-      {step.kind === 'review' || step.kind === 'submitting' ? (
-        <>
-          <ReviewCard
-            amountCents={
-              step.kind === 'review' ? step.body.amount_cents : step.pending.body.amount_cents
-            }
-            concept={step.kind === 'review' ? step.body.concept : step.pending.body.concept}
-            payee={payee}
-          />
-          <AppButton
-            testID="charge-confirm"
-            label={step.kind === 'submitting' ? 'Creando cobro…' : 'Confirmar cobro'}
-            onPress={confirm}
-            disabled={step.kind === 'submitting' || !canCharge}
-          />
-          <AppButton
-            testID="charge-edit"
-            label="Editar"
-            variant="secondary"
-            onPress={edit}
-            disabled={step.kind === 'submitting'}
-          />
-        </>
-      ) : null}
-      {step.kind === 'uncertain' ? (
-        <>
-          <ReviewCard
-            amountCents={step.pending.body.amount_cents}
-            concept={step.pending.body.concept}
-            payee={payee}
-          />
-          <OutcomeMessage
-            testID="charge-uncertain"
-            title="Sin confirmar"
-            message={uncertainMessage(step.reference)}
-            tone="warning"
-          />
-          <AppButton testID="charge-retry" label="Reintentar" onPress={retry} />
-        </>
-      ) : null}
-      {step.kind === 'conflict' ? (
-        <>
-          <OutcomeMessage
-            testID="charge-conflict"
-            title="No se creó el cobro"
-            message="Puede que los cobros de tu comercio estén en pausa, o que esta solicitud ya se haya usado con otros datos. Revisa el estado de tu comercio y empieza un cobro nuevo."
-            tone="error"
-          />
-          <AppButton testID="charge-home" label="Volver a Inicio" onPress={goHome} />
-        </>
-      ) : null}
-      {step.kind === 'forbidden' ? (
-        <>
-          <OutcomeMessage
-            testID="charge-forbidden"
-            title="No se creó el cobro"
-            message="Ya no tienes acceso para cobrar en este comercio."
-            tone="error"
-          />
-          <AppButton testID="charge-home" label="Volver a Inicio" onPress={goHome} />
-        </>
-      ) : null}
+            <AppButton testID="charge-home" label="Volver a Inicio" onPress={goHome} />
+          </>
+        ) : null}
+        {step.kind === 'forbidden' ? (
+          <>
+            <OutcomeMessage
+              testID="charge-forbidden"
+              title="No se creó el cobro"
+              message="Ya no tienes acceso para cobrar en este comercio."
+              tone="error"
+            />
+            <AppButton testID="charge-home" label="Volver a Inicio" onPress={goHome} />
+          </>
+        ) : null}
+      </View>
     </ScreenScrollView>
   );
 };
 
 const styles = StyleSheet.create({
-  content: { padding: space[24], gap: space[20] },
+  capture: { flex: 1 },
+  content: { flexGrow: 1 },
+  body: { flex: 1, gap: 18, paddingTop: space[24], paddingHorizontal: space[20] },
 });

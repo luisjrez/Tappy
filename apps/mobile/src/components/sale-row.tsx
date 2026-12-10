@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { SaleRow } from '@/api/history';
-import { AppSymbol } from '@/components/app-symbol';
+import { AppIcon } from '@/components/app-icon';
 import { statusSymbols, toneColor } from '@/components/status-badge';
 import { businessTimeZone } from '@/domain/calendar-date';
 import { formatMXN, spokenMXN } from '@/domain/money';
@@ -10,13 +10,18 @@ import { fonts, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
 import { useLargeText } from '@/theme/use-large-text';
 
-export type RowMoment = 'time' | 'date-time';
+export type RowMoment = 'time' | 'date' | 'date-time';
 
 const formatters: Record<RowMoment, Intl.DateTimeFormat> = {
   time: new Intl.DateTimeFormat('es-MX', {
     timeZone: businessTimeZone,
     hour: 'numeric',
     minute: '2-digit',
+  }),
+  date: new Intl.DateTimeFormat('es-MX', {
+    timeZone: businessTimeZone,
+    day: 'numeric',
+    month: 'short',
   }),
   'date-time': new Intl.DateTimeFormat('es-MX', {
     timeZone: businessTimeZone,
@@ -28,6 +33,7 @@ const formatters: Record<RowMoment, Intl.DateTimeFormat> = {
 };
 
 const ROW_AMOUNT_MIN_SCALE = 0.5;
+const rowGap = 14;
 
 type SaleRowItemProps = {
   testID: string;
@@ -35,6 +41,7 @@ type SaleRowItemProps = {
   amountTestID: string;
   row: SaleRow;
   moment: RowMoment;
+  last?: boolean;
   onOpen: (id: string) => void;
 };
 
@@ -44,6 +51,7 @@ export const SaleRowItem = ({
   amountTestID,
   row,
   moment,
+  last = false,
   onOpen,
 }: SaleRowItemProps) => {
   const colors = useColors();
@@ -52,6 +60,7 @@ export const SaleRowItem = ({
   const when = formatters[moment].format(new Date(row.createdAt));
   const presentation = saleStatusPresentation(row.status);
   const tone = toneColor(presentation.tone, colors);
+  const metaColor = presentation.tone === 'success' ? colors.textSecondary : tone;
   const title = row.concept ?? row.reference;
   return (
     <Pressable
@@ -62,15 +71,15 @@ export const SaleRowItem = ({
       style={[
         styles.row,
         largeText ? styles.stacked : styles.inline,
-        { borderColor: colors.border },
+        { borderColor: colors.border, borderBottomWidth: last ? 0 : 1 },
       ]}
     >
       <View style={largeText ? styles.stackedHead : styles.head}>
-        <AppSymbol
+        <AppIcon
           testID={`${statusTestID}-icon`}
           name={statusSymbols[presentation.icon]}
-          size={28}
-          tintColor={tone}
+          size={30}
+          color={tone}
         />
         <View style={styles.texts}>
           <Text
@@ -84,7 +93,7 @@ export const SaleRowItem = ({
           <Text
             testID={statusTestID}
             maxFontSizeMultiplier={textScale.body}
-            style={[styles.meta, { color: tone }]}
+            style={[styles.meta, { color: metaColor }]}
           >
             {`${presentation.label} · ${when}`}
           </Text>
@@ -102,11 +111,7 @@ export const SaleRowItem = ({
           {formatMXN(row.amountCents)}
         </Text>
         {largeText ? null : (
-          <AppSymbol
-            name={{ ios: 'chevron.right', android: 'chevron_right' }}
-            size={14}
-            tintColor={colors.textSecondary}
-          />
+          <AppIcon name={'chevron-right'} size={20} color={colors.textSecondary} />
         )}
       </View>
     </Pressable>
@@ -114,23 +119,19 @@ export const SaleRowItem = ({
 };
 
 const styles = StyleSheet.create({
-  row: {
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    paddingVertical: space[12],
-    gap: space[12],
-  },
+  row: { paddingVertical: space[12], gap: rowGap },
   inline: { flexDirection: 'row', alignItems: 'center' },
   stacked: { flexDirection: 'column', alignItems: 'flex-start' },
-  head: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space[12] },
+  head: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: rowGap },
   stackedHead: {
     alignSelf: 'stretch',
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: space[12],
+    gap: rowGap,
   },
-  texts: { flex: 1, gap: space[4] },
-  trailing: { flexDirection: 'row', alignItems: 'center', gap: space[8], flexShrink: 0 },
+  texts: { flex: 1, gap: 2 },
+  trailing: { flexDirection: 'row', alignItems: 'center', gap: rowGap, flexShrink: 0 },
   title: { fontFamily: fonts.semibold, fontSize: 17 },
-  meta: { fontFamily: fonts.medium, fontSize: 15 },
+  meta: { fontFamily: fonts.medium, fontSize: 14 },
   amount: { fontFamily: fonts.bold, fontSize: 17, fontVariant: ['tabular-nums'] },
 });

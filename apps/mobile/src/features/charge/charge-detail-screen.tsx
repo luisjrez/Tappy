@@ -1,14 +1,25 @@
-import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
+import { Redirect, Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  useColorScheme,
+  View,
+} from 'react-native';
 
 import { problemKind } from '@/api/problem';
 import type { SaleSummary } from '@/api/sales';
 import { chargeStateOf } from '@/charge/charge-state';
 import { AppButton } from '@/components/app-button';
+import { FormBand } from '@/components/form-band';
 import { ScreenScrollView } from '@/components/screen-scroll-view';
 import { StatusBadge } from '@/components/status-badge';
+import { TextButton } from '@/components/text-button';
 import { useDemoMode } from '@/demo/demo-mode';
+import type { ChargeFollowState } from '@/domain/follow-up';
+import { localDate } from '@/domain/history-days';
 import { SimulatePaymentButton } from '@/features/demo/simulate-payment-button';
 import { RestoringScreen } from '@/features/session/session-status-screen';
 import { useSession } from '@/session/session-context';
@@ -17,8 +28,11 @@ import { useColors } from '@/theme/use-colors';
 
 import { OutcomeMessage, ReviewCard } from './charge-form';
 import { ChargeLedger } from './charge-ledger';
+import { OutcomeHero } from './charge-outcome';
 import {
+  HoldOrder,
   NotCurrent,
+  OfflineOutcome,
   Preparing,
   QuotaNotice,
   ReceivedDetails,
@@ -53,18 +67,46 @@ const heroOf = (sale: SaleSummary): Hero => {
   }
 };
 
-const ChargeHero = ({ sale }: { sale: SaleSummary }) => {
-  switch (heroOf(sale)) {
-    case 'waiting':
-      return <WaitingHero sale={sale} />;
-    case 'received':
-      return <ReceivedHero sale={sale} />;
-    case null:
-      return null;
+type Layout = 'waiting' | 'received' | 'expired' | 'offline' | 'plain';
+
+const keepsOwnView: ReadonlySet<ChargeFollowState> = new Set([
+  'waiting_payment',
+  'received',
+  'under_review',
+]);
+
+const layoutOf = (sale: SaleSummary | undefined, unchecked: boolean): Layout => {
+  if (sale === undefined) {
+    return 'plain';
   }
+  const state = chargeStateOf(sale);
+  if (unchecked && !keepsOwnView.has(state)) {
+    return 'offline';
+  }
+  if (state === 'retry_available') {
+    return 'expired';
+  }
+  return heroOf(sale) ?? 'plain';
 };
 
-const ChargeBody = ({ sale, checkedAt }: { sale: SaleSummary; checkedAt: Date }) => {
+type ChargeHeaderProps = { sale: SaleSummary | undefined; layout: Layout; onBack: () => void };
+
+const ChargeHeader = ({ sale, layout, onBack }: ChargeHeaderProps) => {
+  if (sale !== undefined && layout === 'waiting') {
+    return <WaitingHero sale={sale} onBack={onBack} />;
+  }
+  if (sale !== undefined && layout === 'received') {
+    return <ReceivedHero sale={sale} onBack={onBack} />;
+  }
+  if (layout === 'expired' || layout === 'offline') {
+    return <OutcomeHero tone={layout} onClose={onBack} />;
+  }
+  return <FormBand testID="charge-detail" title="Cobro" backLabel="Inicio" onBack={onBack} />;
+};
+
+type ChargeBodyProps = { sale: SaleSummary; checkedAt: Date; today: string };
+
+const ChargeBody = ({ sale, checkedAt, today }: ChargeBodyProps) => {
   const state = chargeStateOf(sale);
   switch (state) {
     case 'waiting_payment':
@@ -79,11 +121,11 @@ const ChargeBody = ({ sale, checkedAt }: { sale: SaleSummary; checkedAt: Date })
     case 'verifying':
       return <Verifying expired={sale.latestAttempt?.status === 'expired'} />;
     case 'received':
-      return <ReceivedDetails sale={sale} />;
+      return <ReceivedDetails sale={sale} today={today} />;
     case 'under_review':
       return <UnderReview sale={sale} />;
     case 'retry_available':
-      return <NotCurrent />;
+      return <NotCurrent sale={sale} />;
     case 'unknown':
       return <Unknown />;
     case 'no_attempt':
@@ -91,7 +133,43 @@ const ChargeBody = ({ sale, checkedAt }: { sale: SaleSummary; checkedAt: Date })
   }
 };
 
+type ClosingActionProps = { layout: Layout; onHome: () => void; onNewCharge: () => void };
+
+const ClosingAction = ({ layout, onHome, onNewCharge }: ClosingActionProps) => {
+  const colors = useColors();
+  if (layout === 'received') {
+    return (
+      <TextButton
+        testID="charge-new"
+        label="Nuevo cobro"
+        color={colors.brand}
+        onPress={onNewCharge}
+      />
+    );
+  }
+  if (layout === 'expired' || layout === 'offline') {
+    return null;
+  }
+  return (
+    <AppButton testID="charge-done" label="Volver a Inicio" variant="secondary" onPress={onHome} />
+  );
+};
+
+const contentStyleOf = (layout: Layout) => {
+  if (layout === 'received') {
+    return styles.paidContent;
+  }
+  if (layout === 'expired' || layout === 'offline') {
+    return styles.outcomeContent;
+  }
+  if (layout === 'waiting') {
+    return styles.waitingContent;
+  }
+  return styles.content;
+};
+
 export const ChargeDetailScreen = () => {
+  const scheme = useColorScheme();
   const colors = useColors();
   const router = useRouter();
   const { saleId } = useLocalSearchParams();
@@ -122,6 +200,7 @@ export const ChargeDetailScreen = () => {
     void reload();
   };
   const goHome = () => router.replace('/home');
+  const startCharge = () => router.replace('/charge/new');
   const retry = () => {
     void sale.refetch();
   };
@@ -131,13 +210,20 @@ export const ChargeDetailScreen = () => {
   const visible = removed ? undefined : sale.data;
   const unchecked = visible !== undefined && errorKind === 'network';
   const chargeState = visible === undefined ? null : chargeStateOf(visible);
-  const canRequestQr = chargeState === 'no_attempt';
-  const canRetry = chargeState === 'retry_available';
+  const layout = layoutOf(visible, unchecked);
+  const offline = layout === 'offline';
+  const canRequestQr = chargeState === 'no_attempt' && !offline;
+  const canRetry = chargeState === 'retry_available' && !offline;
+  const lightHero = layout === 'expired' || offline;
+  const outcomeLayout = layout === 'received' || lightHero;
+  const waiting = chargeState === 'waiting_payment';
   const canShareReceipt = !demo && (chargeState === 'received' || chargeState === 'under_review');
 
   return (
     <ScreenScrollView
       testID="charge-detail-screen"
+      insetBehavior="never"
+      contentContainerStyle={styles.fill}
       style={{ backgroundColor: colors.canvas }}
       refreshControl={
         <RefreshControl
@@ -148,8 +234,11 @@ export const ChargeDetailScreen = () => {
         />
       }
     >
-      {visible ? <ChargeHero sale={visible} /> : null}
-      <View style={styles.content}>
+      <ChargeHeader sale={visible} layout={layout} onBack={goHome} />
+      <Stack.Screen
+        options={{ statusBarStyle: lightHero && scheme !== 'dark' ? 'dark' : 'light' }}
+      />
+      <View style={contentStyleOf(layout)}>
         {sale.isPending ? <ActivityIndicator testID="charge-loading" color={colors.brand} /> : null}
         {removed ? (
           <OutcomeMessage
@@ -170,7 +259,7 @@ export const ChargeDetailScreen = () => {
             <AppButton testID="charge-detail-retry" label="Reintentar" onPress={retry} />
           </>
         ) : null}
-        {unchecked ? (
+        {unchecked && !offline ? (
           <OutcomeMessage
             testID="charge-unchecked"
             title="Sin comprobar"
@@ -183,11 +272,19 @@ export const ChargeDetailScreen = () => {
         ) : null}
         {visible ? (
           <>
-            {heroOf(visible) === null ? (
+            {layout === 'plain' ? (
               <StatusBadge testID="charge-status" status={visible.status} />
             ) : null}
-            <ChargeBody sale={visible} checkedAt={new Date(sale.dataUpdatedAt)} />
-            {chargeState === 'waiting_payment' || chargeState === 'received' ? null : (
+            {offline ? (
+              <OfflineOutcome sale={visible} checkedAt={new Date(sale.dataUpdatedAt)} />
+            ) : (
+              <ChargeBody
+                sale={visible}
+                checkedAt={new Date(sale.dataUpdatedAt)}
+                today={localDate(new Date().toISOString())}
+              />
+            )}
+            {chargeState === 'waiting_payment' || layout !== 'plain' ? null : (
               <Text
                 testID="charge-reference"
                 accessibilityLabel={`Referencia ${visible.reference.split('').join(' ')}`}
@@ -197,10 +294,13 @@ export const ChargeDetailScreen = () => {
                 {visible.reference}
               </Text>
             )}
-            {visible.status !== 'open' || visible.transfers.length > 0 ? (
+            {!offline && (visible.status !== 'open' || visible.transfers.length > 0) ? (
               <ChargeLedger sale={visible} />
             ) : null}
           </>
+        ) : null}
+        {outcomeLayout || waiting ? (
+          <View testID="charge-actions-spacer" style={styles.fill} />
         ) : null}
         {qrRequest.kind === 'uncertain' ? (
           <OutcomeMessage
@@ -228,19 +328,52 @@ export const ChargeDetailScreen = () => {
         ) : null}
         {canShareReceipt ? <ShareReceipt saleId={id} /> : null}
         {demo && chargeState === 'waiting_payment' ? <SimulatePaymentButton saleId={id} /> : null}
-        <AppButton
-          testID="charge-done"
-          label="Volver a Inicio"
-          variant="secondary"
-          onPress={goHome}
-        />
+        {offline ? (
+          <AppButton testID="charge-offline-retry" label="Reintentar ahora" onPress={retry} />
+        ) : null}
+        {waiting ? (
+          <View testID="charge-waiting-footer" style={styles.footer}>
+            <HoldOrder />
+            <ClosingAction layout={layout} onHome={goHome} onNewCharge={startCharge} />
+          </View>
+        ) : (
+          <ClosingAction layout={layout} onHome={goHome} onNewCharge={startCharge} />
+        )}
       </View>
     </ScreenScrollView>
   );
 };
 
 const styles = StyleSheet.create({
-  content: { padding: space[24], gap: space[16] },
+  content: {
+    paddingTop: space[24],
+    paddingHorizontal: space[20],
+    paddingBottom: 34,
+    gap: space[16],
+  },
+  fill: { flexGrow: 1 },
+  footer: { gap: space[16] },
+  waitingContent: {
+    flexGrow: 1,
+    paddingTop: space[24],
+    paddingHorizontal: space[20],
+    paddingBottom: 34,
+    gap: space[16],
+  },
+  outcomeContent: {
+    flexGrow: 1,
+    paddingTop: space[24],
+    paddingHorizontal: space[24],
+    paddingBottom: 34,
+    gap: space[16],
+  },
+  paidContent: {
+    flexGrow: 1,
+    paddingTop: 28,
+    paddingHorizontal: space[24],
+    paddingBottom: 34,
+    gap: space[16],
+  },
   body: { fontFamily: fonts.regular, fontSize: 17 },
   reference: { fontFamily: fonts.semibold, fontSize: 20, letterSpacing: 1 },
 });

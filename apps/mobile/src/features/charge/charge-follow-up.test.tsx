@@ -1,3 +1,4 @@
+import { Text } from 'react-native';
 import { fireEvent, screen } from 'expo-router/testing-library';
 
 import { fakeDate } from '@/test-utils/fake-date';
@@ -68,6 +69,14 @@ const openCharge = () =>
     { initialUrl: '/charge/sale-1', storage: signedInStorage() },
   );
 
+const HomeStub = () => <Text testID="home-stub">Inicio</Text>;
+
+const openChargeFromHome = () =>
+  renderApp(
+    { index: () => null, home: HomeStub, 'charge/[saleId]': ChargeDetailScreen },
+    { initialUrl: '/charge/sale-1', storage: signedInStorage() },
+  );
+
 const slow = { timeout: 8000 };
 
 describe('charge follow up', () => {
@@ -105,6 +114,61 @@ describe('charge follow up', () => {
     expect(new Headers(attemptCalls[0][1]?.headers).get('Idempotency-Key')).toMatch(
       /^[A-Za-z0-9_-]{8,128}$/,
     );
+  });
+
+  it('lays out the waiting QR like the Pen with the concept, reference and delivery hold', async () => {
+    fakeDate('2026-12-08T18:05:00Z');
+    routeFetch({
+      'GET /auth/me': me,
+      'GET /sales/sale-1': sale('open', [attempt('pending', 'show_qr')]),
+    });
+    await openCharge();
+
+    expect(await screen.findByTestId('charge-qr')).toBeOnTheScreen();
+    expect(screen.getByTestId('charge-waiting-status')).toHaveTextContent('Esperando a tu cliente');
+    expect(screen.getByTestId('charge-qr-concept')).toHaveTextContent(
+      'Pedido de pan · Ref. K7Q2M9X4TB',
+    );
+    expect(screen.getByTestId('charge-qr-hint')).toHaveTextContent(
+      'Escanea desde la app de tu banco',
+    );
+    expect(screen.getByTestId('charge-hold-order')).toHaveTextContent(
+      'Entrega el pedido al ver «Pago recibido»',
+    );
+  });
+
+  it('keeps the waiting band plain and pins the delivery hold above the button like the Pen', async () => {
+    fakeDate('2026-12-08T18:05:00Z');
+    routeFetch({
+      'GET /auth/me': me,
+      'GET /sales/sale-1': sale('open', [attempt('pending', 'show_qr')]),
+    });
+    await openCharge();
+
+    expect(await screen.findByTestId('charge-qr')).toBeOnTheScreen();
+    expect(screen.queryByTestId('charge-waiting-hero-deco')).not.toBeOnTheScreen();
+    expect(screen.getByTestId('charge-waiting-nav')).toHaveStyle({ height: 52 });
+    expect(screen.getByTestId('charge-waiting-footer')).toContainElement(
+      screen.getByTestId('charge-hold-order'),
+    );
+    expect(screen.getByTestId('charge-waiting-footer')).toContainElement(
+      screen.getByTestId('charge-done'),
+    );
+  });
+
+  it('goes back to Home from the waiting QR header', async () => {
+    fakeDate('2026-12-08T18:05:00Z');
+    routeFetch({
+      'GET /auth/me': me,
+      'GET /sales/sale-1': sale('open', [attempt('pending', 'show_qr')]),
+    });
+    await openChargeFromHome();
+
+    const back = await screen.findByTestId('charge-detail-back');
+    expect(back).toHaveProp('accessibilityLabel', 'Volver a Inicio');
+    await fireEvent.press(back);
+
+    expect(await screen.findByTestId('home-stub')).toBeOnTheScreen();
   });
 
   it('follows the server until the reception is validated and only then says payment received', async () => {
@@ -163,6 +227,27 @@ describe('charge follow up', () => {
     expect(screen.getByTestId('charge-detail-reference')).toHaveTextContent(/K7Q2M9X4TB/);
     expect(screen.getByTestId('charge-detail-tracking')).toHaveTextContent(/CD2026120810461/);
     expect(screen.queryByTestId('charge-status')).toBeNull();
+  });
+
+  it('closes a received payment to Home and offers a new charge instead of going back', async () => {
+    fakeDate('2026-12-08T18:05:00Z');
+    routeFetch({
+      'GET /auth/me': me,
+      'GET /sales/sale-1': sale('paid', [attempt('paid', 'none', { simulated: false })], true),
+    });
+    await openChargeFromHome();
+
+    expect(await screen.findByTestId('charge-received')).toHaveTextContent(
+      /Confirmado por el banco vía CoDi$/,
+    );
+    expect(screen.getByTestId('charge-new')).toHaveTextContent('Nuevo cobro');
+    expect(screen.queryByTestId('charge-done')).toBeNull();
+    expect(screen.queryByTestId('charge-received-deco')).not.toBeOnTheScreen();
+    const close = screen.getByTestId('charge-detail-close');
+    expect(close).toHaveProp('accessibilityLabel', 'Cerrar');
+    await fireEvent.press(close);
+
+    expect(await screen.findByTestId('home-stub')).toBeOnTheScreen();
   });
 
   it('keeps a sale under review apart from a received payment', async () => {

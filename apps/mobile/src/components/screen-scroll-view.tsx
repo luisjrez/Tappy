@@ -36,6 +36,8 @@ type ScreenScrollViewProps = {
   style?: StyleProp<ViewStyle>;
   contentContainerStyle?: StyleProp<ViewStyle>;
   refreshControl?: ReactElement<RefreshControlProps>;
+  insetBehavior?: 'automatic' | 'never';
+  bottomGap?: number;
   children: ReactNode;
 };
 
@@ -44,6 +46,8 @@ export const ScreenScrollView = ({
   style,
   contentContainerStyle,
   refreshControl,
+  insetBehavior = 'automatic',
+  bottomGap = space[24],
   children,
 }: ScreenScrollViewProps) => {
   const insets = useSafeAreaInsets();
@@ -53,10 +57,10 @@ export const ScreenScrollView = ({
     <ScrollView
       testID={testID}
       style={style}
-      contentContainerStyle={[contentContainerStyle, { paddingBottom: bottomSpace + space[24] }]}
+      contentContainerStyle={[contentContainerStyle, { paddingBottom: bottomSpace + bottomGap }]}
       refreshControl={refreshControl}
       keyboardShouldPersistTaps="handled"
-      contentInsetAdjustmentBehavior="automatic"
+      contentInsetAdjustmentBehavior={insetBehavior}
       automaticallyAdjustKeyboardInsets
     >
       {children}

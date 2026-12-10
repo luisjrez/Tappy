@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { type ResetRequestFailure, requestPasswordReset } from '@/api/password-reset';
 import { AppButton } from '@/components/app-button';
+import { FormBand, FormBandNote } from '@/components/form-band';
 import { ScreenScrollView } from '@/components/screen-scroll-view';
 import { TextField } from '@/components/text-field';
 import { fonts, space, textScale } from '@/theme/tokens';
@@ -47,70 +48,69 @@ export const ForgotPasswordScreen = ({ apiUrl }: { apiUrl: string }) => {
     void submit();
   };
   const backToLogin = () => router.replace('/login');
+  const goBack = () => router.back();
 
   return (
     <ScreenScrollView
       style={[styles.screen, { backgroundColor: colors.canvas }]}
       contentContainerStyle={styles.content}
+      insetBehavior="never"
+      bottomGap={0}
     >
-      {phase === 'sent' ? (
-        <LinkRequestedNotice onAction={backToLogin} />
-      ) : (
-        <>
-          <Text
-            testID="forgot-title"
-            accessibilityRole="header"
-            maxFontSizeMultiplier={textScale.display}
-            style={[styles.title, { color: colors.textPrimary }]}
-          >
-            Recupera tu acceso
-          </Text>
-          <Text
-            maxFontSizeMultiplier={textScale.body}
-            style={[styles.body, { color: colors.textSecondary }]}
-          >
+      <FormBand testID="forgot" title="Recupera tu acceso" onBack={goBack}>
+        {phase === 'sent' ? null : (
+          <FormBandNote>
             Escribe el correo de tu cuenta de operador y te enviaremos un enlace.
-          </Text>
-          <TextField
-            testID="forgot-email"
-            label="Correo"
-            value={email}
-            onChangeText={setEmail}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoComplete="email"
-            textContentType="username"
-            returnKeyType="send"
-            onSubmitEditing={handleSubmit}
-            editable={phase === 'editing'}
-          />
-          {error ? (
-            <Text
-              testID="forgot-error"
-              accessibilityRole="alert"
-              accessibilityLiveRegion="polite"
-              maxFontSizeMultiplier={textScale.body}
-              style={[styles.error, { color: colors.error }]}
-            >
-              {error}
-            </Text>
-          ) : null}
-          <AppButton
-            testID="forgot-submit"
-            label={phase === 'sending' ? 'Enviando…' : 'Enviar enlace'}
-            onPress={handleSubmit}
-            disabled={!canSubmit}
-          />
-        </>
-      )}
+          </FormBandNote>
+        )}
+      </FormBand>
+      <View style={styles.body}>
+        {phase === 'sent' ? (
+          <LinkRequestedNotice onAction={backToLogin} />
+        ) : (
+          <>
+            <TextField
+              testID="forgot-email"
+              label="Correo"
+              value={email}
+              onChangeText={setEmail}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoComplete="email"
+              textContentType="username"
+              returnKeyType="send"
+              onSubmitEditing={handleSubmit}
+              editable={phase === 'editing'}
+            />
+            {error ? (
+              <Text
+                testID="forgot-error"
+                accessibilityRole="alert"
+                accessibilityLiveRegion="polite"
+                maxFontSizeMultiplier={textScale.body}
+                style={[styles.error, { color: colors.error }]}
+              >
+                {error}
+              </Text>
+            ) : null}
+            <View style={styles.spacer} />
+            <AppButton
+              testID="forgot-submit"
+              label={phase === 'sending' ? 'Enviando…' : 'Enviar enlace'}
+              onPress={handleSubmit}
+              disabled={!canSubmit}
+            />
+          </>
+        )}
+      </View>
     </ScreenScrollView>
   );
 };
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { padding: space[24], gap: space[20] },
-  title: { fontFamily: fonts.bold, fontSize: 28 },
-  body: { fontFamily: fonts.regular, fontSize: 17 },
+  content: { flexGrow: 1 },
+  body: { flex: 1, gap: 18, paddingTop: space[24], paddingHorizontal: space[20] },
+  spacer: { flex: 1 },
   error: { fontFamily: fonts.medium, fontSize: 16 },
 });

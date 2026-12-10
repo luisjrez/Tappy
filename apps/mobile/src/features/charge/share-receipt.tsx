@@ -144,7 +144,6 @@ export const ShareReceiptView = ({ state, onShare }: ShareReceiptViewProps) => {
       <AppButton
         testID="charge-share-receipt"
         label={loading ? 'Preparando comprobante…' : 'Compartir comprobante'}
-        variant="secondary"
         onPress={onShare}
         disabled={loading}
       />

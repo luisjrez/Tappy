@@ -25,7 +25,7 @@ export const AppButton = ({
   const colors = useColors();
   const palettes: Record<AppButtonVariant, { background: string; border: string; text: string }> = {
     primary: { background: colors.brand, border: colors.brand, text: colors.onBrand },
-    secondary: { background: 'transparent', border: colors.brand, text: colors.brand },
+    secondary: { background: colors.surface, border: colors.border, text: colors.brand },
     onBrand: { background: 'transparent', border: brandSurface.text, text: brandSurface.text },
     inverse: {
       background: brandSurface.text,
@@ -58,7 +58,7 @@ export const AppButton = ({
 const styles = StyleSheet.create({
   button: {
     minHeight: 56,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
@@ -66,5 +66,5 @@ const styles = StyleSheet.create({
     paddingVertical: space[12],
   },
   disabled: { opacity: 0.5 },
-  label: { fontFamily: fonts.semibold, fontSize: 17, textAlign: 'center' },
+  label: { fontFamily: fonts.semibold, fontSize: 18, textAlign: 'center' },
 });

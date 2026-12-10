@@ -104,7 +104,7 @@ describe('home and daily navigation', () => {
     jest.restoreAllMocks();
   });
 
-  it('keeps the tab title, iOS tab labels and profile initials inside their frames with large text', async () => {
+  it('shows the Tappy logo instead of a title and keeps tab labels and initials inside their frames', async () => {
     const { rendered } = openApp({
       'GET /merchants': merchants(['m-1', 'Panadería Aurora']),
       'GET /merchants/m-1/receiver': receiver,
@@ -113,12 +113,11 @@ describe('home and daily navigation', () => {
     });
     await rendered;
 
-    const title = await screen.findByTestId('tab-header-title');
-    expect(title).toHaveTextContent('Inicio');
-    expect(title).toHaveProp('maxFontSizeMultiplier', 1.5);
-    expect(title).toHaveProp('accessibilityRole', 'header');
-    expect(title).toHaveStyle({ fontSize: 34 });
-    expect(screen.getByTestId('tab-header')).toHaveStyle({ backgroundColor: '#185C46' });
+    expect(await screen.findByTestId('home-logo')).toHaveProp('accessibilityLabel', 'Tappy');
+    expect(screen.queryByTestId('screen-title')).toBeNull();
+    expect(screen.getByTestId('home-band')).toHaveStyle({ backgroundColor: '#185C46' });
+    expect(screen.getByTestId('tab-label-Inicio')).toHaveStyle({ fontSize: 13 });
+    expect(screen.getByTestId('tab-home')).toHaveProp('accessibilityState', { selected: true });
     expect(screen.getByTestId('home-profile-initials')).toHaveProp('maxFontSizeMultiplier', 1.5);
     expect(screen.getByTestId('tab-label-Historial')).toHaveProp('maxFontSizeMultiplier', 1);
   });
@@ -152,11 +151,13 @@ describe('home and daily navigation', () => {
     await rendered;
 
     expect(await screen.findByTestId('home-today-received')).toHaveTextContent('$545.00');
-    expect(screen.getByTestId('home-today-updated')).toHaveTextContent(/Actualizado/);
-    expect(await screen.findByTestId('home-recent-s2')).toBeOnTheScreen();
-    expect(screen.getByTestId('home-recent-partial')).toHaveTextContent(
-      /Últimos 2 cobros.*no es un total/,
+    expect(screen.getByTestId('home-today-transfers')).toHaveTextContent(/^2 pagos recibidos · /);
+    expect(screen.getByTestId('home-today-transfers')).toHaveProp(
+      'accessibilityLabel',
+      expect.stringMatching(/^2 pagos recibidos, actualizado a las /),
     );
+    expect(await screen.findByTestId('home-recent-s2')).toBeOnTheScreen();
+    expect(screen.getByTestId('home-recent-title')).toHaveTextContent('Últimas operaciones');
     const [summaryRequest] = requestsTo(fetchSpy, '/merchants/m-1/summary');
     expect(summaryRequest.url.searchParams.get('period')).toBe('day');
     expect(summaryRequest.url.searchParams.get('date')).toBeNull();
@@ -164,10 +165,24 @@ describe('home and daily navigation', () => {
       (request) => request.url.searchParams.get('status') === null,
     );
     expect(recentRequest?.url.searchParams.get('merchant_id')).toBe('m-1');
-    expect(recentRequest?.url.searchParams.get('limit')).toBe('5');
+    expect(recentRequest?.url.searchParams.get('limit')).toBe('3');
 
     await fireEvent.press(screen.getByTestId('home-recent-s2'));
     expect(await screen.findByTestId('charge-route')).toBeOnTheScreen();
+  });
+
+  it('opens the whole history from the recent charges', async () => {
+    const { rendered } = openApp({
+      'GET /merchants': merchants(['m-1', 'Panadería Aurora']),
+      'GET /merchants/m-1/receiver': receiver,
+      'GET /merchants/m-1/summary': daily('m-1', 0),
+      'GET /sales': page([sale('s2', 'm-1', 'paid', 12000)]),
+    });
+    await rendered;
+
+    await fireEvent.press(await screen.findByTestId('home-recent-all'));
+
+    expect(await screen.findByTestId('history-filter')).toHaveProp('selection', 'all');
   });
 
   it('counts the pending charges on Home and opens History showing only them', async () => {

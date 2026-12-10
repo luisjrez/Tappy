@@ -1,17 +1,42 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
+import type { ComponentProps } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { fn } from 'storybook/test';
 
 import { StoryFrame } from '@/catalog/story-frame';
+import { space } from '@/theme/tokens';
 
-import { ProfileView } from './profile-view';
+import { ProfileBand, ProfileView } from './profile-view';
+
+type ProfilePageProps = ComponentProps<typeof ProfileView> & {
+  title: string;
+  email: string;
+  role: string;
+};
+
+const stayHere = () => undefined;
+
+const styles = StyleSheet.create({
+  body: { paddingTop: space[20], paddingHorizontal: space[20], paddingBottom: space[24] },
+});
+
+const ProfilePage = ({ title, email, role, ...view }: ProfilePageProps) => (
+  <View>
+    <ProfileBand title={title} email={email} role={role} onBack={stayHere} />
+    <View style={styles.body}>
+      <ProfileView {...view} />
+    </View>
+  </View>
+);
 
 const meta = {
   title: 'Perfil/Pantalla',
-  component: ProfileView,
+  component: ProfilePage,
   decorators: [StoryFrame],
   args: {
     title: 'Panadería Aurora',
-    identityLine: 'operadora@tappy.example · Operador',
+    email: 'operadora@tappy.example',
+    role: 'Operador',
     receiver: {
       kind: 'ready',
       refreshFailed: false,
@@ -26,6 +51,7 @@ const meta = {
         },
       },
     },
+    onChangeMerchant: null,
     demo: false,
     onHelp: fn(),
     onSignOut: fn(),
@@ -37,8 +63,9 @@ const meta = {
     screen: 'profile',
     state: 'ready',
     testID: 'profile-receiver',
+    layout: 'fullscreen',
   },
-} satisfies Meta<typeof ProfileView>;
+} satisfies Meta<typeof ProfilePage>;
 
 export default meta;
 

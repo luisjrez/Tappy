@@ -1,12 +1,17 @@
 import { useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/app-button';
 import { EnvironmentBadge } from '@/components/environment-badge';
+import { TappyLogo } from '@/components/tappy-logo';
+import { TappySymbol } from '@/components/tappy-symbol';
+import { TextButton } from '@/components/text-button';
 import type { AppEnvironment } from '@/config/environment';
 import type { SignOutResult } from '@/session/session-manager';
 import { brandSurface, fonts, space, textScale } from '@/theme/tokens';
+
+import { WelcomeCards } from './welcome-cards';
 
 const signOutNotices: Record<SignOutResult, string> = {
   revoked: 'Cerraste sesión.',
@@ -20,22 +25,33 @@ type WelcomeScreenProps = {
   lastSignOut?: SignOutResult | null;
 };
 
+const penStatusBar = 50;
+const decoSize = 400;
+
 export const WelcomeScreen = ({ environment, lastSignOut = null }: WelcomeScreenProps) => {
   const router = useRouter();
-  const openHelp = () => router.push('/help');
+  const insets = useSafeAreaInsets();
+  const openHelp = () => router.push({ pathname: '/help/[topic]', params: { topic: 'codi' } });
   const openLogin = () => router.push('/login');
   return (
-    <SafeAreaView
+    <View
       testID="welcome-screen"
       style={[styles.screen, { backgroundColor: brandSurface.background }]}
     >
-      <ScrollView contentContainerStyle={styles.content}>
-        <Text
-          maxFontSizeMultiplier={textScale.display}
-          style={[styles.wordmark, { color: brandSurface.text }]}
-        >
-          tappy
-        </Text>
+      <View style={styles.deco}>
+        <TappySymbol size={decoSize} color={brandSurface.text} />
+      </View>
+      <ScrollView
+        contentInsetAdjustmentBehavior="never"
+        contentContainerStyle={[
+          styles.content,
+          {
+            paddingTop: Math.max(insets.top, penStatusBar) + space[12],
+            paddingBottom: Math.max(insets.bottom, space[24]),
+          },
+        ]}
+      >
+        <TappyLogo testID="welcome-logo" color={brandSurface.text} size="hero" />
         <EnvironmentBadge environment={environment} />
         {lastSignOut === null ? null : (
           <Text
@@ -43,51 +59,32 @@ export const WelcomeScreen = ({ environment, lastSignOut = null }: WelcomeScreen
             accessibilityRole="alert"
             accessibilityLiveRegion="polite"
             maxFontSizeMultiplier={textScale.body}
-            style={[styles.notice, { color: brandSurface.text }]}
+            style={styles.notice}
           >
             {signOutNotices[lastSignOut]}
           </Text>
         )}
-        <View style={styles.copy}>
-          <Text
-            testID="welcome-title"
-            accessibilityRole="header"
-            maxFontSizeMultiplier={textScale.display}
-            style={[styles.title, { color: brandSurface.text }]}
-          >
-            Cobra con CoDi desde tu celular
-          </Text>
-          <Text
-            testID="welcome-body"
-            maxFontSizeMultiplier={textScale.body}
-            style={[styles.body, { color: brandSurface.text }]}
-          >
-            Muestra un QR y tu cliente paga desde la app de su banco. Sin terminal y sin tarjetas.
-          </Text>
+        <View style={styles.spacer} />
+        <WelcomeCards />
+        <View style={styles.actions}>
+          <AppButton
+            testID="welcome-login-button"
+            label="Iniciar sesión"
+            variant="inverse"
+            onPress={openLogin}
+          />
+          <TextButton testID="welcome-help-button" label="¿Cómo funciona?" onPress={openHelp} />
         </View>
-        <AppButton
-          testID="welcome-login-button"
-          label="Iniciar sesión"
-          variant="inverse"
-          onPress={openLogin}
-        />
-        <AppButton
-          testID="welcome-help-button"
-          label="¿Cómo funciona?"
-          variant="onBrand"
-          onPress={openHelp}
-        />
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 },
-  content: { flexGrow: 1, padding: space[24], gap: space[24], justifyContent: 'flex-end' },
-  wordmark: { fontFamily: fonts.bold, fontSize: 28 },
-  copy: { gap: space[12] },
-  title: { fontFamily: fonts.bold, fontSize: 34 },
-  body: { fontFamily: fonts.regular, fontSize: 17 },
-  notice: { fontFamily: fonts.medium, fontSize: 16 },
+  screen: { flex: 1, overflow: 'hidden' },
+  deco: { position: 'absolute', left: 110, top: 110, opacity: 0.1 },
+  content: { flexGrow: 1, paddingHorizontal: space[24], gap: 14 },
+  spacer: { flex: 1 },
+  actions: { gap: 14, paddingTop: 30 },
+  notice: { fontFamily: fonts.medium, fontSize: 16, color: brandSurface.text },
 });

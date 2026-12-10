@@ -12,14 +12,10 @@ name: Capture a charge up to the review step
     visible:
       id: charge-amount
     timeout: 15000
-- tapOn:
-    id: charge-amount
-- inputText: ${AMOUNT_DIGITS}
-- scrollUntilVisible:
-    element:
-      id: charge-concept
-    centerElement: true
-- waitForAnimationToEnd
+- runFlow:
+    file: type-amount.yaml
+    env:
+      AMOUNT: ${AMOUNT_DIGITS}
 - tapOn:
     id: charge-concept
 - inputText: ${CONCEPT}

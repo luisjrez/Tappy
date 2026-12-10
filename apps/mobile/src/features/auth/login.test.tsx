@@ -5,6 +5,7 @@ import { memorySessionStorage } from '@/test-utils/memory-session-storage';
 import { renderApp, testApiUrl } from '@/test-utils/render-app';
 
 import { HomeScreen } from '../home/home-screen';
+import { WelcomeScreen } from '../welcome/welcome-screen';
 import { LoginScreen } from './login-screen';
 
 const apiUrl = testApiUrl;
@@ -62,8 +63,9 @@ describe('login', () => {
 
     await fillAndSubmit('operadora@tappy.example', 'secreta-123');
 
-    expect(await screen.findByTestId('home-identity')).toHaveTextContent(
-      /operadora@tappy\.example/,
+    expect(await screen.findByTestId('home-profile')).toHaveProp(
+      'accessibilityLabel',
+      expect.stringMatching(/operadora@tappy\.example/),
     );
     expect(screen).toHavePathname('/home');
   });
@@ -103,7 +105,7 @@ describe('login', () => {
     await fireEvent.changeText(screen.getByTestId('login-password'), 'secreta-123');
     await fireEvent.press(screen.getByTestId('login-submit'));
 
-    expect(await screen.findByTestId('home-identity')).toBeOnTheScreen();
+    expect(await screen.findByTestId('home-profile')).toBeOnTheScreen();
   });
 
   it('moves from the email to the password with the keyboard', async () => {
@@ -142,6 +144,57 @@ describe('login', () => {
     await fillAndSubmit('operadora@tappy.example', 'secreta-123');
 
     expect(await screen.findByTestId('login-error')).toHaveTextContent(/req-ABC12345/);
+  });
+
+  it('lays out the form like the Pen with a brand header and outlined fields', async () => {
+    await renderLogin();
+
+    expect(screen.getByTestId('login-band')).toHaveStyle({
+      backgroundColor: '#185C46',
+      paddingTop: 50,
+    });
+    expect(screen.getByTestId('login-band-deco')).toHaveStyle({ top: 80 });
+    expect(screen.getByTestId('login-title')).toHaveStyle({ fontSize: 30, letterSpacing: -0.6 });
+    expect(screen.getByTestId('login-back')).toHaveProp('accessibilityLabel', 'Volver');
+    expect(screen.getByTestId('login-email')).toHaveStyle({
+      minHeight: 56,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: '#D5DDD5',
+      backgroundColor: '#FFFFFF',
+    });
+    expect(screen.getByTestId('login-forgot')).toHaveStyle({
+      backgroundColor: '#FFFFFF',
+      borderColor: '#D5DDD5',
+    });
+  });
+
+  it('outlines the field being typed in with the brand color', async () => {
+    await renderLogin();
+
+    await fireEvent(screen.getByTestId('login-email'), 'focus');
+    expect(screen.getByTestId('login-email')).toHaveStyle({
+      borderWidth: 2,
+      borderColor: '#185C46',
+    });
+    await fireEvent(screen.getByTestId('login-email'), 'blur');
+    expect(screen.getByTestId('login-email')).toHaveStyle({ borderWidth: 1 });
+  });
+
+  it('goes back to the welcome from its own header', async () => {
+    await renderApp(
+      {
+        index: () => <WelcomeScreen environment={null} />,
+        login: () => <LoginScreen apiUrl={apiUrl} />,
+      },
+      { initialUrl: '/', storage: memorySessionStorage() },
+    );
+    await fireEvent.press(screen.getByTestId('welcome-login-button'));
+    expect(screen).toHavePathname('/login');
+
+    await fireEvent.press(screen.getByTestId('login-back'));
+
+    expect(screen).toHavePathname('/');
   });
 
   it('does not submit without both fields', async () => {
