@@ -95,6 +95,10 @@ describe('charge follow up', () => {
       'Panadería Aurora SA de CV',
     );
     expect(screen.getByTestId('charge-simulated')).toHaveTextContent(/simulado/);
+    expect(screen.getByTestId('charge-qr-expiry')).toHaveTextContent(/a las 12:15/);
+    expect(screen.getByTestId('charge-qr-expiry')).toHaveTextContent(
+      /^Vence en (\d+ min|menos de 1 min)/,
+    );
     const attemptCalls = fetchSpy.mock.calls.filter(([url]) => String(url).endsWith('/attempts'));
     expect(attemptCalls).toHaveLength(1);
     expect(new Headers(attemptCalls[0][1]?.headers).get('Idempotency-Key')).toMatch(
@@ -124,6 +128,41 @@ describe('charge follow up', () => {
       /Pago recibido/,
     );
   }, 20000);
+
+  it('lists what the bank confirmed once the payment is received', async () => {
+    const paid = sale('paid', [attempt('paid', 'none')], true);
+    routeFetch({
+      'GET /auth/me': me,
+      'GET /sales/sale-1': {
+        ...paid,
+        body: {
+          ...paid.body,
+          transfers: [
+            {
+              provider_transaction_id: 'CD2026120810461',
+              amount_cents: 30010,
+              occurred_at: '2026-12-08T16:46:00Z',
+              dated_by: 'payment',
+              received_at: '2026-12-08T16:46:04Z',
+              beneficiary_name: 'Panadería Aurora SA de CV',
+              masked_account: '**************4821',
+            },
+          ],
+        },
+      },
+    });
+    await openCharge();
+
+    expect(await screen.findByTestId('charge-received')).toHaveTextContent(/Pago recibido/);
+    expect(screen.getByTestId('charge-received-amount')).toHaveTextContent('$300.10');
+    expect(screen.getByTestId('charge-detail-date')).toHaveTextContent(/8 dic 2026/);
+    expect(screen.getByTestId('charge-detail-time')).toHaveTextContent(/10:46/);
+    expect(screen.getByTestId('charge-detail-method')).toHaveTextContent(/QR CoDi/);
+    expect(screen.getByTestId('charge-detail-concept')).toHaveTextContent(/Pedido de pan/);
+    expect(screen.getByTestId('charge-detail-reference')).toHaveTextContent(/K7Q2M9X4TB/);
+    expect(screen.getByTestId('charge-detail-tracking')).toHaveTextContent(/CD2026120810461/);
+    expect(screen.queryByTestId('charge-status')).toBeNull();
+  });
 
   it('keeps a sale under review apart from a received payment', async () => {
     routeFetch({

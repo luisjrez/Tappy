@@ -33,6 +33,7 @@ export const Cubierto: Story = {
           occurredAt: '2026-12-08T18:04:00Z',
           datedBy: 'payment',
           receivedAt: '2026-12-08T18:04:05Z',
+          providerTransactionId: null,
         },
       ],
     }),
@@ -52,12 +53,14 @@ export const ConIncidencia: Story = {
           occurredAt: '2026-12-08T18:04:00Z',
           datedBy: 'payment',
           receivedAt: '2026-12-08T18:04:05Z',
+          providerTransactionId: null,
         },
         {
           amountCents: 30010,
           occurredAt: null,
           datedBy: 'reception',
           receivedAt: '2026-12-08T18:09:00Z',
+          providerTransactionId: null,
         },
       ],
       exceptions: [

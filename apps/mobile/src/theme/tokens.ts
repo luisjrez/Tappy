@@ -9,6 +9,7 @@ export type ColorTokens = {
   onBrand: string;
   success: string;
   warning: string;
+  warningSurface: string;
   error: string;
   focus: string;
 };
@@ -24,6 +25,7 @@ export const lightColors: ColorTokens = {
   onBrand: '#FFFFFF',
   success: '#236949',
   warning: '#77551B',
+  warningSurface: '#F8EEDA',
   error: '#9A3737',
   focus: '#245DC7',
 };
@@ -39,6 +41,7 @@ export const darkColors: ColorTokens = {
   onBrand: '#102018',
   success: '#8FE0B0',
   warning: '#F2D28A',
+  warningSurface: '#33291A',
   error: '#FFAAA3',
   focus: '#A9C6FF',
 };

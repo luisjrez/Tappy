@@ -1,24 +1,61 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
+import { StyleSheet, View } from 'react-native';
 
+import type { SaleSummary } from '@/api/sales';
 import { catalogAttempt, catalogSale, LONGEST_AMOUNT_CENTS } from '@/catalog/fixtures';
+import { space } from '@/theme/tokens';
 
 import {
   NotCurrent,
   Preparing,
   QuotaNotice,
-  Received,
+  ReceivedDetails,
+  ReceivedHero,
   UnderReview,
   Unknown,
   Verifying,
+  WaitingHero,
   WaitingPayment,
 } from './charge-states';
 
+const styles = StyleSheet.create({ body: { padding: space[24] } });
+
+const Waiting = ({ sale, payload, now }: { sale: SaleSummary; payload: string; now: Date }) => (
+  <View>
+    <WaitingHero sale={sale} />
+    <View style={styles.body}>
+      <WaitingPayment sale={sale} payload={payload} now={now} />
+    </View>
+  </View>
+);
+
+const Received = ({ sale }: { sale: SaleSummary }) => (
+  <View>
+    <ReceivedHero sale={sale} />
+    <View style={styles.body}>
+      <ReceivedDetails sale={sale} />
+    </View>
+  </View>
+);
+
+const paidTransfer = {
+  amountCents: 30010,
+  occurredAt: '2026-12-08T16:46:00Z',
+  datedBy: 'payment',
+  receivedAt: '2026-12-08T16:46:04Z',
+  providerTransactionId: 'CD2026120810461',
+};
+
 const meta = {
   title: 'Cobro/Estados',
-  component: WaitingPayment,
-  args: { sale: catalogSale(), payload: 'catalog-qr-payload' },
+  component: Waiting,
+  args: {
+    sale: catalogSale(),
+    payload: 'catalog-qr-payload',
+    now: new Date('2026-12-08T18:01:00Z'),
+  },
   parameters: { ticket: 'M09', design: 'Pen F6JGRG · 01·04 Esperando pago (d74BU)' },
-} satisfies Meta<typeof WaitingPayment>;
+} satisfies Meta<typeof Waiting>;
 
 export default meta;
 
@@ -61,7 +98,9 @@ export const ComprobandoVencido: Story = {
 };
 
 export const PagoRecibido: Story = {
-  render: () => <Received sale={catalogSale({ status: 'paid', covered: true })} />,
+  render: () => (
+    <Received sale={catalogSale({ status: 'paid', covered: true, transfers: [paidTransfer] })} />
+  ),
   parameters: {
     state: 'paid',
     testID: 'charge-received',
@@ -76,6 +115,7 @@ export const PagoRecibidoSimulado: Story = {
         status: 'paid',
         covered: true,
         latestAttempt: catalogAttempt({ status: 'paid', simulated: true }),
+        transfers: [paidTransfer],
       })}
     />
   ),
