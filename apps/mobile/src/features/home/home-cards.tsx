@@ -9,6 +9,8 @@ import { failed, type Remote } from '@/lib/remote';
 import { fonts, radius, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
 
+const AMOUNT_MIN_SCALE = 0.4;
+
 export type TodayReceived = { receivedCents: number; updatedAt: number };
 
 const updatedFormatter = new Intl.DateTimeFormat('es-MX', {
@@ -76,6 +78,9 @@ export const TodayReceivedCard = ({ state, onRetry }: TodayReceivedCardProps) =>
           <Text
             testID="home-today-received"
             accessibilityLabel={`Recibido hoy ${spokenMXN(state.data.receivedCents)}`}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={AMOUNT_MIN_SCALE}
             maxFontSizeMultiplier={textScale.display}
             style={[styles.amount, { color: colors.textPrimary }]}
           >
