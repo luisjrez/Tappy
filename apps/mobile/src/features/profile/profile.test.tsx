@@ -77,6 +77,18 @@ describe('profile', () => {
     );
   });
 
+  it('says the receiver could not be loaded instead of claiming it is missing', async () => {
+    routeFetch({ ...routes, 'GET /merchants/m-1/receiver': 'offline' });
+    await openApp('/profile');
+
+    await waitFor(() => {
+      expect(screen.getByTestId('profile-receiver')).toHaveTextContent(
+        /No pudimos cargar la cuenta que recibe/,
+      );
+    });
+    expect(screen.getByTestId('profile-receiver')).not.toHaveTextContent(/aún no prepara/);
+  });
+
   it('opens from the avatar on Home and signs out from the profile', async () => {
     routeFetch({ ...routes, 'POST /auth/logout': { status: 204 } });
     await openApp('/home');

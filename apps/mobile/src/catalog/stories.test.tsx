@@ -6,6 +6,14 @@ import { catalogEntries } from './registry';
 
 const requiredStates = ['loading', 'empty', 'error', 'uncertain', 'review', 'longest-amount'];
 
+const coreScreens = ['home-today', 'home-recent', 'history', 'summary', 'profile'];
+const screenStates = ['loading', 'empty', 'error', 'ready'];
+
+const parameter = (parameters: unknown, key: string): unknown =>
+  typeof parameters === 'object' && parameters !== null && key in parameters
+    ? Object.getOwnPropertyDescriptor(parameters, key)?.value
+    : undefined;
+
 describe('component catalog', () => {
   it.each(catalogEntries)(
     '$id renders the real component and names ticket, design and state',
@@ -13,7 +21,7 @@ describe('component catalog', () => {
       await render(<Story />);
 
       expect(screen.getByTestId(testID)).toBeOnTheScreen();
-      expect(Story.parameters.ticket).toMatch(/^M\d{2}$/);
+      expect(Story.parameters.ticket).toMatch(/^M\d{2}[a-z]?$/);
       expect(Story.parameters.design).toMatch(/^Pen [A-Za-z0-9]+ · /);
       expect(typeof Story.parameters.state).toBe('string');
     },
@@ -23,6 +31,16 @@ describe('component catalog', () => {
     const states = new Set(catalogEntries.map(({ Story }) => Story.parameters.state));
 
     expect(requiredStates.filter((state) => !states.has(state))).toEqual([]);
+  });
+
+  it.each(coreScreens)('gives the %s screen loading, empty, error and ready stories', (name) => {
+    const states = new Set(
+      catalogEntries
+        .filter(({ Story }) => parameter(Story.parameters, 'screen') === name)
+        .map(({ Story }) => Story.parameters.state),
+    );
+
+    expect(screenStates.filter((state) => !states.has(state))).toEqual([]);
   });
 
   it.each(['stories.txt', 'stories-large.txt'])('lists only existing stories in %s', (file) => {

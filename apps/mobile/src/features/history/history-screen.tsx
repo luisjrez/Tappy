@@ -1,65 +1,36 @@
 import { Redirect, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { AppButton } from '@/components/app-button';
-import { SaleRowItem } from '@/components/sale-row';
+import type { SaleRow } from '@/api/history';
 import type { Merchant } from '@/domain/merchant-selection';
 import { MerchantGate } from '@/features/merchant/merchant-gate';
 import { RestoringScreen } from '@/features/session/session-status-screen';
+import type { Remote } from '@/lib/remote';
 import { useSession } from '@/session/session-context';
-import { fonts, radius, space, textScale, touchTarget } from '@/theme/tokens';
-import { useColors } from '@/theme/use-colors';
 
+import { type Filter, filters, HistoryList, type MorePages } from './history-list';
 import { uniqueRows, useHistory } from './queries';
 
-type Filter = { key: string; label: string; status: string | null };
+type HistoryQuery = ReturnType<typeof useHistory>;
 
-const filters: Filter[] = [
-  { key: 'all', label: 'Todos', status: null },
-  { key: 'open', label: 'Pendientes', status: 'open' },
-  { key: 'paid', label: 'Pagados', status: 'paid' },
-  { key: 'review', label: 'En revisión', status: 'review' },
-];
+const historyState = (history: HistoryQuery, rows: SaleRow[]): Remote<SaleRow[]> => {
+  if (rows.length > 0 || history.isSuccess) {
+    return { kind: 'ready', data: rows, refreshFailed: false };
+  }
+  return history.isError ? { kind: 'error' } : { kind: 'loading' };
+};
 
-const FilterChip = ({
-  filter,
-  selected,
-  onSelect,
-}: {
-  filter: Filter;
-  selected: boolean;
-  onSelect: (filter: Filter) => void;
-}) => {
-  const colors = useColors();
-  const select = () => onSelect(filter);
-  return (
-    <Pressable
-      testID={`history-filter-${filter.key}`}
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
-      onPress={select}
-      style={[
-        styles.chip,
-        { borderColor: colors.brand, backgroundColor: selected ? colors.brand : 'transparent' },
-      ]}
-    >
-      <Text
-        maxFontSizeMultiplier={textScale.body}
-        style={[styles.chipLabel, { color: selected ? colors.onBrand : colors.brand }]}
-      >
-        {filter.label}
-      </Text>
-    </Pressable>
-  );
+const morePages = (history: HistoryQuery): MorePages => {
+  if (!history.hasNextPage) {
+    return 'none';
+  }
+  return history.isFetchingNextPage ? 'loading' : 'available';
 };
 
 const HistoryContent = ({ merchantId }: { merchantId: string }) => {
-  const colors = useColors();
   const router = useRouter();
   const [filter, setFilter] = useState<Filter>(filters[0]);
   const history = useHistory(merchantId, filter.status);
-
   const rows = history.data ? uniqueRows(history.data.pages) : [];
   const openSale = (saleId: string) =>
     router.push({ pathname: '/charge/[saleId]', params: { saleId } });
@@ -71,69 +42,15 @@ const HistoryContent = ({ merchantId }: { merchantId: string }) => {
   };
 
   return (
-    <ScrollView
-      testID="history-screen"
-      style={{ backgroundColor: colors.canvas }}
-      contentContainerStyle={styles.content}
-    >
-      <View style={styles.filters}>
-        {filters.map((option) => (
-          <FilterChip
-            key={option.key}
-            filter={option}
-            selected={option.key === filter.key}
-            onSelect={setFilter}
-          />
-        ))}
-      </View>
-      {history.isPending ? (
-        <ActivityIndicator testID="history-loading" color={colors.brand} />
-      ) : null}
-      {history.isError && rows.length === 0 ? (
-        <View testID="history-error" style={styles.section}>
-          <Text
-            maxFontSizeMultiplier={textScale.body}
-            style={[styles.meta, { color: colors.textSecondary }]}
-          >
-            No pudimos cargar el historial. Revisa tu internet e intenta de nuevo.
-          </Text>
-          <AppButton
-            testID="history-retry"
-            label="Reintentar"
-            variant="secondary"
-            onPress={retry}
-          />
-        </View>
-      ) : null}
-      {history.isSuccess && rows.length === 0 ? (
-        <Text
-          testID="history-empty"
-          maxFontSizeMultiplier={textScale.body}
-          style={[styles.meta, { color: colors.textSecondary }]}
-        >
-          No hay cobros con este filtro.
-        </Text>
-      ) : null}
-      {rows.map((row) => (
-        <SaleRowItem
-          key={row.id}
-          testID={`history-row-${row.id}`}
-          statusTestID={`history-status-${row.id}`}
-          amountTestID={`history-amount-${row.id}`}
-          row={row}
-          onOpen={openSale}
-        />
-      ))}
-      {history.hasNextPage ? (
-        <AppButton
-          testID="history-load-more"
-          label={history.isFetchingNextPage ? 'Cargando…' : 'Ver más cobros'}
-          variant="secondary"
-          onPress={loadMore}
-          disabled={history.isFetchingNextPage}
-        />
-      ) : null}
-    </ScrollView>
+    <HistoryList
+      state={historyState(history, rows)}
+      filterKey={filter.key}
+      more={morePages(history)}
+      onSelectFilter={setFilter}
+      onLoadMore={loadMore}
+      onRetry={retry}
+      onOpen={openSale}
+    />
   );
 };
 
@@ -151,18 +68,3 @@ export const HistoryScreen = () => {
   }
   return <MerchantGate>{renderHistory}</MerchantGate>;
 };
-
-const styles = StyleSheet.create({
-  content: { padding: space[24], gap: space[12] },
-  section: { gap: space[12] },
-  filters: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },
-  chip: {
-    minHeight: touchTarget,
-    borderWidth: 1.5,
-    borderRadius: radius.pill,
-    paddingHorizontal: space[16],
-    justifyContent: 'center',
-  },
-  chipLabel: { fontFamily: fonts.semibold, fontSize: 15 },
-  meta: { fontFamily: fonts.regular, fontSize: 15 },
-});
