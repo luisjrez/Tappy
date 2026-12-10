@@ -184,8 +184,8 @@ describe('history', () => {
     expect(screen.getByTestId('history-filter-pill')).toHaveTextContent('Todos');
     expect(filters.map((option) => [option.label, option.status])).toEqual([
       ['Todos', null],
-      ['Pendientes', 'open'],
       ['Pagados', 'paid'],
+      ['Pendientes', 'open'],
       ['En revisión', 'review'],
     ]);
     expect(screen.queryByTestId('history-search')).toBeNull();

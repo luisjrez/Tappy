@@ -6,8 +6,8 @@ export type Filter = { key: string; label: string; status: string | null; symbol
 
 export const filters: Filter[] = [
   { key: 'all', label: 'Todos', status: null, symbol: 'list.bullet' },
-  { key: 'open', label: 'Pendientes', status: 'open', symbol: 'clock' },
   { key: 'paid', label: 'Pagados', status: 'paid', symbol: 'checkmark.circle' },
+  { key: 'open', label: 'Pendientes', status: 'open', symbol: 'clock' },
   { key: 'review', label: 'En revisión', status: 'review', symbol: 'exclamationmark.triangle' },
 ];
 
