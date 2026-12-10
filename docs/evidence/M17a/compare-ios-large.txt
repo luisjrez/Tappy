@@ -1,7 +1,3 @@
-
-> @tappy/mobile@1.0.0 visual:compare
-> node scripts/visual.mjs compare ios-large
-
 PASS button--principal pixels 0.000%
 PASS review--monto-maximo-con-concepto pixels 0.000%
 PASS charge-state--esperando-monto-maximo pixels 0.000%

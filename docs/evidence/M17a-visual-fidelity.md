@@ -20,11 +20,12 @@ Ticket: [#192](https://github.com/luisjrez/Tappy/issues/192) · Historia: [MW5 #
 
 | Brecha (#192) | Implementación |
 | --- | --- |
-| Encabezado verde en Inicio, Nuevo cobro, Esperando pago, Pago recibido, Historial, Resumen, Perfil y Ayuda | `brandHeader` (pestañas) y `brandScreen` (pantallas del stack: Ayuda, Perfil, Nuevo cobro, Cobro) pintan el encabezado nativo con `brandSurface`. `statusBarStyle: 'light'` en esas rutas: iOS usa la apariencia por controlador (`UIViewControllerBasedStatusBarAppearance`), así que `expo-status-bar` no basta. El verde se mantiene en ambos temas (M01) |
+| Encabezado verde en Inicio, Nuevo cobro, Esperando pago, Pago recibido, Historial, Resumen, Perfil y Ayuda, con el título grande dentro de la franja | Las pestañas usan `TabHeader`: título de 34 pt en blanco sobre `brandSurface`, pegado a la franja de cada pantalla. Ayuda, Perfil y Nuevo cobro usan `brandLargeScreen` (título grande nativo sobre el verde, con el botón «atrás» del sistema). Cobro usa `brandScreen` con título «Cobro». `statusBarStyle: 'light'` en esas rutas: iOS usa la apariencia por controlador (`UIViewControllerBasedStatusBarAppearance`), así que `expo-status-bar` no basta. El verde se mantiene en ambos temas (M01) |
 | Inicio: «Recibido hoy» como titular y fila de «Pagos pendientes» | Franja `BrandBand` con identidad, comercio y `TodayReceivedHero` en blanco. `PendingSalesRow` cuenta los cobros `open` (página de 20; muestra «20+» si hay más) y abre Historial filtrado por pendientes (`?status=open`) |
 | Esperando pago: tarjeta ámbar «Vence en N min, a las HH:MM», sin cuenta regresiva | Franja con «Esperando a tu cliente», monto y concepto. `ExpiryCard` con `expiryNotice(expiresAt, now)`. `now` es la hora de la última consulta del cobro (`dataUpdatedAt`): el texto se actualiza con cada consulta, sin temporizador. Menos de un minuto se dice «Vence en menos de 1 min»; si el vencimiento ya pasó, «Ya venció». Los minutos bajan cuando llega una consulta nueva, no con un reloj en pantalla |
 | Pago recibido: fecha, hora, método, concepto, referencia y clave de rastreo | Franja con «Pago recibido», monto y «Confirmado por el banco vía CoDi». `ReceivedDetails` arma la cuadrícula con `receivedDetails(sale)`. La fecha y la hora salen de la última transferencia (`occurred_at` o, si falta, `received_at`, hora de Ciudad de México). La clave de rastreo es `provider_transaction_id` y solo aparece si existe. Una celda sin dato no se muestra |
 | Historial: grupos por día con el total recibido del día; filtro como menú nativo | `groupByDay` agrupa por día de negocio (Ciudad de México): «Hoy», «Ayer» o «Lunes 7 de diciembre». El total de cada día **no suma las filas cargadas**: sale del resumen mensual del backend (`days[].received_amount_cents`), el mismo número que Resumen e Inicio. Si ese resumen no carga, el día se queda sin total en lugar de mostrar uno inventado. El filtro es `Picker` de `@expo/ui` con apariencia `menu`: menú SwiftUI en iOS y Material en Android |
+| Filas de Historial e Inicio con el formato del Pen | `SaleRow`: icono de estado a la izquierda, concepto (o referencia) como título, «estado · hora» en el color del estado, monto en negrita en una línea y chevron. Historial muestra solo la hora (ya agrupa por día); Inicio, fecha y hora. Con texto grande la fila se apila y el chevron se oculta |
 | Resumen: selector segmentado sobre la franja verde | `PeriodTabs` segmentado sobre `BrandBand`, junto con periodo, monto y transferencias. Debajo quedan ventas cubiertas, revisión e incidencias, fechas por recepción y zona horaria |
 
 ## Defectos encontrados
@@ -57,7 +58,10 @@ Ticket: [#192](https://github.com/luisjrez/Tappy/issues/192) · Historia: [MW5 #
   - `summary.test.tsx`: «Unable to find an element with testID: summary-band».
   - `period-tabs.test.tsx`: 3 fallos.
 - Sin Red previo: las pruebas de pantalla de Historial, Inicio y la cuadrícula de Pago recibido se escribieron junto con la implementación. Cubren conducta observable por testID, pero no hay una corrida en rojo guardada.
-- Green: **445/445** en Node 22.18. `npm run verify` (stories, Prettier, lint, tsc, Jest, herramienta visual) sale limpio.
+- Títulos y filas (decisión del responsable, «Ambos cambios»):
+  - `navigation.test.tsx`: el título de pestaña mide 34 pt y su franja es `#185C46`.
+  - `components.test.tsx`: contenido de la fila del Pen, fecha cuando no se agrupa por día y referencia cuando falta el concepto. Red: no existían `row-status-title` ni el formato «estado · hora».
+- Green: **448/448** en Node 22.18. `npm run verify` (stories, Prettier, lint, tsc, Jest, herramienta visual) sale limpio.
 
 ## Trazabilidad
 
@@ -67,10 +71,16 @@ Ticket: [#192](https://github.com/luisjrez/Tappy/issues/192) · Historia: [MW5 #
 | M17a-UC02 → AC02 → TC02 | El detector en los tres objetivos iOS marcó solo las stories tocadas: 13 en claro, 13 en oscuro y 5 en AX5. Se revisaron antes de aprobar: [claro antes/después](M17a/ios-before-after.png), [oscuro antes/después](M17a/ios-dark-before-after.png), [AX5 antes/después](M17a/ios-large-before-after.png). Con otra captura del código final: claro 28/28, oscuro 28/28 y AX5 12/12 PASS ([claro](M17a/compare-ios.txt), [oscuro](M17a/compare-ios-dark.txt), [AX5](M17a/compare-ios-large.txt)) | iOS **PASS**. Android **NOT_RUN** |
 | M17a-UC03 → AC03 → TC03 | Claro, oscuro ([Inicio y Pago recibido en oscuro](M17a/app-dark-home-received.png)) y AX5: texto blanco sobre `#185C46` (contraste 7.9:1), tarjeta ámbar 5.9:1 en claro y 9.8:1 en oscuro, montos completos en una línea (`adjustsFontSizeToFit`) y estados con icono y texto. Los defectos 2 y 3 se corrigieron antes de aprobar | iOS **PASS**. Android **NOT_RUN** |
 
+### Títulos grandes y filas del Pen
+
+La primera entrega dejaba dos desviaciones fuera de M01: títulos en el encabezado nativo y filas en tarjeta. El responsable eligió «Ambos cambios» y quedaron implementadas:
+
+- [Inicio, Historial, Resumen y Perfil en la app](M17a/app-titles.png): título grande sobre la franja verde; Perfil conserva el botón «atrás».
+- Filas: [claro antes/después](M17a/rows-ios-before-after.png) (pares antes → después de `sale-row`, `home-recent` e `history`), [oscuro](M17a/rows-ios-dark.png) y [AX5 antes/después](M17a/rows-ios-large-before-after.png): monto completo y sin cortes.
+- El detector marcó solo las tres stories con filas en cada objetivo (3 claro, 3 oscuro, 2 AX5); se revisaron y aprobaron.
+
 ### Desviaciones que se mantienen (M01 o alcance)
 
-- El título de cada pantalla queda en el encabezado nativo y no en grande dentro de la franja: se conservan el botón «atrás» del sistema y las pruebas de título por pestaña.
-- Las filas de Historial siguen siendo la tarjeta compartida `SaleRowItem` (monto, concepto, hora y estado), no la fila con icono del Pen.
 - Sin búsqueda, gráfica, «tu mejor día» ni ticket promedio (excluidos por M01).
 - El total diario de Historial es lo **recibido** ese día por fecha de transferencia, igual que en Resumen. No es la suma de las filas del filtro.
 
@@ -87,7 +97,7 @@ Ticket: [#192](https://github.com/luisjrez/Tappy/issues/192) · Historia: [MW5 #
 
 - **Spec:** la revisión encontró el defecto 4 (corregido). También señaló:
   - Android NOT_RUN deja UC01 y UC03 parciales.
-  - Dos desviaciones (títulos en el encabezado nativo y filas `SaleRowItem`) no vienen de M01 y requieren el visto bueno del responsable.
+  - Dos desviaciones (títulos en el encabezado nativo y filas `SaleRowItem`) no venían de M01. El responsable eligió «Ambos cambios» y ya están implementadas.
   - El total del día es lo recibido por fecha de transferencia, mientras que las filas se agrupan por fecha de creación. Ya estaba documentado.
 - **Standards:** sin violaciones duras. Se corrigieron:
   - la regla de la franja duplicada (`heroOf` en lugar de `ChargeHero` + `hasHero`);
