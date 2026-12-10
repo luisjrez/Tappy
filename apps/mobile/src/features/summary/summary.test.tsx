@@ -219,7 +219,7 @@ describe('summary', () => {
     expect(screen.getByTestId('summary-empty')).toHaveTextContent(/No hubo pagos recibidos/);
   });
 
-  it('gives every period tab a touch target of at least 48 points', async () => {
+  it('keeps the Pen segment height and gives every period tab a 48 point touch target', async () => {
     routeFetch({
       'GET /auth/me': me,
       'GET /merchants': singleMerchant,
@@ -233,7 +233,8 @@ describe('summary', () => {
 
     await screen.findByTestId('summary-received');
     for (const tab of screen.getAllByTestId(/^summary-period-(day|week|month)$/)) {
-      expect(tab).toHaveStyle({ minHeight: 48 });
+      expect(tab).toHaveStyle({ minHeight: 34 });
+      expect(tab).toHaveProp('hitSlop', { top: 7, bottom: 7 });
     }
   });
 });

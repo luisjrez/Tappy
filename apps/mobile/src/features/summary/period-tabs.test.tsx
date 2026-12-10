@@ -46,12 +46,11 @@ describe('controls on the brand band', () => {
     expect(screen.getByTestId('summary-periods')).toHaveStyle({ flexDirection: 'column' });
   });
 
-  it('lets the history menu move under its label when the text is large', async () => {
+  it('keeps the history title and filter pill on one row when the text is large', async () => {
     await renderHistory(2);
 
-    expect(screen.getByTestId('history-filter-row')).toHaveStyle({
-      flexDirection: 'column',
-      alignItems: 'flex-start',
-    });
+    expect(screen.getByTestId('screen-title')).toHaveProp('adjustsFontSizeToFit', true);
+    expect(screen.getByTestId('screen-title')).toHaveProp('numberOfLines', 1);
+    expect(screen.getByText('Todos')).toHaveProp('maxFontSizeMultiplier', 1.3);
   });
 });

@@ -25,7 +25,7 @@ export const ProfileScreen = () => {
   const colors = useColors();
   const router = useRouter();
   const { state, signOut } = useSession();
-  const { selection } = useMerchantSelection();
+  const { merchants, selection, startChanging } = useMerchantSelection();
   const demo = useDemoMode();
   const merchantId = selection?.kind === 'selected' ? selection.merchant.id : '';
   const receiver = useReceiver(merchantId);
@@ -58,6 +58,11 @@ export const ProfileScreen = () => {
     void restartDemo();
   };
   const openHelp = () => router.navigate('/support');
+  const changeMerchant = () => {
+    startChanging();
+    router.navigate('/home');
+  };
+  const severalMerchants = (merchants.data?.length ?? 0) > 1;
 
   return (
     <ScreenScrollView
@@ -69,6 +74,7 @@ export const ProfileScreen = () => {
         title={title}
         identityLine={`${state.identity.email} · ${role}`}
         receiver={merchant ? remoteOf(receiver) : null}
+        onChangeMerchant={merchant !== null && severalMerchants ? changeMerchant : null}
         demo={demo}
         onHelp={openHelp}
         onSignOut={handleSignOut}

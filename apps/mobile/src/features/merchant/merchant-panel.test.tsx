@@ -39,7 +39,7 @@ describe('merchant panel', () => {
     jest.restoreAllMocks();
   });
 
-  it('identifies the only merchant and shows its receiver', async () => {
+  it('identifies the only merchant and offers to charge when its receiver is ready', async () => {
     routeFetch({
       'GET /auth/me': me,
       'GET /merchants': { status: 200, body: [panaderia] },
@@ -48,16 +48,8 @@ describe('merchant panel', () => {
     await openHome();
 
     expect(await screen.findByTestId('merchant-name')).toHaveTextContent('Panadería Aurora');
-    expect(await screen.findByTestId('receiver-beneficiary')).toHaveTextContent(
-      'Panadería Aurora SA de CV',
-    );
-    expect(screen.getByTestId('receiver-account')).toHaveTextContent('···· 4821');
-    expect(screen.getByTestId('receiver-account')).toHaveProp(
-      'accessibilityLabel',
-      'Cuenta terminada en 4821',
-    );
-    expect(screen.getByTestId('receiver-status')).toHaveTextContent(/Listo para cobrar/);
-    expect(screen.queryByTestId('merchant-change')).toBeNull();
+    expect(await screen.findByTestId('home-new-charge')).toHaveTextContent('Nuevo cobro');
+    expect(screen.queryByTestId('receiver-status')).toBeNull();
   });
 
   it('helps an operator without merchants and does not offer charging', async () => {
@@ -83,16 +75,9 @@ describe('merchant panel', () => {
     expect(screen.queryByTestId('receiver-status')).toBeNull();
 
     await fireEvent.press(screen.getByTestId('merchant-option-m-2'));
-    expect(await screen.findByTestId('receiver-beneficiary')).toHaveTextContent('Café Centro SC');
-
-    await fireEvent.press(screen.getByTestId('merchant-change'));
-    await fireEvent.press(await screen.findByTestId('merchant-option-m-1'));
-
-    expect(await screen.findByTestId('receiver-beneficiary')).toHaveTextContent(
-      'Panadería Aurora SA de CV',
-    );
-    expect(screen.queryByText('Café Centro SC')).toBeNull();
-    expect(screen.getByTestId('receiver-account')).toHaveTextContent('···· 4821');
+    expect(await screen.findByTestId('merchant-name')).toHaveTextContent('Café Centro');
+    expect(await screen.findByTestId('home-new-charge')).toBeOnTheScreen();
+    expect(screen.queryByText('Panadería Aurora')).toBeNull();
   });
 
   it('explains a paused receiver and blocks charging', async () => {
@@ -174,7 +159,8 @@ describe('merchant panel', () => {
       screen.getByTestId('home-screen').props.refreshControl.props.onRefresh();
     });
 
-    expect(await screen.findByText('Listo para cobrar')).toBeOnTheScreen();
+    expect(await screen.findByTestId('home-new-charge')).toBeOnTheScreen();
+    expect(screen.queryByTestId('receiver-status')).toBeNull();
   });
 
   it('ends the session when the server rejects the token of a revoked operator', async () => {

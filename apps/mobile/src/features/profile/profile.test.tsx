@@ -77,6 +77,34 @@ describe('profile', () => {
     );
   });
 
+  it('changes the merchant from the profile and asks for it again on Home', async () => {
+    routeFetch({
+      ...routes,
+      'GET /merchants': {
+        status: 200,
+        body: [
+          { id: 'm-1', name: 'Panadería Aurora', members: [] },
+          { id: 'm-2', name: 'Café Centro', members: [] },
+        ],
+      },
+    });
+    await openApp('/home');
+
+    await fireEvent.press(await screen.findByTestId('merchant-option-m-1'));
+    await fireEvent.press(await screen.findByTestId('home-profile'));
+    await fireEvent.press(await screen.findByTestId('profile-change-merchant'));
+
+    expect(await screen.findByTestId('merchant-choose')).toBeOnTheScreen();
+  });
+
+  it('does not offer to change the merchant when there is only one', async () => {
+    routeFetch(routes);
+    await openApp('/profile');
+
+    expect(await screen.findByTestId('profile-merchant')).toHaveTextContent('Panadería Aurora');
+    expect(screen.queryByTestId('profile-change-merchant')).toBeNull();
+  });
+
   it('says the receiver could not be loaded instead of claiming it is missing', async () => {
     routeFetch({ ...routes, 'GET /merchants/m-1/receiver': 'offline' });
     await openApp('/profile');

@@ -22,7 +22,7 @@ const receiverDetail = (state: Remote<ReceiverLookup>): string => {
 const ReceiverRow = ({ state }: { state: Remote<ReceiverLookup> }) => (
   <ListRow
     testID="profile-receiver"
-    icon={{ ios: 'building.columns', android: 'account_balance' }}
+    icon={'landmark'}
     label="Cuenta que recibe"
     detail={receiverDetail(state)}
   />
@@ -32,6 +32,7 @@ type ProfileViewProps = {
   title: string;
   identityLine: string;
   receiver: Remote<ReceiverLookup> | null;
+  onChangeMerchant: (() => void) | null;
   demo: boolean;
   onHelp: () => void;
   onSignOut: () => void;
@@ -42,6 +43,7 @@ export const ProfileView = ({
   title,
   identityLine,
   receiver,
+  onChangeMerchant,
   demo,
   onHelp,
   onSignOut,
@@ -84,12 +86,20 @@ export const ProfileView = ({
       {receiver === null ? null : (
         <ListGroup title="Negocio">
           <ReceiverRow state={receiver} />
+          {onChangeMerchant === null ? null : (
+            <ListRow
+              testID="profile-change-merchant"
+              icon="store"
+              label="Cambiar comercio"
+              onPress={onChangeMerchant}
+            />
+          )}
         </ListGroup>
       )}
       <ListGroup title="Preferencias">
         <ListRow
           testID="profile-text-size"
-          icon={{ ios: 'textformat.size', android: 'format_size' }}
+          icon={'a-large-small'}
           label="Tamaño de texto"
           detail="Tappy usa el tamaño de letra de tu teléfono. Cámbialo en los ajustes de accesibilidad del teléfono."
         />
@@ -97,13 +107,13 @@ export const ProfileView = ({
       <ListGroup title="Soporte">
         <ListRow
           testID="profile-help"
-          icon={{ ios: 'questionmark.circle', android: 'help' }}
+          icon={'circle-question-mark'}
           label="Ayuda"
           onPress={onHelp}
         />
         <ListRow
           testID="profile-terms-pending"
-          icon={{ ios: 'doc.text', android: 'description' }}
+          icon={'file-text'}
           label="Términos y privacidad"
           detail="Los términos y el aviso de privacidad aún no están publicados."
         />
@@ -111,7 +121,7 @@ export const ProfileView = ({
       <ListGroup title="Sesión">
         <ListRow
           testID="profile-sign-out"
-          icon={{ ios: 'rectangle.portrait.and.arrow.right', android: 'logout' }}
+          icon={'log-out'}
           label="Cerrar sesión"
           tone="danger"
           onPress={onSignOut}
@@ -121,7 +131,7 @@ export const ProfileView = ({
         <ListGroup title="Demostración">
           <ListRow
             testID="profile-demo-reset"
-            icon={{ ios: 'arrow.counterclockwise', android: 'restart_alt' }}
+            icon={'rotate-ccw'}
             label="Reiniciar demostración"
             detail="Vuelve a los cobros de ejemplo y cierra la sesión."
             onPress={onRestartDemo}

@@ -52,6 +52,8 @@ export const brandSurface = {
   accent: '#9AE6C0',
   onAccent: '#102018',
   track: 'rgba(255, 255, 255, 0.16)',
+  fill: 'rgba(255, 255, 255, 0.12)',
+  muted: '#D9EFE4',
 };
 
 export const qrColors = {
@@ -70,6 +72,7 @@ export const fonts = {
   medium: 'Inter_500Medium',
   semibold: 'Inter_600SemiBold',
   bold: 'Inter_700Bold',
+  extrabold: 'Inter_800ExtraBold',
 };
 
 export const space = { 4: 4, 8: 8, 12: 12, 16: 16, 20: 20, 24: 24, 32: 32, 48: 48 };

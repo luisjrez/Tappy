@@ -1,102 +1,139 @@
 import { Tabs } from 'expo-router';
-import type { SymbolViewProps } from 'expo-symbols';
-import { type ColorValue, Platform, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { ComponentProps } from 'react';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { AppSymbol } from '@/components/app-symbol';
-import { brandSurface, fonts, space, textScale } from '@/theme/tokens';
+import { AppIcon, type IconName } from '@/components/app-icon';
+import { fonts, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
 
-type TabIconProps = { color: ColorValue; size: number };
+type BottomTabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
+type BottomTabViewRoute = BottomTabBarProps['state']['routes'][number];
 
-const tabIcon = (name: SymbolViewProps['name']) => {
-  const TabIcon = ({ color, size }: TabIconProps) => (
-    <AppSymbol name={name} size={size} tintColor={color} />
-  );
-  return TabIcon;
+type TabSpec = { title: string; icon: IconName; testID: string };
+
+const tabSpecs: Record<string, TabSpec> = {
+  home: { title: 'Inicio', icon: 'house', testID: 'tab-home' },
+  history: { title: 'Historial', icon: 'history', testID: 'tab-history' },
+  summary: { title: 'Resumen', icon: 'chart-column', testID: 'tab-summary' },
+  support: { title: 'Ayuda', icon: 'circle-question-mark', testID: 'tab-support' },
 };
 
-const TabHeader = ({ title }: { title: string }) => {
-  const insets = useSafeAreaInsets();
+const homeIndicatorOverlap = 4;
+
+type TabButtonProps = {
+  spec: TabSpec;
+  position: string;
+  focused: boolean;
+  onSelect: () => void;
+};
+
+const TabButton = ({ spec, position, focused, onSelect }: TabButtonProps) => {
+  const colors = useColors();
+  const tint = focused ? colors.brand : colors.textSecondary;
+  return (
+    <Pressable
+      testID={spec.testID}
+      accessibilityRole="tab"
+      accessibilityLabel={`${spec.title}, ${position}`}
+      accessibilityState={{ selected: focused }}
+      onPress={onSelect}
+      style={styles.tab}
+    >
+      <AppIcon name={spec.icon} size={24} color={tint} />
+      <Text
+        testID={`tab-label-${spec.title}`}
+        numberOfLines={1}
+        maxFontSizeMultiplier={Platform.OS === 'ios' ? 1 : textScale.compact}
+        style={[styles.label, { color: tint, fontFamily: focused ? fonts.bold : fonts.medium }]}
+      >
+        {spec.title}
+      </Text>
+    </Pressable>
+  );
+};
+
+type TabSlotProps = Pick<BottomTabBarProps, 'emitter' | 'navigateToTab'> & {
+  route: BottomTabViewRoute;
+  index: number;
+  count: number;
+  focused: boolean;
+};
+
+const TabSlot = ({ route, index, count, focused, emitter, navigateToTab }: TabSlotProps) => {
+  const spec = tabSpecs[route.name];
+  if (spec === undefined) {
+    return null;
+  }
+  const select = () => {
+    const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+    if (!focused && !event.defaultPrevented) {
+      navigateToTab(route.key);
+    }
+  };
+  return (
+    <TabButton
+      spec={spec}
+      position={`pestaña ${index + 1} de ${count}`}
+      focused={focused}
+      onSelect={select}
+    />
+  );
+};
+
+const PenTabBar = ({ state, emitter, navigateToTab, insets }: BottomTabBarProps) => {
+  const colors = useColors();
   return (
     <View
-      testID="tab-header"
+      testID="tab-bar"
+      accessibilityRole="tablist"
       style={[
-        styles.header,
-        { paddingTop: insets.top + space[16], backgroundColor: brandSurface.background },
+        styles.bar,
+        {
+          backgroundColor: colors.surface,
+          borderTopColor: colors.border,
+          paddingBottom: Math.max(insets.bottom - homeIndicatorOverlap, space[8]),
+        },
       ]}
     >
-      <Text
-        testID="tab-header-title"
-        accessibilityRole="header"
-        numberOfLines={1}
-        adjustsFontSizeToFit
-        maxFontSizeMultiplier={textScale.display}
-        style={styles.headerTitle}
-      >
-        {title}
-      </Text>
+      {state.routes.map((route, index) => (
+        <TabSlot
+          key={route.key}
+          route={route}
+          index={index}
+          count={state.routes.length}
+          focused={index === state.index}
+          emitter={emitter}
+          navigateToTab={navigateToTab}
+        />
+      ))}
     </View>
   );
 };
 
-type TabLabelProps = { color: ColorValue; children: string };
-
-const TabLabel = ({ color, children }: TabLabelProps) => (
-  <Text
-    testID={`tab-label-${children}`}
-    numberOfLines={1}
-    maxFontSizeMultiplier={Platform.OS === 'ios' ? 1 : textScale.compact}
-    style={[styles.tabLabel, { color }]}
-  >
-    {children}
-  </Text>
-);
-
-const renderTabHeader = ({ options }: { options: { title?: string } }) => (
-  <TabHeader title={options.title ?? ''} />
-);
-
-const homeIcon = tabIcon({ ios: 'house', android: 'home' });
-const historyIcon = tabIcon({ ios: 'list.bullet.rectangle', android: 'receipt_long' });
-const summaryIcon = tabIcon({ ios: 'calendar', android: 'calendar_month' });
-const supportIcon = tabIcon({ ios: 'questionmark.circle', android: 'help' });
+const renderTabBar = (props: BottomTabBarProps) => <PenTabBar {...props} />;
 
 export const TabsLayout = () => {
   const colors = useColors();
   return (
     <Tabs
-      screenOptions={{
-        header: renderTabHeader,
-        sceneStyle: { backgroundColor: colors.canvas },
-        tabBarActiveTintColor: colors.brand,
-        tabBarInactiveTintColor: colors.textSecondary,
-        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border },
-        tabBarLabel: TabLabel,
-      }}
+      tabBar={renderTabBar}
+      screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.canvas } }}
     >
-      <Tabs.Screen
-        name="home"
-        options={{ title: 'Inicio', tabBarButtonTestID: 'tab-home', tabBarIcon: homeIcon }}
-      />
-      <Tabs.Screen
-        name="history"
-        options={{ title: 'Historial', tabBarButtonTestID: 'tab-history', tabBarIcon: historyIcon }}
-      />
-      <Tabs.Screen
-        name="summary"
-        options={{ title: 'Resumen', tabBarButtonTestID: 'tab-summary', tabBarIcon: summaryIcon }}
-      />
-      <Tabs.Screen
-        name="support"
-        options={{ title: 'Ayuda', tabBarButtonTestID: 'tab-support', tabBarIcon: supportIcon }}
-      />
+      <Tabs.Screen name="home" options={{ title: tabSpecs.home.title }} />
+      <Tabs.Screen name="history" options={{ title: tabSpecs.history.title }} />
+      <Tabs.Screen name="summary" options={{ title: tabSpecs.summary.title }} />
+      <Tabs.Screen name="support" options={{ title: tabSpecs.support.title }} />
     </Tabs>
   );
 };
 
 const styles = StyleSheet.create({
-  header: { paddingHorizontal: space[24], paddingBottom: space[8] },
-  headerTitle: { fontFamily: fonts.bold, fontSize: 34, color: brandSurface.text },
-  tabLabel: { fontFamily: fonts.medium, fontSize: 10 },
+  bar: {
+    flexDirection: 'row',
+    borderTopWidth: 1,
+    paddingTop: space[8],
+    paddingHorizontal: space[12],
+  },
+  tab: { flex: 1, alignItems: 'center', gap: space[4], paddingVertical: 6 },
+  label: { fontSize: 13 },
 });

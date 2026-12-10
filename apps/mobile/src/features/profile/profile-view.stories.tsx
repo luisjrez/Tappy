@@ -26,6 +26,7 @@ const meta = {
         },
       },
     },
+    onChangeMerchant: null,
     demo: false,
     onHelp: fn(),
     onSignOut: fn(),

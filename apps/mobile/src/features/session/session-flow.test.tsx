@@ -85,8 +85,9 @@ describe('session flow', () => {
 
     confirm(answer(200, identityA));
 
-    expect(await screen.findByTestId('home-identity')).toHaveTextContent(
-      /operadora\.a@tappy\.example/,
+    expect(await screen.findByTestId('home-profile')).toHaveProp(
+      'accessibilityLabel',
+      expect.stringMatching(/operadora\.a@tappy\.example/),
     );
   });
 
@@ -102,7 +103,7 @@ describe('session flow', () => {
 
     await fireEvent.press(screen.getByTestId('session-retry'));
 
-    expect(await screen.findByTestId('home-identity')).toBeOnTheScreen();
+    expect(await screen.findByTestId('home-profile')).toBeOnTheScreen();
   });
 
   it('keeps local help reachable while the session cannot be verified offline', async () => {
@@ -172,8 +173,9 @@ describe('session flow', () => {
     await fireEvent.changeText(screen.getByTestId('login-password'), 'secreta-123');
     await fireEvent.press(screen.getByTestId('login-submit'));
 
-    expect(await screen.findByTestId('home-identity')).toHaveTextContent(
-      /operador\.b@tappy\.example/,
+    expect(await screen.findByTestId('home-profile')).toHaveProp(
+      'accessibilityLabel',
+      expect.stringMatching(/operador\.b@tappy\.example/),
     );
     expect(screen.queryByText(/operadora\.a/)).toBeNull();
     expect(storage.value).toContain('refresh-b');

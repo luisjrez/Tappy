@@ -57,6 +57,7 @@ const SummaryContent = ({ merchantId, initialKind }: SummaryContentProps) => {
     <ScrollView
       testID="summary-screen"
       style={{ backgroundColor: colors.canvas }}
+      contentInsetAdjustmentBehavior="never"
       refreshControl={
         <RefreshControl
           refreshing={refreshing}

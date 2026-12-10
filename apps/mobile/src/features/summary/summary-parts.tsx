@@ -4,7 +4,7 @@ import type { DayTotal, PeriodSummary } from '@/api/summary';
 import { type PeriodKind, periodLabel } from '@/domain/calendar-date';
 import { formatMXN, spokenMXN } from '@/domain/money';
 import { toReceivedSummary } from '@/domain/summary-view';
-import { brandSurface, fonts, radius, space, textScale, touchTarget } from '@/theme/tokens';
+import { brandSurface, fonts, radius, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
 import { useLargeText } from '@/theme/use-large-text';
 
@@ -17,6 +17,7 @@ export const periodOptions: PeriodOption[] = [
 ];
 
 const HERO_AMOUNT_MIN_SCALE = 0.4;
+const tabHitSlop = { top: 7, bottom: 7 };
 
 const timezoneNames = new Map([['America/Mexico_City', 'Horario de Ciudad de México']]);
 
@@ -36,6 +37,7 @@ const PeriodTab = ({
       accessibilityRole="tab"
       accessibilityState={{ selected }}
       onPress={select}
+      hitSlop={tabHitSlop}
       style={[styles.tab, selected ? styles.tabSelected : null]}
     >
       <Text
@@ -84,15 +86,14 @@ export const SummaryHero = ({ summary }: { summary: PeriodSummary }) => {
   return (
     <View style={styles.hero}>
       <Text
-        testID="summary-period"
         accessibilityRole="header"
         maxFontSizeMultiplier={textScale.body}
-        style={styles.heroPeriod}
+        style={styles.heroLabel}
       >
-        {periodLabel(summary.period, summary.start, summary.end)}
-      </Text>
-      <Text maxFontSizeMultiplier={textScale.body} style={styles.heroNote}>
-        {view.title}
+        {`${view.title} · `}
+        <Text testID="summary-period">
+          {periodLabel(summary.period, summary.start, summary.end)}
+        </Text>
       </Text>
       <Text
         testID="summary-received"
@@ -108,7 +109,7 @@ export const SummaryHero = ({ summary }: { summary: PeriodSummary }) => {
       <Text
         testID="summary-transfers"
         maxFontSizeMultiplier={textScale.body}
-        style={styles.heroNote}
+        style={styles.heroSub}
       >
         {view.transfers}
       </Text>
@@ -192,29 +193,30 @@ export const DayList = ({ days }: { days: DayTotal[] }) => (
 const styles = StyleSheet.create({
   tabs: {
     flexDirection: 'row',
-    padding: space[4],
-    gap: space[4],
-    borderRadius: radius.pill,
-    backgroundColor: brandSurface.track,
+    minHeight: 40,
+    padding: 3,
+    borderRadius: 10,
+    backgroundColor: brandSurface.fill,
   },
   tab: {
     flex: 1,
-    minHeight: touchTarget,
-    borderRadius: radius.pill,
+    minHeight: 34,
+    borderRadius: radius.sm,
     paddingHorizontal: space[8],
     alignItems: 'center',
     justifyContent: 'center',
   },
-  tabsStacked: { flexDirection: 'column', borderRadius: radius.lg },
+  tabsStacked: { flexDirection: 'column' },
   tabSelected: { backgroundColor: brandSurface.text },
-  tabLabel: { fontFamily: fonts.semibold, fontSize: 16, color: brandSurface.text },
-  tabLabelSelected: { color: brandSurface.background },
-  hero: { gap: space[4], paddingTop: space[16] },
-  heroPeriod: { fontFamily: fonts.semibold, fontSize: 17, color: brandSurface.text },
-  heroNote: { fontFamily: fonts.regular, fontSize: 15, color: brandSurface.text },
+  tabLabel: { fontFamily: fonts.medium, fontSize: 16, color: brandSurface.text },
+  tabLabelSelected: { fontFamily: fonts.bold, color: brandSurface.background },
+  hero: { gap: space[4], paddingTop: 6 },
+  heroLabel: { fontFamily: fonts.medium, fontSize: 16, color: brandSurface.muted },
+  heroSub: { fontFamily: fonts.regular, fontSize: 16, color: brandSurface.muted },
   heroAmount: {
     fontFamily: fonts.bold,
-    fontSize: 40,
+    fontSize: 46,
+    letterSpacing: -1.5,
     fontVariant: ['tabular-nums'],
     color: brandSurface.text,
   },

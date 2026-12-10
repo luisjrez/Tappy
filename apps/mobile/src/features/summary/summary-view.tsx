@@ -41,7 +41,7 @@ export const SummaryView = ({
   const colors = useColors();
   return (
     <View>
-      <BrandBand testID="summary-band">
+      <BrandBand testID="summary-band" title="Resumen" underStatusBar deco={summaryDeco}>
         <PeriodTabs selected={period} onSelect={onSelectPeriod} />
         {state.kind === 'ready' ? <SummaryHero summary={state.data} /> : null}
       </BrandBand>
@@ -91,6 +91,8 @@ export const SummaryView = ({
     </View>
   );
 };
+
+const summaryDeco = { top: 120, opacity: 0.1 };
 
 const styles = StyleSheet.create({
   content: { padding: space[24], gap: space[16] },

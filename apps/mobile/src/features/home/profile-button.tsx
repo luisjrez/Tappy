@@ -14,7 +14,7 @@ export const ProfileButton = ({ email }: { email: string }) => {
     <Pressable
       testID="home-profile"
       accessibilityRole="button"
-      accessibilityLabel="Perfil y cerrar sesión"
+      accessibilityLabel={`Perfil de ${email} y cerrar sesión`}
       onPress={openProfile}
       style={[styles.avatar, { backgroundColor: brandSurface.accent }]}
     >

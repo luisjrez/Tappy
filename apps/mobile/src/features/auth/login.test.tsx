@@ -62,8 +62,9 @@ describe('login', () => {
 
     await fillAndSubmit('operadora@tappy.example', 'secreta-123');
 
-    expect(await screen.findByTestId('home-identity')).toHaveTextContent(
-      /operadora@tappy\.example/,
+    expect(await screen.findByTestId('home-profile')).toHaveProp(
+      'accessibilityLabel',
+      expect.stringMatching(/operadora@tappy\.example/),
     );
     expect(screen).toHavePathname('/home');
   });
@@ -103,7 +104,7 @@ describe('login', () => {
     await fireEvent.changeText(screen.getByTestId('login-password'), 'secreta-123');
     await fireEvent.press(screen.getByTestId('login-submit'));
 
-    expect(await screen.findByTestId('home-identity')).toBeOnTheScreen();
+    expect(await screen.findByTestId('home-profile')).toBeOnTheScreen();
   });
 
   it('moves from the email to the password with the keyboard', async () => {

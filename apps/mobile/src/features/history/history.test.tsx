@@ -5,7 +5,7 @@ import { fakeDate } from '@/test-utils/fake-date';
 import { routeFetch } from '@/test-utils/fetch-routes';
 import { renderApp, signedInStorage } from '@/test-utils/render-app';
 
-import { filters } from './history-list';
+import { filters } from './filters';
 import { HistoryScreen } from './history-screen';
 
 const me = {
@@ -171,7 +171,7 @@ describe('history', () => {
     expect(await screen.findByTestId('history-row-s3')).toBeOnTheScreen();
   });
 
-  it('offers only the filters the API supports in one menu with a 48 point row', async () => {
+  it('shows the current filter in the Pen pill and offers only the filters the API supports', async () => {
     routeFetch({
       'GET /auth/me': me,
       'GET /merchants': singleMerchant,
@@ -180,7 +180,8 @@ describe('history', () => {
     await openHistory();
 
     expect(await screen.findByTestId('history-filter')).toHaveProp('selection', 'all');
-    expect(screen.getByTestId('history-filter-row')).toHaveStyle({ minHeight: 48 });
+    expect(screen.getByTestId('screen-title')).toHaveTextContent('Historial');
+    expect(screen.getByTestId('history-filter-pill')).toHaveTextContent('Todos');
     expect(filters.map((option) => [option.label, option.status])).toEqual([
       ['Todos', null],
       ['Pendientes', 'open'],

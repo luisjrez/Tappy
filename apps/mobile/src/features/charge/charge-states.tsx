@@ -2,7 +2,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import type { SaleSummary } from '@/api/sales';
 import { AmountText } from '@/components/amount-text';
-import { AppSymbol } from '@/components/app-symbol';
+import { AppIcon } from '@/components/app-icon';
 import { BrandBand } from '@/components/brand-band';
 import { PaymentQr } from '@/components/payment-qr';
 import {
@@ -38,11 +38,7 @@ const heroLine = (concept: string | null): string =>
 export const WaitingHero = ({ sale }: { sale: SaleSummary }) => (
   <BrandBand testID="charge-waiting-hero">
     <View style={styles.heroTitleRow}>
-      <AppSymbol
-        name={{ ios: 'hourglass', android: 'hourglass_empty' }}
-        size={22}
-        tintColor={brandSurface.accent}
-      />
+      <AppIcon name={'hourglass'} size={22} color={brandSurface.accent} />
       <Text
         accessibilityRole="header"
         maxFontSizeMultiplier={textScale.body}
@@ -75,7 +71,7 @@ const ExpiryCard = ({ notice }: { notice: ExpiryNotice }) => {
         { backgroundColor: colors.warningSurface, borderColor: colors.warning },
       ]}
     >
-      <AppSymbol name={{ ios: 'timer', android: 'timer' }} size={28} tintColor={colors.warning} />
+      <AppIcon name={'timer'} size={28} color={colors.warning} />
       <View style={styles.expiryText}>
         <Text
           maxFontSizeMultiplier={textScale.body}
@@ -162,11 +158,7 @@ export const ReceivedHero = ({ sale }: { sale: SaleSummary }) => (
   <BrandBand testID="charge-received">
     <View accessible style={styles.heroBlock}>
       <View style={styles.heroTitleRow}>
-        <AppSymbol
-          name={{ ios: 'checkmark.circle', android: 'check_circle' }}
-          size={22}
-          tintColor={brandSurface.accent}
-        />
+        <AppIcon name={'circle-check'} size={22} color={brandSurface.accent} />
         <Text
           accessibilityRole="header"
           maxFontSizeMultiplier={textScale.body}

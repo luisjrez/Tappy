@@ -11,7 +11,11 @@ describe('TodayReceivedHero', () => {
         state={{
           kind: 'ready',
           refreshFailed: false,
-          data: { receivedCents: 100_000_000, updatedAt: Date.UTC(2026, 11, 8, 18, 5) },
+          data: {
+            receivedCents: 100_000_000,
+            transfers: 1,
+            updatedAt: Date.UTC(2026, 11, 8, 18, 5),
+          },
         }}
         onRetry={retry}
       />,

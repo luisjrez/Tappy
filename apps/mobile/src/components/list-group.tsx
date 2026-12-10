@@ -1,8 +1,7 @@
-import type { SymbolViewProps } from 'expo-symbols';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { AppSymbol } from '@/components/app-symbol';
+import { AppIcon, type IconName } from '@/components/app-icon';
 import { fonts, radius, space, textScale } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
 
@@ -28,7 +27,7 @@ export const ListGroup = ({ title, children }: ListGroupProps) => {
 
 type ListRowProps = {
   testID: string;
-  icon: SymbolViewProps['name'];
+  icon: IconName;
   label: string;
   detail?: string;
   tone?: 'default' | 'danger';
@@ -53,11 +52,7 @@ export const ListRow = ({
   const content = (
     <>
       <View style={[styles.icon, { backgroundColor: colors.subtle }]}>
-        <AppSymbol
-          name={icon}
-          size={20}
-          tintColor={tone === 'danger' ? colors.error : colors.brand}
-        />
+        <AppIcon name={icon} size={20} color={tone === 'danger' ? colors.error : colors.brand} />
       </View>
       <View style={styles.text}>
         <Text maxFontSizeMultiplier={textScale.body} style={[styles.label, { color }]}>
