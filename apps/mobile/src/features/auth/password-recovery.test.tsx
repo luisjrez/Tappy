@@ -125,6 +125,19 @@ describe('password recovery', () => {
     expect(screen.getByTestId('forgot-email')).toHaveDisplayValue('operadora@');
   });
 
+  it('lays out the new password like the Pen form and leaves for login from its header', async () => {
+    await openReset();
+
+    expect(screen.getByTestId('reset-band')).toHaveStyle({ paddingTop: 50 });
+    expect(screen.getByTestId('reset-title')).toHaveTextContent('Contraseña nueva');
+    expect(screen.getByTestId('reset-policy')).toHaveTextContent(/Mínimo 12 caracteres/);
+    expect(screen.getByTestId('reset-password')).toHaveStyle({ minHeight: 56, borderWidth: 1 });
+
+    await fireEvent.press(screen.getByTestId('reset-back'));
+
+    expect(screen).toHavePathname('/login');
+  });
+
   it('refuses a missing or tampered link without calling the server', async () => {
     const fetchSpy = jest.spyOn(global, 'fetch');
     await openReset(ResetWithoutToken);

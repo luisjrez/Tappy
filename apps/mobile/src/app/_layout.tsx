@@ -84,7 +84,10 @@ export default function RootLayout() {
         name="forgot-password"
         options={{ headerShown: false, title: 'Recuperar acceso', statusBarStyle: 'light' }}
       />
-      <Stack.Screen name="password-reset" options={{ title: 'Contraseña nueva' }} />
+      <Stack.Screen
+        name="password-reset"
+        options={{ headerShown: false, title: 'Contraseña nueva', statusBarStyle: 'light' }}
+      />
       <Stack.Screen
         name="(tabs)"
         options={{ headerShown: false, title: 'Inicio', statusBarStyle: 'light' }}

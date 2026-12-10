@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
 import { type ReactNode, useRef, useState } from 'react';
-import { StyleSheet, Text, type TextInputInstance } from 'react-native';
+import { StyleSheet, Text, type TextInputInstance, View } from 'react-native';
 
 import { type ResetConfirmFailure, confirmPasswordReset } from '@/api/password-reset';
 import { AppButton } from '@/components/app-button';
+import { FormBand, FormBandNote } from '@/components/form-band';
 import { ScreenScrollView } from '@/components/screen-scroll-view';
 import { TextField } from '@/components/text-field';
 import { useSession } from '@/session/session-context';
@@ -22,17 +23,26 @@ const failureMessages: Record<Exclude<ResetConfirmFailure, 'invalid_link'>, stri
 
 const MISMATCH = 'Las contraseñas no coinciden.';
 
-const ResetFrame = ({ children }: { children: ReactNode }) => {
+type ResetFrameProps = { note?: string; onBack: () => void; children: ReactNode };
+
+const ResetFrame = ({ note, onBack, children }: ResetFrameProps) => {
   const colors = useColors();
   return (
     <ScreenScrollView
       style={[styles.screen, { backgroundColor: colors.canvas }]}
       contentContainerStyle={styles.content}
+      insetBehavior="never"
+      bottomGap={0}
     >
-      {children}
+      <FormBand testID="reset" title="Contraseña nueva" onBack={onBack}>
+        {note === undefined ? null : <FormBandNote testID="reset-policy">{note}</FormBandNote>}
+      </FormBand>
+      <View style={styles.body}>{children}</View>
     </ScreenScrollView>
   );
 };
+
+const POLICY = 'Mínimo 12 caracteres. Evita contraseñas comunes; una frase larga es más segura.';
 
 type PasswordResetScreenProps = { apiUrl: string; token: string | null };
 
@@ -83,7 +93,7 @@ export const PasswordResetScreen = ({ apiUrl, token }: PasswordResetScreenProps)
 
   if (phase === 'invalid_link') {
     return (
-      <ResetFrame>
+      <ResetFrame onBack={goToLogin}>
         <InvalidLinkNotice onAction={requestNewLink} />
       </ResetFrame>
     );
@@ -91,29 +101,14 @@ export const PasswordResetScreen = ({ apiUrl, token }: PasswordResetScreenProps)
 
   if (phase === 'done') {
     return (
-      <ResetFrame>
+      <ResetFrame onBack={goToLogin}>
         <PasswordChangedNotice onAction={goToLogin} />
       </ResetFrame>
     );
   }
 
   return (
-    <ResetFrame>
-      <Text
-        testID="reset-title"
-        accessibilityRole="header"
-        maxFontSizeMultiplier={textScale.display}
-        style={[styles.title, { color: colors.textPrimary }]}
-      >
-        Crea una contraseña nueva
-      </Text>
-      <Text
-        testID="reset-policy"
-        maxFontSizeMultiplier={textScale.body}
-        style={[styles.body, { color: colors.textSecondary }]}
-      >
-        Mínimo 12 caracteres. Evita contraseñas comunes; una frase larga es más segura.
-      </Text>
+    <ResetFrame note={POLICY} onBack={goToLogin}>
       <TextField
         testID="reset-password"
         label="Contraseña nueva"
@@ -153,6 +148,7 @@ export const PasswordResetScreen = ({ apiUrl, token }: PasswordResetScreenProps)
           {error}
         </Text>
       ) : null}
+      <View style={styles.spacer} />
       <AppButton
         testID="reset-submit"
         label={phase === 'saving' ? 'Guardando…' : 'Guardar contraseña'}
@@ -165,8 +161,8 @@ export const PasswordResetScreen = ({ apiUrl, token }: PasswordResetScreenProps)
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { padding: space[24], gap: space[20] },
-  title: { fontFamily: fonts.bold, fontSize: 28 },
-  body: { fontFamily: fonts.regular, fontSize: 17 },
+  content: { flexGrow: 1 },
+  body: { flex: 1, gap: 18, paddingTop: space[24], paddingHorizontal: space[20] },
+  spacer: { flex: 1 },
   error: { fontFamily: fonts.medium, fontSize: 16 },
 });
